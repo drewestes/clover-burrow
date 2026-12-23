@@ -1,0 +1,61 @@
+"""Build the GitHub Pages game, or a self-contained HTML copy with --offline."""
+import argparse
+import base64
+import json
+from pathlib import Path
+import shutil
+import subprocess
+
+BASE = Path(__file__).resolve().parent
+SRC = BASE / "src"
+SCRIPTS = """paint furniture land rooms sim icons ridge neighbors activities extensions
+valley music render ui playroom residents outdoors keepsakes picturehouse briar hearth
+caverns kitchen intent heavens flight steve ensemble main""".split()
+TRACKS = """porch jig waltz slow jam chopsticks joy morning kiki maple jimothy
+cardinal0 cardinal1 cardinal2 briar lanterns guitar drums bleat""".split()
+# The short, timing-sensitive calls are always ready, even on a slow connection.
+CALLS = {"cardinal0", "cardinal1", "cardinal2", "bleat"}
+
+
+def encoded(path):
+    return base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def build(offline=False):
+    output = BASE / ("dist" if offline else "docs")
+    output.mkdir(exist_ok=True)
+    if not offline:
+        (output / "media").mkdir(exist_ok=True)
+        (output / ".nojekyll").touch()
+        shutil.copyfile(BASE / "art" / "clover-burrow.png", output / "clover-burrow.png")
+
+    def media(path):
+        relative = "media/" + path.name
+        shutil.copyfile(path, output / relative)
+        return relative
+
+    html = (SRC / "shell.html").read_text(encoding="utf-8")
+    for face, tag in [("text", "TEXTDATA"), ("clover", "CLOVERDATA")]:
+        html = html.replace(tag, encoded(SRC / (face + ".woff")))
+    html = html.replace("FONTLICENSE", (SRC / "OFL.txt").read_text(encoding="utf-8").replace("--", "—"))
+    code = "\n".join((SRC / (name + ".js")).read_text(encoding="utf-8") for name in SCRIPTS)
+    for tag, name in [("BEAK_TIMING", "beaks"), ("PIANO_KEYS", "keys")]:
+        code = code.replace(f"/*{tag}*/[]", (SRC / "radio" / (name + ".json")).read_text(encoding="utf-8"))
+    tapes = []
+    for name in TRACKS:
+        path = SRC / "radio" / (name + ".mp3")
+        # An external recording has a URL field. Inline calls retain their base64 data.
+        tapes.append(encoded(path) if offline or name in CALLS else {"url": media(path)})
+    code = code.replace("/*INLINE_MIXES*/[]", json.dumps(tapes, separators=(",", ":")))
+    for name in ("dust", "ember", "pearl"):
+        path = SRC / (name + ".webp")
+        url = "data:image/webp;base64," + encoded(path) if offline else media(path)
+        code = code.replace("IMAGE_" + name, url)
+    subprocess.run(["node", "--check"], input=code.encode("utf-8"), check=True)
+    (output / "index.html").write_text(html.replace("GAMECODE", code), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--offline", action="store_true", help="Write one portable dist/index.html")
+    build(parser.parse_args().offline)

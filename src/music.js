@@ -1,0 +1,247 @@
+// The country arrangement is in audio/porch.py. Render it with audio/score.py country.
+// Guitar & piano samples adapted from Nicholaus Brosowsky's tonejs-instruments
+// https://github.com/nbrosowsky/tonejs-instruments (Iowa, Karoryfer, VSO2)
+// CC BY 3.0 https://creativecommons.org/licenses/by/3.0/ • retuned, filtered & mixed.
+// The jig, waltz and short banjo cue are in audio/score.py.
+// The fourth record is Drew Estes’ original recording, earned at the piano.
+// The hosted game requests recordings as needed. Only the active mix and the next cue
+// being prepared are decoded, never the whole soundtrack at launch.
+const records=[
+ {name:'Peaches on the Porch',style:'Country swing · guitar & piano'},
+ {name:'Wiggles’ Wee Jig',style:'Scottish folk · fiddle & pipes'},
+ {name:'Waltz at Monticello',style:'Chamber waltz · piano & strings'},
+ {name:'Slow My Breathing (Instrumental)',style:'Drew Estes'}
+];
+const recordCount=()=>G.songUnlocked?4:3, jamCue=4, flightCue=15;
+const recordLevel=k=>G.volume*(k===3?.46:.62);
+const pianoScores=/*PIANO_KEYS*/[];
+const soloTitles=['Chopsticks','Ode to Joy','Morning Mood','Butterfly Waltz','Sap Moon Nocturne','The Trash Can Rag'];
+const soloIndex=h=>[2,1,0,3,4,5][h.id];
+const radioTapes=/*INLINE_MIXES*/[];
+let jukebox=null,prepared=null,bandUntil=0,recordPosition=0,lastRecord=-1,musicFailure=false;
+function prepareTrack(key){
+ if(prepared?.key===key)return prepared;
+ const tape=prepared={key,ready:false},recording=radioTapes[key];
+ // An earlier request may finish after a track change. Only the current
+ // selection is allowed to start playback or display a connection error.
+ const failed=()=>{
+   if(prepared!==tape)return;
+   prepared=null;musicFailure=true;stopScore();toast('Radio unavailable. Tap Play to retry.')
+ };
+ function decode(data){
+   if(prepared!==tape)return;
+   const Decoder=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+   const decoder=Decoder?new Decoder(2,1,32000):ac;
+   decoder.decodeAudioData(data,buffer=>{
+     if(prepared!==tape)return;
+     tape.ready=true;tape.sound=buffer;wakeMusic()
+   },failed)
+ }
+ if(recording.url){
+   fetch(recording.url).then(response=>{
+     if(!response.ok)throw Error('Track unavailable');
+     return response.arrayBuffer()
+   }).then(decode).catch(failed)
+ }else{
+   const data=atob(recording),bytes=new Uint8Array(data.length);
+   for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i);
+   decode(bytes.buffer)
+ }
+ return tape
+}
+function stopScore(fade=.09){
+ let j=jukebox;if(!j)return;
+ jukebox=null;
+ const now=ac.currentTime;
+ if(j.key<jamCue){lastRecord=j.key;recordPosition=max(0,now-j.start)%j.duration}
+ const vol=j.bus.gain;
+ vol.cancelScheduledValues(now);vol.setTargetAtTime(0,now,fade*.22);
+ j.source.stop(now+fade+.02)
+}
+function startScore(tape){
+ const key=tape.key,now=ac.currentTime,fade=key===flightCue?.029:jukebox?.key===flightCue?.44:key>jamCue?.045:key===jamCue||jukebox?.key>=jamCue?.14:.32;
+ stopScore(fade);
+ const player=soloist();
+ const flight=kikiFlight(),elapsed=flight?.t||0;
+ // From dusk, a trip can last longer than the 68-second score. Repeat
+ // the central 24 bars at matching D downbeats, skipping the opening.
+ const longNight=key===flightCue&&(flight?.land?.dawn??flight?.end)>tape.sound.duration;
+ const cueOffset=longNight&&elapsed>=56?8+(elapsed-8)%48:elapsed;
+ // Keep the attack if decoding finished a few frames after lift-off.
+ const pos=key===flightCue?(elapsed<.28?0:min(cueOffset,tape.sound.duration-.02)):key===14&&screening?min(screening.elapsed,tape.sound.duration-.01):player?clamp(player.duration-player.sit,0,tape.sound.duration-.01):lastRecord===key&&key<jamCue?recordPosition:0;
+ const source=ac.createBufferSource(),bus=ac.createGain();
+ source.buffer=tape.sound;source.loop=key<=jamCue||longNight;
+ if(longNight){source.loopStart=8;source.loopEnd=56}
+ // Peaches has the same 144 ms of overlap on either side of its 72 bars.
+ // Both cuts sit inside the recording even if the decoder keeps MP3 padding.
+ const duration=key===0?180:tape.sound.duration;
+ if(key===0){source.loopStart=.144;source.loopEnd=.144+duration}
+ const amp=recordLevel(key);
+ bus.gain.setValueAtTime(0,now);bus.gain.linearRampToValueAtTime(amp,now+fade);
+ source.connect(bus);bus.connect(ac.destination);
+ source.onended=()=>{source.disconnect();bus.disconnect()};
+ source.start(now,pos+(key===0?source.loopStart:0));
+ jukebox={key,source,bus,start:now-(key===flightCue?elapsed:pos),amp,duration};
+ prepared=null
+}
+function wakeMusic(){
+ if(!ac)return;
+ if(screening){
+   if(ac.state!=='running'||document.hidden||screening.paused||!G.music||musicFailure){stopScore();return}
+   if(jukebox?.key!==14){
+      const next=screening.score||prepareTrack(14);
+      if(next.ready){
+        screening.score=next;
+        startScore(next)
+      }
+   }
+   return
+ }
+ const f=kikiFlight();
+ if(f&&!f.radio){
+   const audible=ac.state==='running'&&!document.hidden&&!paused&&!lock&&G.music&&!musicFailure;
+   $('music').classList.toggle('playing',audible);
+   if(!audible){stopScore();return}
+   if(jukebox?.key===flightCue&&abs(ac.currentTime-jukebox.start-f.t)>.38)stopScore(.075);
+   if(jukebox?.key!==flightCue){
+     const next=prepareTrack(flightCue);
+     if(next.ready)startScore(next)
+   }
+   if(f.land&&jukebox?.key===flightCue&&!jukebox.landing){
+     const left=skyLeft(f);
+     jukebox.bus.gain.setTargetAtTime(0,ac.currentTime+left*.34,max(.02,left*.15));
+     jukebox.landing=true
+   }
+   return
+ }
+ const player=soloist();
+ const group=(fx||G.music)&&(player||G.t<bandUntil&&G.crew.some(h=>h.sit&&h.activity==='banjo'));
+ const play=ac.state==='running'&&!document.hidden&&!paused&&!musicFailure&&!(player&&lock)&&(group||G.music);
+ $('music').classList.toggle('playing',!!play);
+ if(!play){stopScore();return}
+ const desired=group?(player?soloCue(player):jamCue):G.song;
+ if(jukebox?.key!==desired){
+   const next=prepareTrack(desired);
+   if(next.ready)startScore(next);
+   else return
+ }
+ let j=jukebox,now=ac.currentTime;
+ if(j.amp!==recordLevel(j.key)){
+   j.amp=recordLevel(j.key);
+   j.bus.gain.cancelScheduledValues(now);j.bus.gain.setTargetAtTime(j.amp,now,.037)
+ }
+ if(group)return;
+ const duration=j.duration;
+ const position=(now-j.start)%duration;
+ if(!G.repeatOne&&duration-position<2){
+   const next=prepareTrack((j.key+1)%recordCount());
+   if(next.ready&&duration-position<.32){
+     G.song=next.key;startScore(next);save();refreshRadio()
+   }
+ }
+}
+function playTogether(seconds){bandUntil=G.t+seconds;wakeMusic()}
+function recordCover(el,k){
+ el.width=el.height=44;
+ paint(el,()=>{
+   const bg=[['#d96742','#ffce78'],['#408baa','#ffe8b6'],['#2b305e','#a58bb4'],['#813d66','#ff9761']][k];
+   b(0,0,44,44,grad(0,38,bg));
+   e(29,12,7,7,k===2?'#ffe9c4':'#ffe896');
+   if(k===2){e(26,10,6,6,'#534e80');for(let i=0;i<8;i++)star(i*7%40,3+i*11%14,light,i%2)}
+   for(let i=0;i<3;i++){
+     for(let u=0;u<44;u++){
+       let v=17+i*8+4*sin(u*.1+i*2)+2*sin(u*.24+i);
+       b(u,v,1,44-v,[['#bb5c44','#914044','#552b38'],['#557f61','#79a344','#246353'],['#636195','#4b4874','#242841'],['#8d4268','#473366','#1d284b']][k][i])
+     }
+   }
+   if(k===0){
+     for(let j=0;j<3;j++)board(8+j*14,27,4,18);
+     b(0,32,44,3,'#422237');b(0,32,44,1,'#eb9452');
+     e(16,27,9,9,'#813629');e(16,27,8,8,'#f1703b');e(13,26,5,6,'#ffb641');b(14,18,2,5,ink);leaf(16,21,1,'#608937');b(11,23,2,2,white)
+   }else if(k===1){
+     for(let x of [9,21,33]){
+       let y=x===21?18:26;path([x,43,x-1,y+4,x,y],'#103633',2);
+       leaf(x,36,1);leaf(x,34,-1);
+       e(x,y,5,4,'#58345e');e(x,y-2,5,4,'#c15d9e');b(x-3,y-5,7,3,'#ffb4d0');
+       for(let j=-4;j<=4;j+=2)b(x+j,y-6,1,5,'#ffd5eb');
+       e(x,y+3,5,3,'#204d42');b(x-3,y+1,7,3,'#76a649')
+     }
+   }else if(k===3){
+     for(let i=0;i<12;i++)star(i*29%44,i*13%22,white,i%2);
+     b(1,32,42,12,'#1c405e');for(let i=0;i<8;i++)b(20+i*7%14,32+i,i%3+4,1,'#ffa479');
+     for(let i of [6,12,37,40]){
+       let u=i===12?17:23;poly([i-6,35,i,u,i+6,35],'#25203a');b(i,28,1,11,'#25203a')
+     }
+     musicNote(18,29,'#ffcd98')
+   }else{
+     e(19,23,8,8,'#e3c6ba');e(17,22,5,6,'#fff0ba');b(4,26,33,10,'#884452');
+     for(let i=6;i<38;i+=6)b(i,28,3,5,'#ffdc82');
+     b(4,25,33,2,'#f3dfc2');poly([6,26,19,19,32,26],white);b(10,26,19,11,'#463047');
+     for(let i=10;i<30;i+=4)b(i,26,2,11,'#ffe4b0');b(6,37,27,2,'#ffd6a0')
+   }
+ })
+}
+function refreshRadio(){
+ if($('veil').hidden)return;
+ const el=$('body');
+ for(let b of el.querySelectorAll('.record button[data-go]')){
+   let i=+b.dataset.go.slice(1);if(!records[i])continue;
+   let chosen=i===G.song&&G.music&&!musicFailure&&!soloist()&&(!kikiFlight()||kikiFlight().radio);
+   b.textContent=chosen?'Playing':'Play';b.classList.toggle('primary',chosen);
+   b.setAttribute('aria-label',b.textContent+' '+records[i].name)
+ }
+}
+function musicMenu(){
+ const rows=records.slice(0,recordCount()).map((s,i)=>'<div class="row record"><canvas class="cover" aria-hidden="true"></canvas><div><h2>'+s.name+'</h2><small>'+s.style+'</small></div>'+act('Play','p'+i)+'</div>').join('');
+ panel('Burrow radio',(kikiFlight()&&!kikiFlight().radio?'<small>Now floating to “The Lantern Makers”</small>':'')+rows+
+ '<label class="volume">Volume <input id="volume" type="range" min="0" max="100" value="'+round(G.volume*100)+'"><output id="level">'+round(G.volume*100)+'%</output></label>'+
+ buttons(act(G.music?'Pause music':'Play music','flip',true),act('Next tune','next'))+
+ buttons(act('Play all','all',!G.repeatOne),act('Repeat one','single',!!G.repeatOne),act('Effects '+(fx?'on':'off'),'fx'))+
+ (G.songUnlocked&&G.song===3?buttons(act('Play from the beginning','p3')):'')+buttons(act('Back to the burrow','exit')),k=>{
+   if(k==='exit'){closePanel();return}
+   musicFailure=false;
+   if(k==='fx'){G.audio=fx=!fx;sfx('tap')}
+   else if(k==='all'||k==='single'){G.repeatOne=k==='single';G.radioModeSaved=true}
+   else{
+     if(soloist())soloist().quiet=true;
+     if(k==='flip')G.music=!G.music;
+     else cueRecord(k==='next'?(G.song+1)%recordCount():+k.slice(1));
+     if(paused&&G.music)pauseGame();
+     bandUntil=0
+   }
+   wakeMusic();save();musicMenu()
+ });
+ $('body').querySelector('[data-go="single"]').setAttribute('aria-pressed',G.repeatOne);
+ $('body').querySelector('[data-go="all"]').setAttribute('aria-pressed',!G.repeatOne);
+ $('body').querySelectorAll('.cover').forEach((a,i)=>recordCover(a,i));refreshRadio();
+ $('volume').oninput=e=>{G.volume=+e.target.value/100;$('level').textContent=e.target.value+'%';wakeMusic()};
+ $('volume').onchange=save
+}
+
+const soloCue=h=>h.activity==='guitar'?16:h.activity==='drums'?17:5+soloIndex(h);
+function soloist(){
+ return G.crew.find(h=>h.sit&&(h.activity==='piano'||playedPiece(h.activity))&&!h.quiet)
+}
+function cueRecord(key,seconds=0){
+ if(kikiFlight())kikiFlight().radio=true;
+ const existing=jukebox?.key===key?jukebox.source.buffer:null;
+ stopScore(.12);
+ G.song=key;G.music=true;musicFailure=false;bandUntil=0;
+ lastRecord=key;recordPosition=seconds;prepared=existing?{key,ready:true,sound:existing}:null;
+ wakeMusic()
+}
+function pianoHands(h,t){
+ if(h.waitJam)return [{key:2,press:0},{key:8,press:0}];
+ if(h.activity==='piano'){
+   const take=pianoScores[soloIndex(h)];
+   return take.hands.map((notes,side)=>{
+     let [ms,pitch]=notes.findLast(([ms])=>ms<=t*1000)||notes[0];
+     const low=soloIndex(h)===0?60:side?(soloIndex(h)===2?64:soloIndex(h)===1?62:60):38;
+     const span=soloIndex(h)===0?6:side?(soloIndex(h)===1?8:23):22;
+     const key=(side?6:0)+clamp(round((pitch-low)*4/span)-(side&&soloIndex(h)===0?4:0),0,4);
+     return {key,press:clamp(1-abs(t*1000-ms-60)/155,0,1)}
+   })
+ }
+ const beat=t*3;
+ return [0,1].map(side=>({key:side?6+[1,4,3,1,0,3,2,0][fl(beat)%8]:[0,2,3,1][fl(beat/2)%4],press:.5+.5*cos((beat+side*.45)*TAU)}))
+}
