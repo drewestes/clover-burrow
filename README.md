@@ -9,11 +9,18 @@ Help a family of groundhogs make a home beneath the Blue Ridge foothills. Dig a 
 ## Getting started
 
 - Choose a groundhog in **Family** or tap one on the map. Tap soil to dig, open ground to walk, or a furnishing to use it.
+- Tap **Dig** or press **1** to switch to **Fill**. Hold on a tunnel and release to fill it, or keep holding and drag along a branch. A quick tap still walks. Leave a route home and use **Undo** within 10 seconds to reopen the last stretch.
 - Drag to look around. Pinch or use the mouse wheel to zoom. On a keyboard, use the arrow keys or WASD to pan.
 - **Room** adds space and **Furnish** makes it yours. The pencil on a room opens renovation options.
 - Tap the journal or press **J** for milestones. Press **H** for help. There’s no time limit.
 
-The game saves automatically in this browser’s local storage. Return with the same browser profile on the same device and site to continue. Clearing site data removes the save. The game has no player accounts or cloud saves.
+## Keeping your burrow
+
+The game autosaves in this browser every five seconds. Return with the same device, browser profile and site to keep playing. Clearing site data removes both the current game and the previous burrow. There are no accounts or cloud saves.
+
+- Open **Settings** with the gear. **Export save** downloads a JSON file named with the real date, time and in-game day. Keep an extra copy before switching devices or clearing site data.
+- Choose **Import save**, select a trusted Clover Burrow file and check the preview before confirming. Files are checked locally and are never uploaded. A transferred burrow keeps its discoveries, supplies and furnishings. Activities end and unfinished rooms are refunded.
+- **New Game** asks twice. Starting over or importing keeps your current burrow as the single **Previous** copy in Settings. **Restore** swaps the two. Export any copy you want to keep long term.
 
 ## Run locally
 
@@ -32,6 +39,7 @@ Edit the game in `src/`. The art and audio generation scripts are in `art/` and 
 ```sh
 python3 build.py
 python3 -m unittest -v
+node test_progress.cjs
 ```
 
 Check the local game, then commit the source and updated `docs/` together. GitHub Pages serves `docs/` on the `main` branch. Keep asset links relative so the game runs at a project path.

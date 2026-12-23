@@ -6,8 +6,8 @@ function pauseUI(){
 function pauseGame(){paused=!paused;pauseUI();wakeMusic()}
 const clicks={
  restoreHud:()=>{const f=kikiFlight();if(f)f.controls=true;setFlightHud(false);placeMessage()},
- closeToast:dismissNotice,closeNote:dismissNotice,closeHint:dismissHint,
- market:()=>visitShop(),music:musicMenu,close:closePanel,dig:()=>tool(),room:buildMode,furnish:shop,explore:()=>family(true),family:()=>family(),settings:help,home,plus:()=>zoom(1.25),minus:()=>zoom(.8),
+ undoFill,closeToast:dismissNotice,closeNote:dismissNotice,closeHint:dismissHint,
+ market:()=>visitShop(),music:musicMenu,close:closePanel,dig:toggleFill,room:buildMode,furnish:shop,explore:()=>family(true),family:()=>family(),settings:settingsMenu,home,plus:()=>zoom(1.25),minus:()=>zoom(.8),
  pause:pauseGame,paused:pauseGame,speed:()=>{if(kikiFlight())return;speed=speed===4?1:speed*2;paused=false;pauseUI()},
  log:journal,expand:bigMap,trackName:()=>mode==='dig'?member(selectedHog()):tool(),clearTrack:clearSelection,trackAction:changeTask,useHere:useAtFeet,nuts:supplies,logs:supplies,gems:supplies,comfort:supplies
 };
@@ -23,7 +23,7 @@ function repeatsControlPress(e){
  return elapsed>=0&&elapsed<(touch?475:260)&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<(touch?32:10)
 }
 function cancelMapGesture(){
- pointers.clear();drag=pinch=null;game.classList.remove('drag')
+ stopStroke();tip();pointers.clear();drag=pinch=null;game.classList.remove('drag')
 }
 // Some touch browsers retarget a compatibility click after the canvas's
 // pointerup opened a dialog. Only accept a press begun on this panel/target.
@@ -60,10 +60,12 @@ game.onpointerdown=e=>{
  audioOn();clearTimeout(tipTimer);tip();hover=null;game.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pointers.size===1){
    const at=coords(e.clientX,e.clientY);
-   if(e.pointerType==='touch')showTouchIntent(intentAt(at),e.clientX,e.clientY);
-   drag={x:e.clientX,y:e.clientY,u:cam.x,v:cam.y,at,air:inFlightSky(at.y),repeat:repeatsControlPress(e),bubble:bubbleHit(at),wing:wildWing(at.x,at.y),hog:hogAt(at)||null,pet:petHit(at.x,at.y)||null,when:e.timeStamp,move:false}
+   const choice=fillMode||e.pointerType==='touch'?intentAt(at):null;
+   if(e.pointerType==='touch')showTouchIntent(choice,e.clientX,e.clientY);
+   drag={touch:e.pointerType==='touch',x:e.clientX,y:e.clientY,u:cam.x,v:cam.y,at,air:inFlightSky(at.y),repeat:repeatsControlPress(e),bubble:bubbleHit(at),wing:wildWing(at.x,at.y),hog:hogAt(at)||null,pet:petHit(at.x,at.y)||null,when:e.timeStamp,move:false};
+   if(e.button===0)armStroke(drag,choice)
  }
- if(pointers.size===2){endTouchIntent(true);pinch=pair();drag.move=true;follow=-1}
+ if(pointers.size===2){stopStroke();tip();endTouchIntent(true);pinch=pair();drag.move=true;follow=-1}
 };
 game.onpointermove=e=>{
  let x=e.clientX,y=e.clientY;
@@ -73,8 +75,9 @@ game.onpointermove=e=>{
      let next=pair();zoom(next.d/pinch.d,next.x,next.y);cam.x+=(pinch.x-next.x)/S;cam.y+=(pinch.y-next.y)/S;pinch=next;camera();return
    }
    if(!drag)return;
+   if(fillStroke){extendStroke(coords(x,y));if(fillStroke.touch)showStrokeLabel(x,y);return}
    if(Math.hypot(x-drag.x,y-drag.y)>(e.pointerType==='touch'?10:5))drag.move=true;
-   if(drag.move){endTouchIntent(true);game.classList.add('drag');follow=-1;cam.x=drag.u-(x-drag.x)/S;cam.y=drag.v-(y-drag.y)/S;camera()}
+   if(drag.move){stopStroke();endTouchIntent(true);game.classList.add('drag');follow=-1;cam.x=drag.u-(x-drag.x)/S;cam.y=drag.v-(y-drag.y)/S;camera()}
  }else if(e.pointerType==='mouse'){
    hover={x,y};clearTimeout(tipTimer);mapHint(x,y)
  }
@@ -96,7 +99,14 @@ game.onpointerleave=e=>{hover=null;game.style.cursor='';if(e.pointerType!=='touc
 function pointerEnd(e){
  if(!pointers.has(e.pointerId))return;
  pointers.delete(e.pointerId);
+ const stroke=fillStroke;
+ if(stroke&&e.type==='pointerup')extendStroke(coords(e.clientX,e.clientY));
+ stopStroke();
  if(!pointers.size){
+   if(stroke){
+     if(e.type==='pointerup'&&!lock&&fillMode)requestFill(stroke.keys);
+     if(drag)drag.move=true
+   }
    if(drag&&!drag.move&&!drag.repeat&&e.type==='pointerup'&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=10){
      if(drag.bubble){
        dismissBubble(drag.bubble);
@@ -111,7 +121,7 @@ function pointerEnd(e){
  }
 }
 game.onpointerup=game.onpointercancel=game.onlostpointercapture=pointerEnd;
-game.onwheel=e=>{e.preventDefault();follow=-1;zoom(Math.exp(-clamp(e.deltaY,-180,180)*.00165),e.clientX,e.clientY);tip()};game.oncontextmenu=e=>e.preventDefault();
+game.onwheel=e=>{e.preventDefault();if(fillStroke)return;follow=-1;zoom(Math.exp(-clamp(e.deltaY,-180,180)*.00165),e.clientX,e.clientY);tip()};game.oncontextmenu=e=>e.preventDefault();
 function moveMap(a,e){
  let rect=a.getBoundingClientRect();follow=-1;
  const box=a===$('mini')?(lockedMap||localMap):{sx:-120.5,sy:-.5,sw:241,sh:129};
@@ -138,16 +148,24 @@ document.addEventListener('keydown',e=>{
    return
  }
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','d','s','w'].includes(k)){e.preventDefault();keys.add(k);return}
- let fn={'1':'dig','2':'room','3':'furnish','4':'explore','5':'family','6':'market','n':'music',' ':'pause','j':'log','m':'expand','h':'settings','Home':'home','Escape':'clearTrack','+':'plus','=':'plus','-':'minus'}[k];
- if(fn){e.preventDefault();if(!e.repeat)$(fn).click()}
+ let fn={'1':'dig','2':'room','3':'furnish','4':'explore','5':'family','6':'market','n':'music',' ':'pause','j':'log','m':'expand','h':'instructions','Home':'home','Escape':'clearTrack','+':'plus','=':'plus','-':'minus'}[k];
+ if(fn){e.preventDefault();if(e.repeat)return;
+   if(fn==='instructions')help();
+   else if(k==='Escape'&&fillMode){cancelMapGesture();toggleFill()}
+   else $(fn).click()
+ }
 });
 document.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
 window.addEventListener('blur',()=>{keys.clear();menuPress=null;cancelMapGesture()});
+window.addEventListener('storage',e=>{
+ if(e.key!==SAVE||!e.newValue||staleBurrow)return;
+ try{changedElsewhere(localStorage.getItem(SAVE))}catch{}
+});
 window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();if(screening)screening.stamp=performance.now();wakeMusic();then=performance.now()});
 window.addEventListener('resize',()=>{
  let start=!screenW||!kikiFlight()&&abs(view.y-originTop)<3,ox=cam.x;
  sizing(start);if(screenW&&Number.isFinite(ox)){cam.x=ox;camera()}
- placeMessage()
+ if(fillMode)earthHint();else placeMessage()
 });
 loadGame();setInterval(wakeMusic,85);icons(document);$('favicon').href=$('family').querySelector('canvas').toDataURL();
 document.fonts?.ready.then(()=>{for(const key of slices.keys())if(key.startsWith('m'))slices.delete(key);terrainStamp++;menuPainted=false});

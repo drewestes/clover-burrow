@@ -257,6 +257,10 @@ function drawCharacter(h,x,y,scale,dir,phase,dig,walk){
  let action=h.sit>0,t=action&&!h.waitJam?h.duration-h.sit:0,k=h.activity;
  const closeEyes=(h.anim+h.id*.94)%4.7>4.54||action&&(k==='bed'||k==='steve'&&petStroke(t)>.6||k==='spices'&&t%2.2>1.15&&t%2.2<1.5||(['mug','basket','pie','dining','cornbread','apple','burrito','plantains'].includes(k)&&t%1.5>.54&&t%1.5<.88));
  const draw=()=>{
+   if(h.job?.fill&&!h.job.steps.length){
+     const drop=round(3*abs(sin(h.job.pct*TAU*1.5)));
+     at(0,drop,()=>hog(h.id,'idle',phase,closeEyes,false,wearing(h),true));patDirt(h);return
+   }
    hog(h.id,dig?'dig':walk?'walk':action?'sit':'idle',phase,closeEyes,action,wearing(h),action);
    if(action)drawActivity(h,t);
    if(h.coffee>54||h.sweat>0)afterVisit(h,t)

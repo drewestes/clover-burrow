@@ -139,6 +139,7 @@ function passages(x,y,w,h){
  }
  for(let a of ss){
    let [x,y,u,v]=a;
+   if(x===u&&y===v)continue;
    if(x===u){
      ladder(x,min(y,v)-17,abs(v-y)+19);
    }else if(abs(x-u)===abs(y-v)){

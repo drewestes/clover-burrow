@@ -18,7 +18,7 @@ function icon(a,key=a.dataset.i){
  if(key.startsWith('yard-')){a.width=a.height=54;paint(a,()=>at(27,50,()=>yardPiece(key.slice(5))));return}
  if(key==='piano'){a.width=a.height=48;paint(a,()=>at(24,41,upright));return}
  if(key.startsWith('room-')){roomIcon(a,key.slice(5));return}
- let size=['dig','compass','family','room'].includes(key)?32:GOODS[key]||key.startsWith('hog')?48:24;
+ let size=['dig','fill','compass','family','room'].includes(key)?32:GOODS[key]||key.startsWith('hog')?48:24;
  a.width=size;a.height=size;a.dataset.i=key;
  paint(a,()=>at(size/2,size/2,()=>{
    if(GOODS[key]){furn(key,0,21);return}
@@ -46,6 +46,16 @@ function icon(a,key=a.dataset.i){
    case 'book':
     box(-9,-8,19,19,ink,2);box(-8,-7,16,16,'#f9be5b');b(-6,6,13,2,white);box(-9,-10,19,17,ink,2);b(-7,-9,15,14,'#b24227');b(-6,-8,2,13,'#ed7541');b(-4,-9,1,14,'#722721');b(-3,-8,10,1,'#e1642a');b(-3,6,3,5,'#429659');
     e(2,-1,3,2,'#ffcd60');for(let i of [-1,0,1])b(1+3*i,-5+abs(i),2,2,'#ffdf86');break;
+   case 'fill':
+    // A raised tipper body, chunky wheels and a trail of loose soil.
+    poly([-12,-4,-2,-15,5,-10,-6,3],ink);poly([-10,-4,-2,-12,2,-10,-6,0],'#e06c22');
+    l(-10,-4,-2,-12,'#ffdd63',2);l(-6,-3,0,-9,'#ffaf31',2);
+    box(-9,1,24,9,ink,2);b(-7,3,20,4,'#e26725');b(-6,3,19,1,'#ffce50');
+    box(3,-7,10,13,ink,2);b(5,-5,6,9,'#ffad26');b(6,-4,5,5,ink);b(7,-3,4,3,'#79d8ea');b(7,-3,2,2,white);
+    box(11,1,5,7,ink);b(12,3,2,3,honey);b(13,3,2,2,white);
+    for(const x of [-5,9]){e(x,9,5,5,ink);e(x,9,3,3,'#505063');e(x,9,2,2,'#ece6c2');p(x,9,'#665348')}
+    for(const [x,y] of [[-12,-1],[-14,4],[-11,7],[-14,11]]){e(x,y,2,2,ink);b(x-1,y-1,3,2,'#be6631');p(x-1,y-1,'#ffb345')}
+    break;
    case 'dig':
     l(-7,3,6,-10,ink,6);l(-6,4,7,-9,'#a94f22',4);l(-6,4,7,-9,'#ee9842',2);
     poly([1,-9,7,-15,14,-8,8,-2,3,-3],ink);poly([3,-9,7,-13,12,-8,8,-4,5,-5],'#c45c2b');l(7,-12,11,-8,'#ffad41',2);poly([5,-9,7,-10,10,-7,8,-5,6,-6],ink);

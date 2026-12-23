@@ -42,13 +42,15 @@ function dismissNotice(){
  clearTimeout(toastId);$('toast').hidden=true;$('panelNote').hidden=true
 }
 function dismissHint(){
+ if(fillUndo&&mode==='dig'){clearTimeout(undoTimer);fillUndo=null;fillHint=false}
+ if(fillMode)fillHint=false;
  $('hint').hidden=true;if(G.tips){G.tips=false;save()}placeMessage()
 }
 function tool(k='dig',opts=null){
- mode=k;plan=opts;tip();$('toast').hidden=true;
+ mode=k;plan=opts;if(k!=='dig')fillMode=false;earthButton();tip();$('toast').hidden=true;
  for(let id of ['dig','room','furnish','explore','family']){$(id).classList.toggle('on',id===k);$(id).setAttribute('aria-pressed',id===k)}
  syncSelection();
- say('hint',k==='room'?(opts?.kind==='theater'?'Tap clear soil to place the theater.':'Tap open soil to build and connect.'):k==='furnish'?'Tap a glowing + to place it.':G.tips&&!lock?(screenH<511?'Tap to dig · Drag to pan':screenW<720?'Tap soil to dig. Drag to look around.':'Click soil to dig  ·  Drag to look around'):'');
+ earthHint();
  counters()
 }
 function deselect(){focusId=-1;follow=-1;tool();save()}
@@ -267,7 +269,12 @@ function mapClick(u,v,fromRight=false,pressed=hogAt({x:u,y:v}),pet=petHit(u,v),w
    else surfaceWalk(u);
    return
  }
- const {x,y}=groundGoal(u,v,a);
+ let {x,y,node}=groundGoal(u,v,a);
+ if(fillMode&&!a&&!node){
+   const tile=fillAt(u,v);
+   if(tile!=null)[x,y]=decode(tile);
+   if(!floor.has(idx(x,y))){toast('Hold a tunnel to fill it. Tap Fill to switch back to Dig.');return}
+ }
  h=directHog(x,y);order(h,x,y);h.job.settle=true;tool();save()
 }
 function family(ex=false){
@@ -320,13 +327,7 @@ function supplies(){
 }
 function help(){
  save();
- panel('Clover Burrow','<p>Help these groundhogs and their friends build their underground home. There’s no time limit.</p><p><b>Dig.</b> Tap soil, supplies or a treasure box marked with a question mark. A box opens when you step on its tile. A shovel means dig, paw prints mean walk. On touchscreens, press the ground to preview your move or drag to pan. Tap a groundhog or choose one in Family. The same one takes every order until you switch or tap ×. With no selection, your first move picks a helper. Tap an open spot to walk there. Tap an object or pet to choose Walk or an activity.</p><p><b>Room.</b> Choose a size, a room type and a finish, then tap clear soil. Tap a room’s pencil, hold in the room or right-click for activities, Jam Sesh and renovations. Build a Blank room for a clean slate. You can also find rooms under Room → Renovate.</p><p><b>Furnish.</b> Browse by room, then tap a glowing + in any room or discovered cavern. Caverns keep their natural walls. Finds holds things you dig up. Entrance has decorations for outdoors. Tap a piece to use it or rearrange the room. The piano offers a solo or a Jam Sesh. Each player has a favorite tune.</p><p><b>Above ground.</b> Tap grass or mist to walk. The mist lifts as you explore and stays gone on future visits. Tap a landmark to reread its story or order a snack. Hold on the surface to walk past an object. Tap the C’ville sign or open the journal for scenic walks or Shop to visit Bramble under the oak. Trade supplies for new furniture, pets or outfits. Watch for butterflies. Tap one to interact. You can adopt one for free and find it under Family.</p><p><b>Explore.</b> Pick a scout to search for supplies automatically. The × clears your selection while the scout keeps digging. Choose Stop in Explore or Stop exploring beside the scout’s name. Open Family and choose Add roommates to meet Kiki, Maple and Jimothy. Each needs one extra room.</p><p><b>Journal.</b> Follow the clues under Deep discoveries, then tap what you uncover. Each region has a little cavern to explore. Tap its sign to furnish it. Complete the journal to unlock more.</p><p><b>Look around.</b> Drag the ground or minimap. Pinch or scroll to zoom. The house takes you home.</p><small>WASD or arrow keys pan · 1–6 tools · N music · Space pauses · Esc cancels · Home centers · J journal · M map · H help</small><h2>Settings</h2><small>'+(saveOK?'This browser saves one burrow on this device every five seconds. Clearing site data erases it.':'Your latest progress could not be saved. Check available space and allow site storage in this browser.')+'</small>'+buttons(act('Effects '+(fx?'on':'off'),'sound'),act('New game','new'))+buttons(act('Back to the burrow','back',true)),k=>{
-   if(k==='new'){panel('Start over?','<p>This replaces the burrow saved in this browser with a new one.</p>'+buttons(act('Keep playing','back',true),act('Start over','reset')),k=>{
-     if(k==='reset'){stopScore();bandUntil=recordPosition=0;lastRecord=-1;prepared=null;musicFailure=false;loadGame(true);particles=[];popups=[];home();paused=false;speed=1;pauseUI();closePanel();deselect();wakeMusic();save();return}closePanel()
-   });return}
-   if(k==='sound'){fx=G.audio=!fx;audioOn();sfx('reward');help();return}
-   closePanel()
- })
+ panel('How to Play','<p>Help these groundhogs and their friends build their underground home. There’s no time limit.</p><p><b>Dig.</b> Tap soil, supplies or a treasure box marked with a question mark. A box opens when you step on its tile. A shovel means dig, paw prints mean walk. On touchscreens, press the ground to preview your move or drag to pan. Tap a groundhog or choose one in Family. The same one takes every order until you switch or tap ×. With no selection, your first move picks a helper. Tap an open spot to walk there. Tap an object or pet to choose Walk or an activity.</p><p><b>Fill.</b> Tap Dig to swap your shovel for a dump truck. Press and hold a tunnel, then release to fill one section or drag along it to fill several. A quick tap still walks and a quick swipe pans. Start at a dead end and leave a path home. Tap Undo to reopen the last stretch, or tap Fill to switch back to digging.</p><p><b>Room.</b> Choose a size, a room type and a finish, then tap clear soil. Tap a room’s pencil, hold in the room or right-click for activities, Jam Sesh and renovations. Build a Blank room for a clean slate. You can also find rooms under Room → Renovate.</p><p><b>Furnish.</b> Browse by room, then tap a glowing + in any room or discovered cavern. Caverns keep their natural walls. Finds holds things you dig up. Entrance has decorations for outdoors. Tap a piece to use it or rearrange the room. The piano offers a solo or a Jam Sesh. Each player has a favorite tune.</p><p><b>Above ground.</b> Tap grass or mist to walk. The mist lifts as you explore and stays gone on future visits. Tap a landmark to reread its story or order a snack. Hold on the surface to walk past an object. Tap the C’ville sign or open the journal for scenic walks or Shop to visit Bramble under the oak. Trade supplies for new furniture, pets or outfits. Watch for butterflies. Tap one to interact. You can adopt one for free and find it under Family.</p><p><b>Explore.</b> Pick a scout to search for supplies automatically. The × clears your selection while the scout keeps digging. Choose Stop in Explore or Stop exploring beside the scout’s name. Open Family and choose Add roommates to meet Kiki, Maple and Jimothy. Each needs one extra room.</p><p><b>Journal.</b> Follow the clues under Deep discoveries, then tap what you uncover. Each region has a little cavern to explore. Tap its sign to furnish it. Complete the journal to unlock more.</p><p><b>Look around.</b> Drag the ground or minimap. Pinch or scroll to zoom. The house takes you home.</p><small>WASD or arrow keys pan · 1–6 tools · N music · Space pauses · Esc cancels · Home centers · J journal · M map · H help</small><p><b>Saving.</b> Use the gear to export a dated save file, import it on another device, or start a new game. Keep a copy outside your browser before clearing site data.</p>'+buttons(act('Settings','settings'),act('Back to the burrow','back',true)),k=>k==='settings'?settingsMenu():closePanel())
 }
 function pieceAt(a,u,v){
  return a.furn.findIndex((f,i)=>{

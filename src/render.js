@@ -106,7 +106,8 @@ function decoratePreview(rooms){
  if(mode==='room'){
    let r=roomAt(x,y);roomPreview(r,placementIssue(r,null,y))
  }else if(mode==='dig'&&y>13){
-    const hint=intentAt(pos);if(!hint)return;
+    const hint=intentAt(pos);if(!hint||hint.action==='soil'||fillStroke)return;
+    if(hint.action==='fill'){fillTint(hint.tile,hint.blocked);return}
     const {x:tx,y:ty,node}=hint,tint=hint.action==='dig'?'#ffd568':'#89ffcf';
     let size=node?20:10;c.globalAlpha=.85;
     for(let i of [-1,1])for(let j of [-1,1]){
@@ -310,7 +311,7 @@ function render(){
  if(spanY>0&&spanX>0)c.drawImage(fog,sx,sy,spanX,spanY,x0+sx*TILE,y0+sy*TILE,spanX*TILE,spanY*TILE);
  c.restore();
  if(y<12&&x+w>BANK*TILE&&horizon.right===R)b(R-TILE/2,6,TILE/2,11,'#24172a');
- drawCaverns();drawDigSites();
+ drawCaverns();drawDigSites();drawFills();
  for(let a of G.crew)if(a.job)dotPath(a);
  for(let a of G.crew)if(a.id!==G.greeting?.id)drawHog(a);
  if(G.greeting)drawHog(resident(G.greeting.id));

@@ -268,7 +268,7 @@ button:disabled{filter:saturate(.4);cursor:default;opacity:.55}
 @media(max-width:790px) and (min-width:716px){#supplies button{padding:0 6px}}
 
 @media(max-height:510px) and (min-width:740px){
- #hint{top:var(--top);bottom:auto;padding:6px 9px;font-size:13px;left:55%;max-width:29vw}
+ #hint{top:var(--top);bottom:auto;padding:6px 9px;font-size:13px;left:51.5%;max-width:26vw}
 }
 @media(max-width:715px){#dock{max-width:calc(100vw - 7px)}}
 @media(max-width:350px){:root{--unit:17.4vw}#dock{gap:2px;padding:5px 4px 7px}}
@@ -526,6 +526,45 @@ button:disabled{filter:saturate(.4);cursor:default;opacity:.55}
 #burrow.skywalk #timebox button{border:0;box-shadow:none}
 #burrow.skywalk #toast.nightCall{background:#111537db;color:#ffefbd;box-shadow:0 3px 24px #13082eb0;border:1px solid #ffc77db8;max-width:min(460px,91vw);padding:10px 9px 12px 16px;border-radius:18px;text-shadow:none;font:clamp(15px,1.6vw,18px)/1.32 Rounded,sans-serif}
 .nightCall .dismiss{color:#ffdc8b;background:#ffdc8b0c}
+#body .saveCard{background:#fff3c8;border:2px solid #d58b44;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:inset 0 2px 0 #fff9df}
+#body .saveHeading{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#body .saveHeading .i{width:41px;height:41px}
+#body .saveHeading b{font:17px/1.42 Clover}
+#body .saveChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#body .saveChoices .action{min-width:0;padding-inline:3px;font-size:clamp(12px,3.7vw,16px)}
+#body .saveCard small{line-height:1.4}
+#body .restart{border-top:2px solid #c978395c;padding-top:10px;margin-top:14px}
+#body .restart .action{width:100%}
+#body .restart .finalReset{--paper1:#b24129;--paper2:#8b261e;--edge:#662116;color:#fff6d2;text-shadow:0 2px #661b1c}
+#body .restart .action:disabled{opacity:.55}
+#body .backupRow{display:flex;gap:8px;align-items:center;margin:10px 0}
+#body .backupRow .action{flex:0 0 auto}
+#body .backupRow small{flex:1}
+#body .saveCard .actions{margin-top:10px}
+@media(max-width:380px){#body .saveCard{padding:9px}#body .saveHeading b{font-size:15px}}
+#dig.packing{--paper1:#d8f899;--paper2:#98cc60;--frame:#486b31;--edge:#57843b;box-shadow:inset 0 0 0 3px #87bd43,inset 0 -6px #6d9e39,inset 0 5px #f2ffbc,0 0 0 2px #f9f495}
+#dig::after{content:"";position:absolute;right:5px;top:5px;border-top:5px solid #783e20;border-left:5px solid transparent}
+#hint #undoFill{color:#2d2914;text-shadow:0 1px #ffffb2;border:2px solid var(--ink);min-height:44px;min-width:68px;--paper1:#e4fe93;--paper2:#a7d65f;--edge:#71993c;--frame:#53752b;padding:3px 7px 6px;font:14px Clover,sans-serif;border-radius:6px}
+#hint:has(#undoFill:not([hidden])){max-width:95vw}
+@media(max-height:510px) and (min-width:590px){#hint:has(#undoFill:not([hidden])){top:auto;bottom:calc(var(--bot) + 90px);left:50%}}
+#body .settingActions{display:grid;grid-template-columns:1fr 1fr}
+#body .settingActions .action{padding-inline:4px;min-width:0}
+#body .backupRow{margin-bottom:0;border-top:1px solid #dfb27d;padding-top:8px}
+@media(max-width:420px),(max-height:660px){
+ #body .settingActions .action{font-size:clamp(13px,3.55vw,15px)}
+ #body .saveCard{margin-bottom:8px}
+ #body .settingActions{margin-top:8px}
+ #body .restart{margin-top:9px;padding-top:8px}
+ #body .backupRow{margin-top:7px}
+ #body .saveHeading{gap:6px}
+ #body .saveHeading .i{width:34px;height:34px}
+}
+@media(max-width:420px) and (max-height:660px){
+ #body:has(.settingActions){padding:9px}
+ #body .settingActions .action,#body .saveCard .action{min-height:44px;padding-block:8px 11px}
+ #body .saveCard small{line-height:1.25}
+}
+#game{-webkit-touch-callout:none}
 </style></head>
 <body><main id="burrow">
 <canvas id="heavens" hidden aria-hidden="true"></canvas>
@@ -543,14 +582,14 @@ button:disabled{filter:saturate(.4);cursor:default;opacity:.55}
  <button id="pause" data-hint="Pause or resume · Space" aria-label="Pause"><canvas data-i="pause" class="i"></canvas></button>
  <button id="speed" data-hint="Game speed" aria-label="Change speed">1×</button></div>
  <button class="key" id="music" data-hint="Music player · N" aria-label="Music player"><canvas data-i="note"></canvas></button>
- <button class="key" id="settings" data-hint="Help & settings · H" aria-label="Help and settings"><canvas data-i="gear"></canvas></button>
+ <button class="key" id="settings" data-hint="Settings & saves" aria-label="Settings"><canvas data-i="gear"></canvas></button>
 </div>
 <div id="atlas" class="float">
  <canvas id="mini" width="241" height="129" aria-label="Map. Tap or drag to look around."></canvas>
  <button id="expand" data-hint="Open map · M" class="mapcap"><span id="mapText">1% explored</span><canvas class="i" data-i="expand"></canvas></button>
 </div>
 <nav id="dock" aria-label="Burrow tools" class="float">
- <button class="tab on" id="dig" data-hint="Dig to a spot or a cache · 1"><canvas data-i="dig"></canvas>Dig</button>
+ <button class="tab on" id="dig" data-hint="Switch to Fill · 1"><canvas data-i="dig"></canvas><span id="earthLabel">Dig</span></button>
  <button class="tab" id="room" data-hint="Add a connected room · 2"><canvas data-i="room"></canvas>Room</button>
  <button class="tab" id="furnish" data-hint="Browse furniture · 3"><canvas data-i="chair"></canvas>Furnish</button>
  <button class="tab" id="explore" data-hint="Send a groundhog exploring · 4"><canvas data-i="compass"></canvas>Explore</button>
@@ -564,7 +603,7 @@ button:disabled{filter:saturate(.4);cursor:default;opacity:.55}
  <button class="key" id="minus" data-hint="Zoom out" aria-label="Zoom out"><canvas data-i="minus"></canvas></button>
 </div>
 <div class="float frame" id="track" hidden><button id="trackName"></button><button id="trackAction" data-hint="" hidden></button><button id="useHere" hidden>Use</button><button id="clearTrack" data-hint="Deselect" aria-label="Deselect">×</button></div>
-<div class="float" id="hint" hidden><span id="hintText"></span><button class="dismiss" id="closeHint" aria-label="Dismiss hint">×</button></div>
+<div class="float" id="hint" hidden><span id="hintText" role="status"></span><button id="undoFill" class="action" hidden>Undo</button><button class="dismiss" id="closeHint" aria-label="Dismiss hint">×</button></div>
 <button class="float frame" id="paused" hidden><span class="pauseCross" aria-hidden="true">×</span>Paused<small>Tap to resume</small></button>
 <div id="tip" hidden></div>
 <div id="veil" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><div class="sheet"><div class="head"><h1 id="heading"></h1><button id="close" class="key" aria-label="Close">×</button></div><div id="panelNote" hidden><span role="status" id="panelText"></span><button class="dismiss" id="closeNote" aria-label="Dismiss message">×</button></div><div id="body"></div></div></section></div>
@@ -1280,6 +1319,7 @@ function passages(x,y,w,h){
  }
  for(let a of ss){
    let [x,y,u,v]=a;
+   if(x===u&&y===v)continue;
    if(x===u){
      ladder(x,min(y,v)-17,abs(v-y)+19);
    }else if(abs(x-u)===abs(y-v)){
@@ -1317,7 +1357,7 @@ const awards=[
  ['Tiny teacup','One sip per sitting.'],
  ['Crystal clover','Four leaves, plus a spare.']
 ];
-let G,nodes,floor,seen,seenCount,cam={x:0,y:0,zoom:1},particles=[],popups=[],speed=1,paused=false,follow=-1,focusId=-1,mode='dig',plan=null,hover=null,fx=true,lock=false,saveOK=true,terrainStamp=0,clock=0;
+let G,nodes,floor,packedTiles,seen,seenCount,cam={x:0,y:0,zoom:1},particles=[],popups=[],speed=1,paused=false,follow=-1,focusId=-1,mode='dig',plan=null,hover=null,fx=true,lock=false,saveOK=true,terrainStamp=0,clock=0;
 let fog=canvas(XMAX*2+1,YMAX+1), fogPaint=fog.getContext('2d');
 const ndName={safe:'Mysterious Safe',geode:'Amethyst geode',grove:'Glowcap grove',fossil:'Ancient fossil',nuts:'Acorn cache',logs:'Timber',gem:'Turquoise',purple:'Amethyst',coral:'Fire opal',chest:'Treasure box',caps:'Mushrooms',snacks:'Carrots'};
 const idx=(x,y)=>x+XMAX+y*(2*XMAX+1), decode=n=>[n%(2*XMAX+1)-XMAX,fl(n/(XMAX*2+1))];
@@ -1337,7 +1377,7 @@ function starting(){
   return a
 }
 function genWorld(){
- nodes=new Map();floor=new Set();seen=new Uint8Array((YMAX+1)*(2*XMAX+1));seenCount=0;
+ nodes=new Map();floor=new Set();packedTiles=new Set(G.filled);seen=new Uint8Array((YMAX+1)*(2*XMAX+1));seenCount=0;
  fogPaint.fillStyle='#160f20';fogPaint.fillRect(0,0,2*XMAX+1,YMAX+1);
  let specials=[[-14,4,'snacks'],[-10,2,'gem'],[-7,2,'nuts'],[7,2,'logs'],[12,2,'caps'],[15,4,'gem'],[-6,10,'logs'],[2,10,'chest'],[6,9,'gem'],[12,11,'nuts'],[-12,12,'caps'],[-9,13,'gem'],[-4,14,'nuts'],[3,15,'snacks'],[8,14,'logs']];
  function insert(x,y,t){nodes.set(idx(x,y),{x,y,t})}
@@ -1354,6 +1394,7 @@ function genWorld(){
  for(let n of G.taken)nodes.delete(n);
  prepareSites();
  for(let a of G.paths)for(let i=0;i<4;i+=2){let x=a[i]/TILE,y=a[i+1]/TILE;addFloor(x,y)}
+ for(const k of G.filled)reveal(...decode(k),7);
  for(let r of G.rooms)registerRoom(r);
  for(const a of G.sites){if(!a.seen)for(let v=-7;v<=7;v++)for(let u=-10;u<=10;u++)if(floor.has(idx(a.x+u,a.y+v)))a.seen=true;if(a.seen)reveal(a.x,a.y,10)}
  for(let i=-12;i<13;i++)reveal(i,5,8);
@@ -1371,13 +1412,19 @@ function reveal(x,y,r=6){
   seen[n]=light;fogPaint.clearRect(i+XMAX,j,1,1);if(light<255){fogPaint.fillStyle='rgba(22,15,32,'+(1-light/255)+')';fogPaint.fillRect(i+XMAX,j,1,1)}
  }
 }
-function addFloor(x,y){let n=idx(x,y);if(!floor.has(n)){floor.add(n);reveal(x,y,7)}}
+function addFloor(x,y){
+ const n=idx(x,y);if(floor.has(n))return false;
+ const reopened=packedTiles.delete(n);
+ if(reopened)G.filled.splice(G.filled.indexOf(n),1);
+ floor.add(n);reveal(x,y,7);
+ return !reopened
+}
 function registerRoom(r){if(r.kind==='theater')reveal(r.x,r.y-5,16);for(let i=-(r.slots-1);i<=r.slots-1;i++)addFloor(r.x+i,r.y)}
-function loadGame(reset=false){
- let a=null;
- if(!reset)try{a=JSON.parse(localStorage.getItem(SAVE));if(!a||!a.rooms||!a.crew) a=null}catch{}
- G=a||starting();follow=-1;setFlightHud(false);bubbleTargets.length=0;if(reset||!a)G.audio=true;
- G.trail??=[];resetSkyline();G.pets??=[];G.yard??={};G.harvested??=[];G.wardrobe??=[];G.recipes??=[];G.attic??={};
+function loadGame(reset=false,incoming=null){
+ let a=incoming;
+ if(!reset&&!incoming)try{a=JSON.parse(localStorage.getItem(SAVE));if(!a||!a.rooms||!a.crew) a=null}catch{}
+ G=a||starting();follow=-1;setFlightHud(false);bubbleTargets.length=0;if(!a)G.audio=true;
+ G.filled??=[];G.trail??=[];resetSkyline();G.pets??=[];G.yard??={};G.harvested??=[];G.wardrobe??=[];G.recipes??=[];G.attic??={};
  if(!G.radioModeSaved){G.repeatOne=true;G.radioModeSaved=true}
  G.song??=0;G.music??=G.audio;G.volume??=.46;
  if(G.song>=recordCount())G.song=0;
@@ -1400,7 +1447,10 @@ function loadGame(reset=false){
 }
 function save(){
  G.focusId=focusId;
- try{localStorage.setItem(SAVE,JSON.stringify(G));saveOK=true}
+ try{
+   if(changedElsewhere(localStorage.getItem(SAVE)))return;
+   localStorage.setItem(SAVE,JSON.stringify(G));saveOK=true
+ }
  catch{
    if(saveOK)toast('Couldn’t save your burrow. Check free space and site storage in this browser.',9);
    saveOK=false
@@ -1585,6 +1635,7 @@ const scenic=h=>!!(h.job?.scenic||h.job?.destination!=null);
 const walkPace=h=>(h.coffee>0?4:1)*(h.job.brisk?2:1);
 function travelCost(h,tile,cut){
  if(cut)return .51;
+ if(h.job.fill)return .056;
  if(h.job.greet)return h.job.greet*speed;
  // A leisurely outing keeps its cadence even while the burrow runs at 4×.
  // The pace button and coffee apply only to walking, never to a dig.
@@ -1621,17 +1672,19 @@ function step(h,dt){
  let job=h.job;if(!job){if(h.auto)explore(h);return}
  let next=job.steps[0],dig=next&&!next[2]&&!floor.has(idx(...next));
  if(next&&next[0]!==h.x)h.dir=Math.sign(next[0]-h.x);
- let cost=next?travelCost(h,next,dig):job.build?1.5:.01;
+ if(!next&&job.fill)h.dir=job.face;
+ let cost=next?travelCost(h,next,dig):job.fill ? .86*speed : job.build?1.5:.01;
  job.pct+=dt/cost;
  if(dig&&Math.random()<dt*15)burst((h.x+next[0])*10,(h.y+next[1])*10-7,2,'#e58e47');
  if(job.pct<1)return;
+ if(!next&&job.fill){finishFill(h,job.fill);return}
  const spare=(job.pct-1)*cost;
  job.pct=0;
  if(next){
    let [x,y]=job.steps.shift();
    if(dig){
      G.paths.push([h.x*TILE,h.y*TILE,x*TILE,y*TILE]);
-     addFloor(x,y);G.dug++;G.stock[0]++;if(G.dug%2===0)G.stock[1]++;if(G.dug%9===0)G.stock[2]++;
+     if(addFloor(x,y)){G.dug++;G.stock[0]++;if(G.dug%2===0)G.stock[1]++;if(G.dug%9===0)G.stock[2]++}
      burst(x*TILE,y*TILE-10,9,'#ffaf50');sfx('dig')
    }
    h.x=x;h.y=y;h.out=!!next[2];
@@ -1640,9 +1693,9 @@ function step(h,dt){
      if(band(y)>band(G.depth||0)){toast(names[h.id]+' found the '+bands[band(y)]+'!',4);sfx('found')}
      G.depth=y
    }
-   if(job.steps.length||job.build){
+   if(job.steps.length||job.build||job.fill){
      let a=job.steps[0],cut=a&&!a[2]&&!floor.has(idx(...a));
-     job.pct=spare/(a?travelCost(h,a,cut):1.5);
+     job.pct=spare/(a?travelCost(h,a,cut):job.fill ? .86*speed : 1.5);
      return
    }
  }
@@ -1693,7 +1746,7 @@ function screenHog(h){
  return activityPosition(h,state)
 }
 function status(h){return (h.coffee>0&&h.activity!=='mug'?'4× · '+Math.ceil(h.coffee)+'s · ':h.sweat>0?'Relaxed · ':'')+taskName(h)}
-function taskName(h){return h.job?.greet?'Meeting Steve':h.job?.rest==='music'?'Off to jam':scenic(h)?'On a scenic walk':h.job?.visit?'Visiting Bramble':h.out&&!h.job&&!h.sit?'Above ground':h.auto?'Exploring':h.job?.build?'Building a room':h.job?(screenHog(h).dig?'Digging':'On the move'):h.sit?activityLabel(h):'Idle'}
+function taskName(h){return h.job?.fill?'Filling a tunnel':h.job?.greet?'Meeting Steve':h.job?.rest==='music'?'Off to jam':scenic(h)?'On a scenic walk':h.job?.visit?'Visiting Bramble':h.out&&!h.job&&!h.sit?'Above ground':h.auto?'Exploring':h.job?.build?'Building a room':h.job?(screenHog(h).dig?'Digging':'On the move'):h.sit?activityLabel(h):'Idle'}
 function burst(x,y,n,f){
  for(let i=0;i<n;i++)particles.push({x,y,dx:(Math.random()-.5)*55,dy:-Math.random()*40-6,t:.35+Math.random()*.42,f})
 }
@@ -1749,7 +1802,7 @@ function icon(a,key=a.dataset.i){
  if(key.startsWith('yard-')){a.width=a.height=54;paint(a,()=>at(27,50,()=>yardPiece(key.slice(5))));return}
  if(key==='piano'){a.width=a.height=48;paint(a,()=>at(24,41,upright));return}
  if(key.startsWith('room-')){roomIcon(a,key.slice(5));return}
- let size=['dig','compass','family','room'].includes(key)?32:GOODS[key]||key.startsWith('hog')?48:24;
+ let size=['dig','fill','compass','family','room'].includes(key)?32:GOODS[key]||key.startsWith('hog')?48:24;
  a.width=size;a.height=size;a.dataset.i=key;
  paint(a,()=>at(size/2,size/2,()=>{
    if(GOODS[key]){furn(key,0,21);return}
@@ -1777,6 +1830,16 @@ function icon(a,key=a.dataset.i){
    case 'book':
     box(-9,-8,19,19,ink,2);box(-8,-7,16,16,'#f9be5b');b(-6,6,13,2,white);box(-9,-10,19,17,ink,2);b(-7,-9,15,14,'#b24227');b(-6,-8,2,13,'#ed7541');b(-4,-9,1,14,'#722721');b(-3,-8,10,1,'#e1642a');b(-3,6,3,5,'#429659');
     e(2,-1,3,2,'#ffcd60');for(let i of [-1,0,1])b(1+3*i,-5+abs(i),2,2,'#ffdf86');break;
+   case 'fill':
+    // A raised tipper body, chunky wheels and a trail of loose soil.
+    poly([-12,-4,-2,-15,5,-10,-6,3],ink);poly([-10,-4,-2,-12,2,-10,-6,0],'#e06c22');
+    l(-10,-4,-2,-12,'#ffdd63',2);l(-6,-3,0,-9,'#ffaf31',2);
+    box(-9,1,24,9,ink,2);b(-7,3,20,4,'#e26725');b(-6,3,19,1,'#ffce50');
+    box(3,-7,10,13,ink,2);b(5,-5,6,9,'#ffad26');b(6,-4,5,5,ink);b(7,-3,4,3,'#79d8ea');b(7,-3,2,2,white);
+    box(11,1,5,7,ink);b(12,3,2,3,honey);b(13,3,2,2,white);
+    for(const x of [-5,9]){e(x,9,5,5,ink);e(x,9,3,3,'#505063');e(x,9,2,2,'#ece6c2');p(x,9,'#665348')}
+    for(const [x,y] of [[-12,-1],[-14,4],[-11,7],[-14,11]]){e(x,y,2,2,ink);b(x-1,y-1,3,2,'#be6631');p(x-1,y-1,'#ffb345')}
+    break;
    case 'dig':
     l(-7,3,6,-10,ink,6);l(-6,4,7,-9,'#a94f22',4);l(-6,4,7,-9,'#ee9842',2);
     poly([1,-9,7,-15,14,-8,8,-2,3,-3],ink);poly([3,-9,7,-13,12,-8,8,-4,5,-5],'#c45c2b');l(7,-12,11,-8,'#ffad41',2);poly([5,-9,7,-10,10,-7,8,-5,6,-6],ink);
@@ -2793,6 +2856,10 @@ function drawCharacter(h,x,y,scale,dir,phase,dig,walk){
  let action=h.sit>0,t=action&&!h.waitJam?h.duration-h.sit:0,k=h.activity;
  const closeEyes=(h.anim+h.id*.94)%4.7>4.54||action&&(k==='bed'||k==='steve'&&petStroke(t)>.6||k==='spices'&&t%2.2>1.15&&t%2.2<1.5||(['mug','basket','pie','dining','cornbread','apple','burrito','plantains'].includes(k)&&t%1.5>.54&&t%1.5<.88));
  const draw=()=>{
+   if(h.job?.fill&&!h.job.steps.length){
+     const drop=round(3*abs(sin(h.job.pct*TAU*1.5)));
+     at(0,drop,()=>hog(h.id,'idle',phase,closeEyes,false,wearing(h),true));patDirt(h);return
+   }
    hog(h.id,dig?'dig':walk?'walk':action?'sit':'idle',phase,closeEyes,action,wearing(h),action);
    if(action)drawActivity(h,t);
    if(h.coffee>54||h.sweat>0)afterVisit(h,t)
@@ -3979,7 +4046,8 @@ function decoratePreview(rooms){
  if(mode==='room'){
    let r=roomAt(x,y);roomPreview(r,placementIssue(r,null,y))
  }else if(mode==='dig'&&y>13){
-    const hint=intentAt(pos);if(!hint)return;
+    const hint=intentAt(pos);if(!hint||hint.action==='soil'||fillStroke)return;
+    if(hint.action==='fill'){fillTint(hint.tile,hint.blocked);return}
     const {x:tx,y:ty,node}=hint,tint=hint.action==='dig'?'#ffd568':'#89ffcf';
     let size=node?20:10;c.globalAlpha=.85;
     for(let i of [-1,1])for(let j of [-1,1]){
@@ -4183,7 +4251,7 @@ function render(){
  if(spanY>0&&spanX>0)c.drawImage(fog,sx,sy,spanX,spanY,x0+sx*TILE,y0+sy*TILE,spanX*TILE,spanY*TILE);
  c.restore();
  if(y<12&&x+w>BANK*TILE&&horizon.right===R)b(R-TILE/2,6,TILE/2,11,'#24172a');
- drawCaverns();drawDigSites();
+ drawCaverns();drawDigSites();drawFills();
  for(let a of G.crew)if(a.job)dotPath(a);
  for(let a of G.crew)if(a.id!==G.greeting?.id)drawHog(a);
  if(G.greeting)drawHog(resident(G.greeting.id));
@@ -4280,13 +4348,15 @@ function dismissNotice(){
  clearTimeout(toastId);$('toast').hidden=true;$('panelNote').hidden=true
 }
 function dismissHint(){
+ if(fillUndo&&mode==='dig'){clearTimeout(undoTimer);fillUndo=null;fillHint=false}
+ if(fillMode)fillHint=false;
  $('hint').hidden=true;if(G.tips){G.tips=false;save()}placeMessage()
 }
 function tool(k='dig',opts=null){
- mode=k;plan=opts;tip();$('toast').hidden=true;
+ mode=k;plan=opts;if(k!=='dig')fillMode=false;earthButton();tip();$('toast').hidden=true;
  for(let id of ['dig','room','furnish','explore','family']){$(id).classList.toggle('on',id===k);$(id).setAttribute('aria-pressed',id===k)}
  syncSelection();
- say('hint',k==='room'?(opts?.kind==='theater'?'Tap clear soil to place the theater.':'Tap open soil to build and connect.'):k==='furnish'?'Tap a glowing + to place it.':G.tips&&!lock?(screenH<511?'Tap to dig · Drag to pan':screenW<720?'Tap soil to dig. Drag to look around.':'Click soil to dig  ·  Drag to look around'):'');
+ earthHint();
  counters()
 }
 function deselect(){focusId=-1;follow=-1;tool();save()}
@@ -4505,7 +4575,12 @@ function mapClick(u,v,fromRight=false,pressed=hogAt({x:u,y:v}),pet=petHit(u,v),w
    else surfaceWalk(u);
    return
  }
- const {x,y}=groundGoal(u,v,a);
+ let {x,y,node}=groundGoal(u,v,a);
+ if(fillMode&&!a&&!node){
+   const tile=fillAt(u,v);
+   if(tile!=null)[x,y]=decode(tile);
+   if(!floor.has(idx(x,y))){toast('Hold a tunnel to fill it. Tap Fill to switch back to Dig.');return}
+ }
  h=directHog(x,y);order(h,x,y);h.job.settle=true;tool();save()
 }
 function family(ex=false){
@@ -4558,13 +4633,7 @@ function supplies(){
 }
 function help(){
  save();
- panel('Clover Burrow','<p>Help these groundhogs and their friends build their underground home. There’s no time limit.</p><p><b>Dig.</b> Tap soil, supplies or a treasure box marked with a question mark. A box opens when you step on its tile. A shovel means dig, paw prints mean walk. On touchscreens, press the ground to preview your move or drag to pan. Tap a groundhog or choose one in Family. The same one takes every order until you switch or tap ×. With no selection, your first move picks a helper. Tap an open spot to walk there. Tap an object or pet to choose Walk or an activity.</p><p><b>Room.</b> Choose a size, a room type and a finish, then tap clear soil. Tap a room’s pencil, hold in the room or right-click for activities, Jam Sesh and renovations. Build a Blank room for a clean slate. You can also find rooms under Room → Renovate.</p><p><b>Furnish.</b> Browse by room, then tap a glowing + in any room or discovered cavern. Caverns keep their natural walls. Finds holds things you dig up. Entrance has decorations for outdoors. Tap a piece to use it or rearrange the room. The piano offers a solo or a Jam Sesh. Each player has a favorite tune.</p><p><b>Above ground.</b> Tap grass or mist to walk. The mist lifts as you explore and stays gone on future visits. Tap a landmark to reread its story or order a snack. Hold on the surface to walk past an object. Tap the C’ville sign or open the journal for scenic walks or Shop to visit Bramble under the oak. Trade supplies for new furniture, pets or outfits. Watch for butterflies. Tap one to interact. You can adopt one for free and find it under Family.</p><p><b>Explore.</b> Pick a scout to search for supplies automatically. The × clears your selection while the scout keeps digging. Choose Stop in Explore or Stop exploring beside the scout’s name. Open Family and choose Add roommates to meet Kiki, Maple and Jimothy. Each needs one extra room.</p><p><b>Journal.</b> Follow the clues under Deep discoveries, then tap what you uncover. Each region has a little cavern to explore. Tap its sign to furnish it. Complete the journal to unlock more.</p><p><b>Look around.</b> Drag the ground or minimap. Pinch or scroll to zoom. The house takes you home.</p><small>WASD or arrow keys pan · 1–6 tools · N music · Space pauses · Esc cancels · Home centers · J journal · M map · H help</small><h2>Settings</h2><small>'+(saveOK?'This browser saves one burrow on this device every five seconds. Clearing site data erases it.':'Your latest progress could not be saved. Check available space and allow site storage in this browser.')+'</small>'+buttons(act('Effects '+(fx?'on':'off'),'sound'),act('New game','new'))+buttons(act('Back to the burrow','back',true)),k=>{
-   if(k==='new'){panel('Start over?','<p>This replaces the burrow saved in this browser with a new one.</p>'+buttons(act('Keep playing','back',true),act('Start over','reset')),k=>{
-     if(k==='reset'){stopScore();bandUntil=recordPosition=0;lastRecord=-1;prepared=null;musicFailure=false;loadGame(true);particles=[];popups=[];home();paused=false;speed=1;pauseUI();closePanel();deselect();wakeMusic();save();return}closePanel()
-   });return}
-   if(k==='sound'){fx=G.audio=!fx;audioOn();sfx('reward');help();return}
-   closePanel()
- })
+ panel('How to Play','<p>Help these groundhogs and their friends build their underground home. There’s no time limit.</p><p><b>Dig.</b> Tap soil, supplies or a treasure box marked with a question mark. A box opens when you step on its tile. A shovel means dig, paw prints mean walk. On touchscreens, press the ground to preview your move or drag to pan. Tap a groundhog or choose one in Family. The same one takes every order until you switch or tap ×. With no selection, your first move picks a helper. Tap an open spot to walk there. Tap an object or pet to choose Walk or an activity.</p><p><b>Fill.</b> Tap Dig to swap your shovel for a dump truck. Press and hold a tunnel, then release to fill one section or drag along it to fill several. A quick tap still walks and a quick swipe pans. Start at a dead end and leave a path home. Tap Undo to reopen the last stretch, or tap Fill to switch back to digging.</p><p><b>Room.</b> Choose a size, a room type and a finish, then tap clear soil. Tap a room’s pencil, hold in the room or right-click for activities, Jam Sesh and renovations. Build a Blank room for a clean slate. You can also find rooms under Room → Renovate.</p><p><b>Furnish.</b> Browse by room, then tap a glowing + in any room or discovered cavern. Caverns keep their natural walls. Finds holds things you dig up. Entrance has decorations for outdoors. Tap a piece to use it or rearrange the room. The piano offers a solo or a Jam Sesh. Each player has a favorite tune.</p><p><b>Above ground.</b> Tap grass or mist to walk. The mist lifts as you explore and stays gone on future visits. Tap a landmark to reread its story or order a snack. Hold on the surface to walk past an object. Tap the C’ville sign or open the journal for scenic walks or Shop to visit Bramble under the oak. Trade supplies for new furniture, pets or outfits. Watch for butterflies. Tap one to interact. You can adopt one for free and find it under Family.</p><p><b>Explore.</b> Pick a scout to search for supplies automatically. The × clears your selection while the scout keeps digging. Choose Stop in Explore or Stop exploring beside the scout’s name. Open Family and choose Add roommates to meet Kiki, Maple and Jimothy. Each needs one extra room.</p><p><b>Journal.</b> Follow the clues under Deep discoveries, then tap what you uncover. Each region has a little cavern to explore. Tap its sign to furnish it. Complete the journal to unlock more.</p><p><b>Look around.</b> Drag the ground or minimap. Pinch or scroll to zoom. The house takes you home.</p><small>WASD or arrow keys pan · 1–6 tools · N music · Space pauses · Esc cancels · Home centers · J journal · M map · H help</small><p><b>Saving.</b> Use the gear to export a dated save file, import it on another device, or start a new game. Keep a copy outside your browser before clearing site data.</p>'+buttons(act('Settings','settings'),act('Back to the burrow','back',true)),k=>k==='settings'?settingsMenu():closePanel())
 }
 function pieceAt(a,u,v){
  return a.furn.findIndex((f,i)=>{
@@ -8463,7 +8532,7 @@ function aquarium(t,h){
 function directRoute(h,x,y){
  const dx=x-h.x,dy=y-h.y,n=max(abs(dx),abs(dy));
  const regular=()=>route([h.x,h.y],[x,y],h.out);
- if(!y||h.out||n>4)return regular();
+ if(!y||h.out||n>4||fillMode&&floor.has(idx(x,y)))return regular();
  if(!n)return [];
  const line=[];
  for(let i=1;i<=n;i++)line.push([h.x+round(dx*i/n),h.y+round(dy*i/n)]);
@@ -8503,13 +8572,22 @@ function intentAt(q){
    if(pencilHit(r,u,v)||r.kind==='cavern'&&cavernLabel(r,u,v)||drumHit(u,v)||pieceAt(r,u,v)!==-1||fixtureHit(r,u,v)||r.kind==='theater'&&v<r.y*TILE-6)return
  }else if(siteAt(u,v))return;
  const {x,y,node}=groundGoal(u,v,r);
+ if(fillMode&&!r&&!node){
+   const tile=fillAt(u,v);
+   if(tile!=null){
+     const [a,b]=decode(tile),blocked=!!fillProblem([tile]);
+     return {action:'fill',tile,blocked,x:a*TILE,y:b*TILE-14,label:blocked?'Keep clear · Hold for details':'Hold to fill · Click to walk'}
+   }
+   if(!floor.has(idx(x,y)))return {action:'soil',label:''}
+ }
  const cut=needsDig(worker(x,y),x,y),label=cut?'Dig':'Walk';
  return {action:cut?'dig':'walk',label:label+(node?' · '+ndName[node.t]:' here'),x:x*TILE,y:y*TILE-9,node}
 }
 function routeCursor(action){
+ if(action==='soil')action='fill';
  if(!aimCursor[action]){
    const image=canvas(32,32);
-   if(action==='dig')icon(image,'dig');
+   if(action==='dig'||action==='fill')icon(image,action);
    else paint(image,()=>{
      if(action==='walk'){
        // A pair of little paw prints, travelling uphill.
@@ -8520,13 +8598,13 @@ function routeCursor(action){
        }
      }else{glow(15,15,15,'#fdb84599');star(15,15,'#ffed91',6);star(23,7,white,2)}
    });
-   aimCursor[action]='url('+image.toDataURL()+') '+(action==='dig'?'3 29, crosshair':action==='walk'?'20 9, pointer':'15 15, pointer')
+   aimCursor[action]='url('+image.toDataURL()+') '+(action==='fill'?'3 28, crosshair':action==='dig'?'3 29, crosshair':action==='walk'?'20 9, pointer':'15 15, pointer')
  }
  return aimCursor[action]
 }
 function showTouchIntent(p,x,y){
  if(!p||p.action==='glide')return;
- const el=$('tip');el.textContent=p.action==='dig'?'Dig':'Walk';el.hidden=false;
+ const el=$('tip');el.textContent=p.action==='fill'?'Hold to fill':p.action==='soil'?'Fill mode':p.action==='dig'?'Dig':'Walk';el.hidden=false;
  el.style.left=clamp(round(x-el.offsetWidth/2),5,screenW-el.offsetWidth-5)+'px';
  el.style.top=round(y<87?y+38:y-el.offsetHeight-39)+'px';
  touchNote=true
@@ -9343,6 +9421,508 @@ function bleat(){
  }
 }
 
+// Portable saves contain progress, never a live object graph, script, markup or URL.
+// The browser's rolling autosave can still resume ongoing animations and jobs.
+const PREVIOUS=SAVE+'-previous',saveLimit=2*1024*1024,worldSize=(XMAX*2+1)*(YMAX+1);
+let staleBurrow=false;
+const gameDay=g=>1+fl(g.t/300);
+function requireSave(test){if(!test)throw Error('Invalid burrow')}
+function numberIn(value,lo,hi,whole=true){
+ requireSave((whole?Number.isSafeInteger(value):Number.isFinite(value))&&value>=lo&&value<=hi);
+ return value
+}
+function saveArray(value,hi,lo=0){
+ requireSave(Array.isArray(value)&&value.length>=lo&&value.length<=hi);return value
+}
+function saveChoice(value,choices){requireSave(choices.includes(value));return value}
+function distinct(items,field){
+ requireSave(new Set(field?items.map(q=>q[field]):items).size===items.length);return items
+}
+function saveDict(dict,keys,pick){
+ requireSave(dict&&typeof dict==='object'&&!Array.isArray(dict));
+ return Object.fromEntries(Object.keys(dict).map(k=>[saveChoice(k,keys),pick(dict[k])]))
+}
+function portableWorld(g,exporting=false){
+ const flag=v=>saveChoice(v,[true,false]);
+ const integer=v=>numberIn(v,0,1000000000);
+ const tile=v=>numberIn(v,2*(2*XMAX+1),worldSize-1);
+ const xPos=x=>numberIn(x,-XMAX,XMAX),yPos=y=>numberIn(y,2,YMAX);
+ const terrainKeys=keys=>distinct(saveArray(keys,worldSize).map(tile));
+ const travelKeys=keys=>distinct(saveArray(keys,2*XMAX+1).map(xPos));
+ const goods=Object.keys(GOODS);
+ const furnishing=(items,slots)=>saveArray(items,slots,slots).map(f=>f===null?null:{
+   k:saveChoice(f.k,goods),v:numberIn(f.v??0,0,f.k==='tv'?3:2)
+ });
+ const rooms=saveArray(g.rooms,640,3).map(q=>{
+   const kind=saveChoice(q.kind,[...Object.keys(styles),'theater']);
+   const slots=saveChoice(q.slots,kind==='theater'?[10]:[3,4,5,6]);
+   const a={kind,x:xPos(q.x),y:yPos(q.y),style:numberIn(q.style,0,4),paint:saveChoice(q.paint,Object.keys(stains)),slots,furn:furnishing(q.furn,slots)};
+   requireSave(abs(a.x)+slots-1<=XMAX&&a.y>=4);return a
+ });
+ requireSave([0,1,2].every(i=>starterStyle(rooms[i])===i));
+ distinct(rooms.map(q=>idx(q.x,q.y)));
+ const edgesSeen=new Set();
+ const paths=saveArray(g.paths,2*worldSize).map(segment=>{
+   const [u,v,a,b]=saveArray(segment,4,4);
+   for(const n of segment)requireSave(typeof n==='number');
+   xPos(u/TILE);xPos(a/TILE);yPos(v/TILE);yPos(b/TILE);
+   requireSave(abs(u-a)<=TILE&&abs(v-b)<=TILE);
+   const left=idx(u/TILE,v/TILE),right=idx(a/TILE,b/TILE);
+   const edge=min(left,right)*worldSize+max(left,right);
+   requireSave(!edgesSeen.has(edge));edgesSeen.add(edge);
+   return [u,v,a,b]
+ });
+ const stock=saveArray(g.stock,3,3).map(integer);
+ const crew=distinct(saveArray(g.crew,6,3).map(h=>{
+   const id=numberIn(h.id,0,5);
+   // A resident on the ladder returns to the landing. An unfinished room
+   // goes back into the supplies, without changing the original game.
+   const out=flag(h.out??h.y===0);
+   if(exporting&&h.job?.build) (h.job.build.cost||roomCost).forEach((n,i)=>stock[i]=integer(stock[i]+n));
+   return {id,x:xPos(h.x),y:out?0:yPos(h.y),out,dir:saveChoice(h.dir,[-1,1]),
+     outfit:saveChoice(h.outfit,Object.keys(clothing)),hat:saveChoice(h.hat??'',['',...Object.keys(caps)]),
+     separates:saveChoice(h.separates??'scarf',['scarf','fig']),spicy:flag(h.spicy??false),
+     ateApple:flag(h.ateApple??false),secondBreakfast:flag(h.secondBreakfast??false),
+     coffee:numberIn(h.coffee??0,0,60,false),sweat:numberIn(h.sweat??0,0,15,false),auto:flag(h.auto??false)}
+ }),'id');
+ requireSave([0,1,2].every(i=>crew[i].id===i));
+ const pets=distinct(saveArray(g.pets,3).map(p=>({k:saveChoice(p.k,Object.keys(friends)),
+   hue:numberIn(p.hue??0,0,2),x:xPos(p.x),y:yPos(p.y),dir:saveChoice(p.dir,[-1,1])})),'k');
+ const caverns=distinct(saveArray(g.caverns,4).map(q=>{
+   let a={i:numberIn(q.i,0,3),x:numberIn(q.x,-XMAX+6,XMAX-6),y:yPos(q.y),open:flag(q.open)};
+   if(a.open)a.furn=furnishing(q.furn,5);
+   return a
+ }),'i');
+ const sites=distinct(saveArray(g.sites,2,2).map(q=>{
+   const id=saveChoice(q.id,Object.keys(legends));
+   return {id,x:numberIn(q.x,-110,110),y:saveChoice(q.y,[legends[id].y]),seen:flag(q.seen),done:flag(q.done)}
+ }),'id');
+ const data={rooms,paths,stock,crew,pets,caverns,sites,
+   seed:numberIn(g.seed,0,99999),t:numberIn(g.t,0,1e11,false),depth:numberIn(g.depth??0,0,YMAX),
+   focusId:numberIn(g.focusId??-1,-1,5),taken:terrainKeys(g.taken),filled:terrainKeys(g.filled),
+   trail:travelKeys(g.trail),sights:travelKeys(g.sights),harvested:travelKeys(g.harvested),
+   safeSpot:g.safeSpot?{x:xPos(g.safeSpot.x),y:yPos(g.safeSpot.y)}:null,
+   wardrobe:distinct(saveArray(g.wardrobe,32).map(k=>saveChoice(k,Object.keys(clothing)))),
+   recipes:distinct(saveArray(g.recipes,64).map(k=>saveChoice(k,Object.keys(blueprints)))),
+   collect:saveDict(g.collect,findKeys,flag),attic:saveDict(g.attic,goods,integer),
+   yard:saveDict(g.yard,Object.keys(yardGoods),a=>({owned:flag(a.owned),placed:flag(a.placed??false),v:numberIn(a.v??0,0,2)})),
+   song:numberIn(g.song,0,3),volume:numberIn(g.volume,0,1,false),radioModeSaved:true,widerValley:true
+ };
+ for(const k of ['dug','made','added','found'])data[k]=integer(g[k]);
+ for(const k of ['tips','audio','music','repeatOne','songUnlocked','safeOpen','primaryCompleted','theaterEarned','devTheater','theaterNew'])data[k]=flag(g[k]??false);
+ // Check actor positions and filled tiles against the canonical map, before swapping worlds.
+ const ground=new Set();
+ for(const [a,b,u,v] of paths){ground.add(idx(a/TILE,b/TILE));ground.add(idx(u/TILE,v/TILE))}
+ for(const a of [...rooms,...caverns.filter(q=>q.open)]){
+   let w=(a.slots||5)-1;
+   for(let i=-w;i<=w;i++)ground.add(idx(a.x+i,a.y))
+ }
+ requireSave(data.filled.every(k=>!ground.has(k)));
+ requireSave([...crew,...pets].every(h=>h.out||ground.has(idx(h.x,h.y))));
+ // A valid burrow has a walkable path to each built room. Natural caves
+ // can be revealed from above before their floor connects to the den.
+ const todo=new Set(rooms.map(q=>idx(q.x,q.y))),queue=[idx(0,5)];
+ ground.delete(queue[0]);
+ for(let i=0;i<queue.length&&todo.size;i++){
+   const k=queue[i],[x,y]=decode(k);todo.delete(k);
+   for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+     if(abs(x+a)>XMAX)continue;
+     const n=idx(x+a,y+b);if(ground.delete(n))queue.push(n)
+   }
+ }
+ requireSave(!todo.size);
+ return data
+}
+function datedSave(){
+ const world=portableWorld(G,true);world.focusId=focusId;
+ return {format:'clover-burrow',version:1,savedAt:new Date().toISOString(),explored:percent(),world}
+}
+function serializeSave(pack){
+ const raw=JSON.stringify(pack);
+ // The portable format has only ASCII keys, numbers, flags and known identifiers.
+ requireSave(raw.length<=saveLimit);return raw
+}
+function parseSave(raw){
+ requireSave(typeof raw==='string'&&raw.length>0&&raw.length<=saveLimit);
+ const input=JSON.parse(raw);
+ requireSave(input?.format==='clover-burrow'&&input.version===1);
+ const savedAt=input.savedAt;
+ requireSave(typeof savedAt==='string'&&savedAt.length===24&&new Date(savedAt).toISOString()===savedAt);
+ const pack={format:'clover-burrow',version:1,savedAt,explored:numberIn(input.explored,1,100),world:portableWorld(input.world)};
+ // Reject extra, missing or coerced fields. Recurse only over the bounded
+ // projection so deeply nested unknown data can never drive recursion.
+ function sameShape(clean,original){
+   if(clean===original)return;
+   requireSave(clean!==null&&typeof clean==='object'&&original!==null&&typeof original==='object'&&
+     Array.isArray(clean)===Array.isArray(original)&&Object.keys(clean).length===Object.keys(original).length);
+   for(const key of Object.keys(clean))sameShape(clean[key],original[key])
+ }
+ sameShape(pack,input);return pack
+}
+function unpackSave(pack){
+ const g=pack.world;
+ g.crew=g.crew.map(h=>({...newHog(h.id,h.x,h.y,h.dir),...h}));
+ g.pets=g.pets.map(p=>({...p,steps:[],pct:0,wait:2}));
+ return g
+}
+function saveFileName(pack){
+ const d=new Date(pack.savedAt),pad=n=>String(n).padStart(2,'0');
+ return 'Clover-Burrow-'+[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')+'-'+[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join('')+'-Day-'+gameDay(pack.world)+'.json'
+}
+function exportSave(){
+ try{
+   const pack=datedSave(),raw=serializeSave(pack);
+   const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+   const link=document.createElement('a');link.href=url;link.download=saveFileName(pack);
+   document.body.append(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+   toast('Keep the .json file in Downloads or save it to Files.',5)
+ }catch{toast('This burrow couldn’t be exported. Your game is unchanged.',6)}
+}
+async function readSave(file,stillHere){
+ try{
+   requireSave(file&&file.size>0&&file.size<=saveLimit);
+   const pack=parseSave(await file.text());
+   if(stillHere())previewSave(pack)
+ }catch{
+   if(stillHere())toast('Choose a valid Clover Burrow .json save up to 2 MB. Your burrow is unchanged.',6)
+ }
+}
+function pickSave(){
+ const picker=document.createElement('input');picker.type='file';picker.accept='.json,application/json';picker.hidden=true;
+ const current=$('body').onclick;
+ picker.onchange=()=>{
+   const file=picker.files[0];picker.remove();
+   if(file)readSave(file,()=>lock&&current===$('body').onclick)
+ };
+ picker.oncancel=()=>picker.remove();
+ $('body').append(picker);picker.click()
+}
+function saveStamp(iso){
+ return new Date(iso).toLocaleString('en-US',{year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+}
+function saveCard(pack,title){
+ const g=pack.world;
+ return '<div class="saveHeading">'+ic('room-den')+'<div><b>'+title+' · Day '+gameDay(g)+'</b><small>'+saveStamp(pack.savedAt)+'</small></div></div>'+
+    '<small>'+g.rooms.length+' rooms · '+g.crew.length+' residents · '+pack.explored+'% explored</small>'
+}
+// Backgrounded browsers may defer storage events until after visibilitychange.
+// Check the slot again before writing, including on pagehide.
+function changedElsewhere(raw){
+ if(staleBurrow)return true;
+ if(!raw)return false;
+ if(!G.saveId&&!raw.includes('"saveId":'))return false;
+ if(JSON.parse(raw)?.saveId===G.saveId)return false;
+ staleBurrow=true;paused=true;pauseUI();
+ toast('A different burrow opened in another tab. Reload to play it. You can export this copy first.',10);
+ return true
+}
+function previousSave(){
+ try{const data=localStorage.getItem(PREVIOUS);return data?parseSave(data):null}catch{return null}
+}
+function settingsMenu(){
+ save();
+ const backup=previousSave(),here={world:G,savedAt:new Date().toISOString(),explored:percent()};
+ const status=staleBurrow?'Your game changed in another tab. Export this one if needed, then reload.':saveOK?'Autosaves in this browser every 5 seconds. Export a copy to keep.':'Couldn’t autosave. Export a copy now and check site storage.';
+ panel('Settings','<div class="saveCard">'+saveCard(here,'Your burrow')+
+   '<small class="'+(saveOK&&!staleBurrow?'':'bad')+'">'+status+'</small>'+
+   '<div class="actions saveChoices">'+act('Export save','export',true)+act('Import save','import',false,staleBurrow)+'</div>'+
+   (backup?'<div class="backupRow"><small><b>Previous · Day '+gameDay(backup.world)+'</b><br>'+saveStamp(backup.savedAt)+'</small>'+act('Restore','restore',false,staleBurrow)+'</div>':'')+'</div>'+
+   '<div class="actions settingActions">'+act('Effects '+(fx?'on':'off'),'sound')+act('Music player','music')+'</div>'+
+   '<div class="actions settingActions restart">'+act('How to Play','help',true)+act('New Game','new',false,staleBurrow)+'</div>',k=>{
+     if(k==='sound'){fx=G.audio=!fx;audioOn();sfx('reward');settingsMenu();return}
+     if(k==='music'){musicMenu();return}
+     if(k==='help'){help();return}
+     if(k==='export'){exportSave();return}
+     if(k==='import'){pickSave();return}
+     if(k==='restore'&&backup){previewSave(backup,true);return}
+     if(k==='new')askRestart()
+   })
+}
+function previewSave(pack,restore=false){
+ panel(restore?'Restore previous burrow?':'Import this save?',
+   '<div class="saveCard">'+saveCard(pack,restore?'Previous':'Saved game')+'</div>'+
+   '<p>Your current Day '+gameDay(G)+' burrow will become the one recovery copy on this browser. This replaces any earlier copy.</p>'+
+   '<small>'+(restore?'':'Only use files you trust. ')+'Activities end on transfer. Unfinished rooms are refunded.</small>'+
+   buttons(act('Cancel','back',true),act(restore?'Restore':'Import save','load')),
+   k=>k==='load'?replaceBurrow(pack):settingsMenu())
+}
+function askRestart(final=false){
+ if(!final){
+   panel('Are you sure?','<p>Start a new game? Your Day '+gameDay(G)+' burrow will move to <b>Previous</b> in Settings, replacing any older recovery copy.</p><small>For a lasting copy, export a save before starting over.</small>'+
+     buttons(act('Export save','export'))+buttons(act('Keep playing','back',true),act('Continue','next')),k=>{
+       if(k==='export'){exportSave();return}
+       if(k==='next'){askRestart(true);return}
+       closePanel()
+     });return
+ }
+ // A second tap at the old Continue position cannot confirm a reset.
+ const ready=performance.now()+750;
+ panel('Are you super duper sure?','<p>A fresh little den, three groundhogs, and a whole hillside of undug dirt.</p>'+
+   '<div class="restart"><button disabled class="action finalReset" data-go="reset">Start New Game</button></div>'+
+   buttons(act('Keep my burrow','back',true)),k=>{
+     if(k==='reset'){if(performance.now()>=ready)replaceBurrow();return}
+     closePanel()
+   });
+ const btn=$('body').querySelector('.finalReset');
+ setTimeout(()=>{if(btn?.isConnected)btn.disabled=false},760)
+}
+function replaceBurrow(pack=null){
+ if(staleBurrow){toast('Your game changed in another tab. Reload before continuing.',6);return false}
+ const current=G;
+ let oldBackup,prior,backupWritten=false;
+ try{
+   const recovery=serializeSave(datedSave());
+   oldBackup=localStorage.getItem(PREVIOUS);
+   const next=pack?unpackSave(parseSave(serializeSave(pack))):{
+     ...starting(),audio:G.audio,music:G.music,volume:G.volume,repeatOne:G.repeatOne,radioModeSaved:true
+   };
+   // Protect the old active slot until the recovery copy and new state fit.
+   // A new ID prevents an old tab's next autosave from undoing the switch.
+   next.saveId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+   prior=localStorage.getItem(SAVE);
+   if(changedElsewhere(prior))return false;
+   localStorage.setItem(PREVIOUS,recovery);backupWritten=true;
+   localStorage.setItem(SAVE,JSON.stringify(next));
+   loadGame(false,next)
+ }catch{
+   if(backupWritten)try{
+     if(G!==current){
+       if(prior===null)localStorage.removeItem(SAVE);else localStorage.setItem(SAVE,prior);
+       loadGame(false,current)
+     }
+     if(oldBackup===null)localStorage.removeItem(PREVIOUS);else localStorage.setItem(PREVIOUS,oldBackup)
+   }catch{}
+   toast(staleBurrow?'Your game changed in another tab. Reload first.':'Couldn’t save both burrows. Check free space and site storage. Your current game is unchanged.',7);
+   return false
+ }
+ stopScore();bandUntil=recordPosition=0;lastRecord=-1;prepared=null;musicFailure=false;
+ clearFillState();particles=[];popups=[];lastAim=null;hover=null;paused=false;speed=1;
+ home();pauseUI();closePanel();tool();miniMap();save();wakeMusic();
+ toast(pack?'Welcome back! Your previous burrow is in Settings.':'Day 1! Your previous burrow is in Settings.',5);
+ return true
+}
+
+// Fill shares the normal interaction layer. Only a deliberate hold on a tunnel
+// starts a stroke. A quick tap walks, and a swipe or pinch moves the camera.
+let fillMode=false,fillStroke=null,fillTimer,fillUndo=null,undoTimer,fillHint=true,fillCache=null;
+const homeLine='“I was rather hoping to get home tonight.” Leave a path back to the den.';
+function earthButton(){
+ const el=$('dig'),name=fillMode?'fill':'dig',label=fillMode?'Fill':'Dig';
+ const image=el.querySelector('canvas');
+ if(image.dataset.i!==name){icon(image,name);game.style.cursor=''}
+ $('earthLabel').textContent=label;
+ el.classList.toggle('packing',fillMode);
+ el.dataset.hint=mode!=='dig'?'Return to Dig · 1':fillMode?'Switch to Dig · 1':'Switch to Fill · 1';
+ el.setAttribute('aria-label',label+' · '+el.dataset.hint)
+}
+function toggleFill(){
+ fillMode=mode==='dig'&&!fillMode;fillHint=true;stopStroke();
+ tool();sfx('tap')
+}
+function earthHint(){
+ const undo=!!fillUndo&&mode==='dig';
+ $('undoFill').hidden=!undo;
+ const s=mode==='room'?(plan?.kind==='theater'?'Tap clear soil to place the theater.':'Tap open soil to build and connect.'):
+   mode==='furnish'?'Tap a glowing + to place it.':
+   undo?(fillUndo.keys.length===1?'Tunnel filled':fillUndo.keys.length+' sections filled'):
+   fillMode?(fillHint?(screenH<511?'Hold to fill · Tap to walk':'Tap to walk · Hold and drag to fill'):''):
+   G.tips&&!lock?(screenH<511?'Tap to dig · Drag to pan':screenW<720?'Tap soil to dig. Drag to look around.':'Click soil to dig  ·  Drag to look around'):'';
+ say('hint',s);
+ placeMessage()
+}
+function clearFillState(){
+ stopStroke();clearTimeout(undoTimer);fillMode=false;fillUndo=fillCache=null;fillHint=true
+}
+function protectedFloor(x,y){
+ return y<2||x===0&&y<=5||!!whichRoom(x*TILE,y*TILE-8)||!!siteAt(x*TILE,y*TILE-8)||
+    G.crew.some(h=>h.job?.build&&inside(h.job.build,x*TILE,y*TILE-8))
+}
+// Pick the visible center of the tunnel, rather than the tile under its lower rim.
+function fillAt(u,v){
+ if(!fillMode||mode!=='dig'||v<14||whichRoom(u,v)||siteAt(u,v)||nodeAt(u,v))return;
+ let best,d=clamp(17/S,13,18);
+ const tx=round(u/TILE),ty=round((v+14)/TILE);
+ for(let x=tx-1;x<=tx+1;x++)for(let y=ty-1;y<=ty+1;y++){
+   const k=idx(x,y);
+   if(abs(x)>XMAX||y>YMAX||!floor.has(k)||protectedFloor(x,y))continue;
+   const dist=Math.hypot(x*TILE-u,y*TILE-14-v);
+   if(dist<d){best=k;d=dist}
+ }
+ return best
+}
+function adjacentFloor(k,visit){
+ const [x,y]=decode(k);
+ for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){
+   if(!i&&!j||abs(x+i)>XMAX||y+j<2||y+j>YMAX)continue;
+   const n=idx(x+i,y+j);if(floor.has(n))visit(n)
+ }
+}
+// A connected stroke can be removed iff every remaining neighbor of the cut
+// can still reach every other neighbor. This preserves every existing route
+// home, even in older saves with an isolated natural cavern.
+function fillBoundary(cut){
+ const rim=new Set();
+ for(const k of cut)adjacentFloor(k,n=>{if(!cut.has(n))rim.add(n)});
+ return rim
+}
+function connectedRim(cut,rim){
+ if(rim.size<2)return rim.size===1;
+ const want=new Set(rim),queue=[rim.values().next().value],visited=new Set(queue);
+ for(let i=0;i<queue.length;i++){
+   want.delete(queue[i]);if(!want.size)return true;
+   adjacentFloor(queue[i],n=>{if(!cut.has(n)&&!visited.has(n)){visited.add(n);queue.push(n)}})
+ }
+ return false
+}
+function fillProblem(keys,working=null){
+ const cut=new Set(keys);
+ if(!cut.size)return 'Hold on an open tunnel to fill it.';
+ for(const k of cut){
+   const [x,y]=decode(k);
+   if(!floor.has(k)||protectedFloor(x,y)||nodes.has(k))return 'Leave rooms, entrances and discoveries open.'
+ }
+ const hits=q=>q&&!q[2]&&cut.has(idx(q[0],q[1]));
+ for(const h of G.crew){
+   if(!h.out&&cut.has(idx(h.x,h.y)))return 'Let '+names[h.id]+' step out of the way first.';
+   if(h===working)continue;
+   if(h.job?.steps.some(hits)||hits(h.job?.goal)||hits(h.returnTo)||hits(h.job?.origin)||h.job?.fill?.some(n=>cut.has(n)))
+     return names[h.id]+' is using that route. Try again in a moment.'
+ }
+ for(const p of G.pets)if(cut.has(idx(p.x,p.y))||p.steps.some(hits))return friends[p.k][0]+' needs that tunnel. Give them a moment.';
+ const key=terrainStamp+':'+floor.size+':'+keys.join(',');
+ if(fillCache?.key!==key)fillCache={key,ok:connectedRim(cut,fillBoundary(cut))};
+ return fillCache.ok?'':homeLine
+}
+function fillApproach(h,cut){
+ const rim=fillBoundary(cut),from=h.out?idx(0,5):idx(h.x,h.y);
+ const q=[from],prev=new Map([[from,null]]);
+ for(let i=0;i<q.length;i++){
+   const k=q[i];
+   if(rim.has(k)){
+     const path=[];
+     for(let j=k;j!==from;j=prev.get(j))path.push(decode(j));
+     const start=h.out?route([h.x,h.y],[0,5],true):[];
+     return {steps:start.concat(path.reverse()),goal:decode(k)}
+   }
+   adjacentFloor(k,n=>{if(!cut.has(n)&&!prev.has(n)){prev.set(n,k);q.push(n)}})
+ }
+}
+function requestFill(keys){
+ const issue=fillProblem(keys);
+ if(issue){toast(issue,4);return false}
+ const cut=new Set(keys),[x,y]=decode(keys[0]);
+ const idle=h=>!h.job&&!h.auto&&!h.sit&&!h.flight&&!h.waitJam;
+ const h=selectedHog()||G.crew.filter(idle).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];
+ if(!h||!idle(h)){toast(h?names[h.id]+' is busy. Pick a free helper or finish the current task.':'Everyone’s busy. Try again in a moment.',4);return false}
+ const approach=fillApproach(h,cut);
+ if(!approach){toast(homeLine,4);return false}
+ focusId=h.id;
+ const [u,v]=approach.goal;
+ const near=keys.map(decode).find(([a,b])=>max(abs(u-a),abs(v-b))===1);
+ h.job={...approach,fill:keys.slice(),pct:0,face:Math.sign(near[0]-u)||h.dir};
+ if(paused)pauseGame();
+ G.tips=false;tool();save();sfx('pick');return true
+}
+function endsOfPath(a){
+ return [idx(a[0]/TILE,a[1]/TILE),idx(a[2]/TILE,a[3]/TILE)]
+}
+function finishFill(h,keys){
+ const issue=fillProblem(keys,h);h.job=null;
+ if(follow===h.id)follow=-1;
+ if(issue){toast(issue,4);save();return}
+ const cut=new Set(keys),segments=[],remaining=new Set(),tips=new Set(),markers=[];
+ G.paths=G.paths.filter(a=>{
+   const [u,v]=endsOfPath(a);
+   if(!cut.has(u)&&!cut.has(v)){remaining.add(u);remaining.add(v);return true}
+   segments.push(a);tips.add(u);tips.add(v);return false
+ });
+ // Keep surviving endpoints, which may only touch their neighbors diagonally.
+ for(const k of tips)if(!cut.has(k)&&!remaining.has(k)){
+   const [x,y]=decode(k).map(n=>n*TILE);
+   const marker=[x,y,x,y];markers.push(marker);G.paths.push(marker)
+ }
+ for(const k of cut){
+   floor.delete(k);packedTiles.add(k);G.filled.push(k);
+   const [x,y]=decode(k);burst(x*TILE,y*TILE-10,max(2,fl(24/cut.size)),honey)
+ }
+ terrainStamp++;sfx('dig');save();
+ clearTimeout(undoTimer);fillUndo={keys,segments,markers};
+ undoTimer=setTimeout(()=>{fillUndo=null;earthHint()},10000);
+ earthHint()
+}
+function undoFill(){
+ if(!fillUndo)return;
+ const {keys,segments,markers}=fillUndo;
+ clearTimeout(undoTimer);fillUndo=null;
+ const reopen=new Set(keys.filter(k=>!floor.has(k)&&G.filled.includes(k)));
+ if(reopen.size){
+   G.paths=G.paths.filter(a=>!markers.includes(a));
+   G.paths.push(...segments.filter(a=>endsOfPath(a).some(k=>reopen.has(k))));
+   for(const k of reopen)addFloor(...decode(k));
+   terrainStamp++;save();sfx('pick')
+ }
+ earthHint();toast('Tunnel reopened.')
+}
+function stopStroke(){
+ clearTimeout(fillTimer);fillStroke=null
+}
+function armStroke(contact,choice){
+ if(choice?.action!=='fill'||contact.repeat)return;
+
+ fillTimer=setTimeout(()=>{
+   if(lock||!fillMode||drag!==contact||drag.move||pointers.size!==1)return;
+   follow=-1;endTouchIntent(true);tip();fillStroke={keys:[choice.tile],last:contact.at,touch:contact.touch};
+   if(contact.touch)showStrokeLabel(contact.x,contact.y);
+   game.style.cursor=routeCursor('fill')
+ },280)
+}
+function showStrokeLabel(x,y){
+ const keys=fillStroke.keys,blocked=fillProblem(keys);
+ const text=blocked?'Keep clear':keys.length===1?'Release to fill':'Fill '+keys.length+' sections';
+ tip(text,x,y<94?y+28:y-100)
+}
+function extendStroke(pos){
+ const {last,keys}=fillStroke,d=max(1,Math.ceil(Math.hypot(pos.x-last.x,pos.y-last.y)/6));
+ for(let j=1;j<=d;j++){
+   const n=fillAt(last.x+(pos.x-last.x)*j/d,last.y+(pos.y-last.y)*j/d);
+   if(n==null)continue;
+   const tail=keys.at(-1);if(n===tail)continue;
+   if(n===keys.at(-2)){keys.pop();continue}
+   if(keys.length>=128||keys.includes(n))continue;
+   const [x,y]=decode(n),[u,v]=decode(tail);
+   if(max(abs(x-u),abs(y-v))===1)keys.push(n)
+ }
+ fillStroke.last=pos
+}
+function fillTint(k,blocked=false,working=false){
+ const [u,v]=decode(k),x=u*TILE,y=v*TILE-14;
+ if(!onScreen(x,y))return;
+ const f=blocked?'#ff9871':working?'#ffce61':'#9bffbb';
+ box(x-10,y-10,21,21,blocked?'#e9493c6a':working?'#e98b345f':'#93ec9a55',4);
+ for(let i of [-1,1])for(let j of [-1,1]){
+   const a=x+i*10,q=y+j*10;l(a,q,a-5*i,q,f,2);l(a,q,a,q-5*j,f,2)
+ }
+ if(blocked){l(x-3,y-3,x+3,y+3,f,2);l(x-3,y+3,x+3,y-3,f,2)}
+ else{b(x-5,y+1,11,3,'#743321');b(x-3,y-2,7,4,'#d6783b');b(x-2,y-3,4,2,'#ffd880')}
+}
+function drawFills(){
+ for(const h of G.crew)if(h.job?.fill)for(const k of h.job.fill)fillTint(k,false,true);
+ if(fillStroke){
+   const blocked=!!fillProblem(fillStroke.keys);
+   for(const k of fillStroke.keys)fillTint(k,blocked)
+ }
+}
+function patDirt(h){
+ const t=h.job.pct,down=abs(sin(t*TAU*1.5));
+ e(17,-2,10,4,ink);e(17,-3,9,3,'#a45530');e(16,-4,6,2,'#df8b41');b(12,-5,4,1,'#ffcc75');
+ for(const i of [-1,1]){
+   const x=13+i*4,y=-15+down*9;
+   l(i*5,-11,x,y,ink,6);l(i*5,-11,x,y,skins[h.id][1],4);paw(h.id,x,y)
+ }
+ if(down>.78)for(const s of [-1,1])b(16+11*s,-8-(down-.78)*24,2,2,light)
+}
+
 function pauseUI(){
  icon($('pause').querySelector('canvas'),paused?'play':'pause');$('pause').setAttribute('aria-label',paused?'Resume':'Pause');$('paused').hidden=!paused;
  const pace=$('speed');pace.textContent=speed+'×';pace.disabled=!!kikiFlight();
@@ -9351,8 +9931,8 @@ function pauseUI(){
 function pauseGame(){paused=!paused;pauseUI();wakeMusic()}
 const clicks={
  restoreHud:()=>{const f=kikiFlight();if(f)f.controls=true;setFlightHud(false);placeMessage()},
- closeToast:dismissNotice,closeNote:dismissNotice,closeHint:dismissHint,
- market:()=>visitShop(),music:musicMenu,close:closePanel,dig:()=>tool(),room:buildMode,furnish:shop,explore:()=>family(true),family:()=>family(),settings:help,home,plus:()=>zoom(1.25),minus:()=>zoom(.8),
+ undoFill,closeToast:dismissNotice,closeNote:dismissNotice,closeHint:dismissHint,
+ market:()=>visitShop(),music:musicMenu,close:closePanel,dig:toggleFill,room:buildMode,furnish:shop,explore:()=>family(true),family:()=>family(),settings:settingsMenu,home,plus:()=>zoom(1.25),minus:()=>zoom(.8),
  pause:pauseGame,paused:pauseGame,speed:()=>{if(kikiFlight())return;speed=speed===4?1:speed*2;paused=false;pauseUI()},
  log:journal,expand:bigMap,trackName:()=>mode==='dig'?member(selectedHog()):tool(),clearTrack:clearSelection,trackAction:changeTask,useHere:useAtFeet,nuts:supplies,logs:supplies,gems:supplies,comfort:supplies
 };
@@ -9368,7 +9948,7 @@ function repeatsControlPress(e){
  return elapsed>=0&&elapsed<(touch?475:260)&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<(touch?32:10)
 }
 function cancelMapGesture(){
- pointers.clear();drag=pinch=null;game.classList.remove('drag')
+ stopStroke();tip();pointers.clear();drag=pinch=null;game.classList.remove('drag')
 }
 // Some touch browsers retarget a compatibility click after the canvas's
 // pointerup opened a dialog. Only accept a press begun on this panel/target.
@@ -9405,10 +9985,12 @@ game.onpointerdown=e=>{
  audioOn();clearTimeout(tipTimer);tip();hover=null;game.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pointers.size===1){
    const at=coords(e.clientX,e.clientY);
-   if(e.pointerType==='touch')showTouchIntent(intentAt(at),e.clientX,e.clientY);
-   drag={x:e.clientX,y:e.clientY,u:cam.x,v:cam.y,at,air:inFlightSky(at.y),repeat:repeatsControlPress(e),bubble:bubbleHit(at),wing:wildWing(at.x,at.y),hog:hogAt(at)||null,pet:petHit(at.x,at.y)||null,when:e.timeStamp,move:false}
+   const choice=fillMode||e.pointerType==='touch'?intentAt(at):null;
+   if(e.pointerType==='touch')showTouchIntent(choice,e.clientX,e.clientY);
+   drag={touch:e.pointerType==='touch',x:e.clientX,y:e.clientY,u:cam.x,v:cam.y,at,air:inFlightSky(at.y),repeat:repeatsControlPress(e),bubble:bubbleHit(at),wing:wildWing(at.x,at.y),hog:hogAt(at)||null,pet:petHit(at.x,at.y)||null,when:e.timeStamp,move:false};
+   if(e.button===0)armStroke(drag,choice)
  }
- if(pointers.size===2){endTouchIntent(true);pinch=pair();drag.move=true;follow=-1}
+ if(pointers.size===2){stopStroke();tip();endTouchIntent(true);pinch=pair();drag.move=true;follow=-1}
 };
 game.onpointermove=e=>{
  let x=e.clientX,y=e.clientY;
@@ -9418,8 +10000,9 @@ game.onpointermove=e=>{
      let next=pair();zoom(next.d/pinch.d,next.x,next.y);cam.x+=(pinch.x-next.x)/S;cam.y+=(pinch.y-next.y)/S;pinch=next;camera();return
    }
    if(!drag)return;
+   if(fillStroke){extendStroke(coords(x,y));if(fillStroke.touch)showStrokeLabel(x,y);return}
    if(Math.hypot(x-drag.x,y-drag.y)>(e.pointerType==='touch'?10:5))drag.move=true;
-   if(drag.move){endTouchIntent(true);game.classList.add('drag');follow=-1;cam.x=drag.u-(x-drag.x)/S;cam.y=drag.v-(y-drag.y)/S;camera()}
+   if(drag.move){stopStroke();endTouchIntent(true);game.classList.add('drag');follow=-1;cam.x=drag.u-(x-drag.x)/S;cam.y=drag.v-(y-drag.y)/S;camera()}
  }else if(e.pointerType==='mouse'){
    hover={x,y};clearTimeout(tipTimer);mapHint(x,y)
  }
@@ -9441,7 +10024,14 @@ game.onpointerleave=e=>{hover=null;game.style.cursor='';if(e.pointerType!=='touc
 function pointerEnd(e){
  if(!pointers.has(e.pointerId))return;
  pointers.delete(e.pointerId);
+ const stroke=fillStroke;
+ if(stroke&&e.type==='pointerup')extendStroke(coords(e.clientX,e.clientY));
+ stopStroke();
  if(!pointers.size){
+   if(stroke){
+     if(e.type==='pointerup'&&!lock&&fillMode)requestFill(stroke.keys);
+     if(drag)drag.move=true
+   }
    if(drag&&!drag.move&&!drag.repeat&&e.type==='pointerup'&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=10){
      if(drag.bubble){
        dismissBubble(drag.bubble);
@@ -9456,7 +10046,7 @@ function pointerEnd(e){
  }
 }
 game.onpointerup=game.onpointercancel=game.onlostpointercapture=pointerEnd;
-game.onwheel=e=>{e.preventDefault();follow=-1;zoom(Math.exp(-clamp(e.deltaY,-180,180)*.00165),e.clientX,e.clientY);tip()};game.oncontextmenu=e=>e.preventDefault();
+game.onwheel=e=>{e.preventDefault();if(fillStroke)return;follow=-1;zoom(Math.exp(-clamp(e.deltaY,-180,180)*.00165),e.clientX,e.clientY);tip()};game.oncontextmenu=e=>e.preventDefault();
 function moveMap(a,e){
  let rect=a.getBoundingClientRect();follow=-1;
  const box=a===$('mini')?(lockedMap||localMap):{sx:-120.5,sy:-.5,sw:241,sh:129};
@@ -9483,16 +10073,24 @@ document.addEventListener('keydown',e=>{
    return
  }
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','a','d','s','w'].includes(k)){e.preventDefault();keys.add(k);return}
- let fn={'1':'dig','2':'room','3':'furnish','4':'explore','5':'family','6':'market','n':'music',' ':'pause','j':'log','m':'expand','h':'settings','Home':'home','Escape':'clearTrack','+':'plus','=':'plus','-':'minus'}[k];
- if(fn){e.preventDefault();if(!e.repeat)$(fn).click()}
+ let fn={'1':'dig','2':'room','3':'furnish','4':'explore','5':'family','6':'market','n':'music',' ':'pause','j':'log','m':'expand','h':'instructions','Home':'home','Escape':'clearTrack','+':'plus','=':'plus','-':'minus'}[k];
+ if(fn){e.preventDefault();if(e.repeat)return;
+   if(fn==='instructions')help();
+   else if(k==='Escape'&&fillMode){cancelMapGesture();toggleFill()}
+   else $(fn).click()
+ }
 });
 document.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
 window.addEventListener('blur',()=>{keys.clear();menuPress=null;cancelMapGesture()});
+window.addEventListener('storage',e=>{
+ if(e.key!==SAVE||!e.newValue||staleBurrow)return;
+ try{changedElsewhere(localStorage.getItem(SAVE))}catch{}
+});
 window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();if(screening)screening.stamp=performance.now();wakeMusic();then=performance.now()});
 window.addEventListener('resize',()=>{
  let start=!screenW||!kikiFlight()&&abs(view.y-originTop)<3,ox=cam.x;
  sizing(start);if(screenW&&Number.isFinite(ox)){cam.x=ox;camera()}
- placeMessage()
+ if(fillMode)earthHint();else placeMessage()
 });
 loadGame();setInterval(wakeMusic,85);icons(document);$('favicon').href=$('family').querySelector('canvas').toDataURL();
 document.fonts?.ready.then(()=>{for(const key of slices.keys())if(key.startsWith('m'))slices.delete(key);terrainStamp++;menuPainted=false});
