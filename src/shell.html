@@ -472,6 +472,44 @@ button:disabled{filter:saturate(.4);cursor:default;opacity:.55}
  #body .saveCard small{line-height:1.25}
 }
 #game{-webkit-touch-callout:none}
+
+#body .shindig{text-align:center;padding:0 3px 9px}
+#body .shindig canvas{width:min(100%,365px);border:3px solid #5c3244;border-radius:12px;background:#362341;image-rendering:pixelated}
+#body .shindig h2{margin:15px 0 5px;font-size:clamp(16px,4.8vw,22px);line-height:1.45;color:#843728}
+#body .shindig p{margin:9px 0 14px}
+#body .shindig strong{color:#245435}
+#body .replayNote{text-align:center;display:block;margin:.8em auto .3em;max-width:320px}
+#body .encoreButton{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;padding:0;line-height:1}
+#body .encoreButton svg{pointer-events:none}
+#body .record:has(.encoreButton) div{min-width:0;overflow-wrap:anywhere}
+#body .lastFinds{border:2px solid #cd8545;padding:10px;border-radius:10px;background:#ffebbd;margin:15px 0}
+#body .lastFinds summary{cursor:pointer;font:14px Clover}
+#veil.encoreMode{background:#120b1c}
+#body #concertMovie{width:100%;height:100%;display:block;object-fit:contain;background:#100a19}
+#body #showStatus{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#271530d9;border-radius:12px;text-align:center;color:#fff5db;font:18px Rounded,sans-serif;padding:16px}
+#body #showStatus:not(:has(button)){pointer-events:none}
+#body #showStatus[hidden]{display:none}
+#veil.encoreMode .filmControls{z-index:3;opacity:.87}
+#veil.encoreMode .filmControls button{min-height:44px;min-width:54px}
+#homeCue{position:absolute;top:57%;left:75%;transform:translate(-50%,-50%);white-space:nowrap}
+#homeCue button{gap:9px;padding:10px 16px 13px;font-size:clamp(16px,2vw,21px);box-shadow:inset 0 -5px #ed891f,inset 0 3px #fff6b2,0 4px 0 #2d142c88}
+#homeCue .i{width:29px}
+@media(max-aspect-ratio:6/5) and (min-height:500px){
+ #homeCue{top:min(calc(50% + 28.125vw + 50px),100% - 100px);left:50%}
+}
+@media(max-width:600px) and (min-aspect-ratio:6/5),(max-width:600px) and (max-height:499px){
+ #homeCue{left:80%}
+ #homeCue button{gap:2px;padding:10px}
+ #homeCue .i{display:none}
+}
+.treasureNotice [data-go=closet]{min-height:44px;padding:4px 8px 7px;font:13px Clover,monospace}
+.lastCap{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#100a19;z-index:15;pointer-events:none;animation:irisHome .53s ease-in both}
+@keyframes irisHome{0%{clip-path:circle(78% at 50% 54%)}65%{opacity:1}100%{clip-path:circle(0% at 50% 50%);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ #homeCue button{animation:stepHome .38s ease-out}
+ @keyframes stepHome{from{opacity:0;transform:translateY(8px)}}
+}
+@media(max-width:360px){#body .record:has(.encoreButton){gap:5px}#body .record:has(.encoreButton) .cover{display:none}}
 </style></head>
 <body><main id="burrow">
 <canvas id="heavens" hidden aria-hidden="true"></canvas>

@@ -105,9 +105,10 @@ function journal(){
  const clues=G.sites.map((a,i)=>'<div class="row">'+ic(a.done?'wear-0-'+legends[a.id].key:a.seen?'gem':'compass')+'<div><h2>'+(a.seen?a.label:'Mystery '+(i+1))+'</h2><small>'+(a.done?clothing[legends[a.id].key][0]+' unlocked':a.seen?investigationHint(a):legends[a.id].clue+' Depth '+a.y+'.')+'</small></div>'+act(a.done?'Visit':a.seen?'Show me':'Follow clue','s'+i,!a.done)+'</div>').join('');
  const prize='<div class="marquee">'+ic(won?'room-theater':'chest')+'<div><h2>'+(won?'Clover Theater':n+' of '+q.length+' milestones')+'</h2><small>'+(won?(theater()?'Ten seats. One enchanted forest.':theaterBuilder()?'The projector is on its way.':'Your theater is ready to build.'):'Complete the journal to unlock more')+'</small><div class="meter"><div style="width:'+(won?100:100*n/q.length)+'%"></div></div></div></div>';
  panel('Burrow journal',prize+(G.theaterEarned?buttons(act(theater()?'Movie night':theaterBuilder()?'Check construction':'Build Clover Theater','movie',true)):'')+buttons(act('Lost and found','lost'),act(G.crew.length<6?'Add roommates':'Roommates','invite'),act('Scenic walks','walk'))+
- '<h2>Milestones</h2>'+milestones+'<h2>Deep discoveries</h2>'+clues+
+ lastFindRows()+'<h2>Milestones</h2>'+milestones+'<h2>Deep discoveries</h2>'+clues+
  '<h2>Underground regions</h2>'+cavernRows()+
  buttons(act('World map','map'),act('How to play','help')),k=>{
+    if(k==='concert'){showEncore();return}
     if(k==='movie'){if(theater())cinemaMenu(theater());else theaterDesigner();return}
     if(k.startsWith('dress')){furnishRoom(G.caverns.find(q=>q.i===+k.slice(5)));return}
     if(k.startsWith('cave')){visitCavern(G.caverns.find(q=>q.i===+k.slice(4)));return}
@@ -190,7 +191,7 @@ function screeningFrame(dt){
    f.seatMix=d.from+(d.to-d.from)*k;
    if(k===1)f.dolly=null
  }
- if(ended&&!f.paused){f.paused=true;wakeMusic()}
+ if(ended&&!f.paused){rememberParty('briar');f.paused=true;wakeMusic()}
  if(f.frame===-1||ended){
    $('body').querySelector('[data-go="hold"]').textContent=ended?'Replay':f.paused?'Play':'Pause';
    $('body').querySelector('[data-go="seats"]').textContent=f.seats?'Movie':'Seats'
@@ -333,7 +334,7 @@ function patron(id,h,t){
    e(0,-1,rad,8,fur);e(0,-3,rad-2,5,rim);e(1,-1,rad-2,6,fur);
    if(jim){b(-12,-2,4,5,ink);b(9,-2,4,5,ink);b(-5,-7,8,1,'#d2c7b7')}
    for(let u of [-6,0,4])b(u,2+u%3,2,2,edge+'88');
-   if(look?.hat)at(0,20,()=>{c.scale(.8,.8);outfitHat(look.hat)});
+   if(look?.hat)at(0,look.hat==='walrus'?14:20,()=>{c.scale(.8,.8);outfitHat(look.hat)});
    else if(id===3)butterfly(7,-7,.71,1);
    else if(id===4){for(let d=0;d<5;d++)e(-7+cos(d*TAU/5)*3,-7+sin(d*TAU/5)*3,2,2,white);e(-7,-7,2,2,honey)}
    else if(id===2){l(0,-7,1,-13,'#375326',2);e(-2,-12,3,2,'#8cb42b');e(4,-14,4,2,'#aad647');b(3,-15,3,1,light)}

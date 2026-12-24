@@ -140,6 +140,7 @@ function petMenu(pet){
 }
 const clothing={
  arch:['Archaeologist Hat'],spicy:['Spicy eyes'],fig:['Fig leaf'],
+ walrus:['Walrus suit'],
  scarf:['Favorite scarf',[0,0,0],'#b43838','#e65941'],
  hoops:['Hoos fan',[12,0,0],'#1d3760','#ff8839'],
  garden:['Orchard keeper',[16,3,0],'#337059','#a7cb39'],
@@ -147,9 +148,66 @@ const clothing={
  trainman:['Conductor',[16,4,1],'#24416f','#68aaca'],
  tartan:['Highland piper',[24,0,2],'#9e2533','#439078']
 };
+// Even the full suits leave room for separate shoes.
+function rubySlipper(x,y,dir=1,small=false){
+ at(x,y,()=>{
+   if(small){
+     box(-4,-5,9,6,ink,2);box(-3,-4,7,4,'#b71039');
+     b(-2,-3,6,2,'#fc3250');star(1,-4,white,1);return
+   }
+   box(-5,-6,10,7,ink,2);box(-4,-5,11,6,ink,2);
+   box(-4,-5,8,5,'#8c1238');box(-3,-4,9,4,'#bb1142');
+   b(-3,-4,8,2,'#ec1943');b(-1,-3,7,2,'#fa4353');
+   b(-1,-6,5,2,'#811332');b(0,-6,3,2,'#ed2347');
+   b(4,-3,2,1,'#ffada1');b(-3,-1,4,1,'#951037');
+   star(3,-4,'#ffca8c',1);p(-2,-3,white);
+   if(sin(time*5+dir*2)>.91)star(5,-4,white,2)
+ },dir)
+}
+const seal=['#313456','#525a7b','#7686a3','#a1b1c6','#d3dee0'];
+function flipper(x,y,dir){
+ at(x,y,()=>{
+   poly([-4,-1,-2,-5,2,-5,6,0,7,5,3,6,0,4],ink);
+   poly([-3,-1,-1,-4,2,-4,5,0,6,4,3,5,1,3],seal[1]);
+   poly([-2,-1,-1,-3,1,-3,5,2,4,4],seal[2]);
+   l(-1,-3,2,-1,seal[3]);l(1,1,3,4,seal[0]);l(3,1,5,3,seal[0])
+ },dir)
+}
+function walrusHood(){
+ e(0,-18,16,13,ink);e(0,-16,17,10,ink);e(0,-17,16,10,seal[0]);
+ e(0,-19,15,11,seal[1]);e(0,-20,14,9,seal[2]);e(-1,-24,11,5,seal[3]);
+ for(let s of [-1,1]){b(11*s-1,-24,2,2,seal[1]);p(13*s,-22,seal[0]);b(s*7,-26,2,1,seal[2])}
+ // A little blue sailor cap perched above the hood.
+ e(-2,-31,9,4,ink);e(-2,-32,8,2,white);b(-8,-32,13,3,'#d9d7bf');
+ box(-9,-31,15,5,ink);b(-8,-30,13,3,'#324675');b(-3,-30,3,2,honey);p(-2,-29,white)
+}
+function walrusFace(id,turn,blink,spicy){
+ walrusHood();
+ e(turn,-18,13,7,seal[0]);e(turn,-18,12,6,skins[id][1]);e(turn,-18,11,5,skins[id][3]);
+ for(const s of [-1,1]){
+   const x=turn+s*7;
+   if(blink)b(x-2,-18,5,2,ink);
+   else if(spicy)spiceEye(x,-18);
+   else{box(x-2,-21,5,6,ink);b(x-1,-21,2,2,white);p(x+1,-17,'#925447')}
+   e(x,-14,3,1,'#f08a70');
+   at(turn,-11,()=>{
+     poly([3,-1,10,-1,9,6,7,10,5,11,5,6],ink);
+     poly([5,0,9,0,8,6,6,9,6,5],'#d7b28e');
+     poly([5,0,8,0,7,6,6,8],white);
+     e(5,-1,6,4,seal[0]);e(5,-2,6,4,'#e6bd8b');e(4,-2,5,3,'#ffdea5');
+     for(let i=0;i<4;i++)l(3+i*2,-2,4+i*2,i%2?1:2,'#b17f60');
+     l(9,-3,15,-4,white);l(10,-1,16,0,white);l(10,0,14,3,'#f8d09c')
+   },s)
+ }
+ box(turn-4,-17,9,5,ink,2);b(turn-1,-12,3,1,ink);b(turn-2,-16,4,1,'#895867')
+}
 function outfitBody(k){
  if(!k||k==='scarf'||k==='spicy'||k==='fig')return;
  if(k==='arch'){return}
+ if(k==='walrus'){
+   e(0,-11,12,10,ink);e(0,-11,11,9,seal[1]);e(0,-11,9,8,seal[2]);
+   e(0,-11,7,7,seal[3]);b(-4,-6,9,1,seal[4]);b(-3,-4,7,1,seal[1]);return
+ }
  let [,,base,trim]=clothing[k];
  e(0,-10,9,7,base);box(-8,-15,17,12,base,2);b(-8,-7,17,2,trim);b(-1,-14,2,8,trim);
  for(let j of [-11,-8])b(1,j,2,1,light);
@@ -160,6 +218,7 @@ function outfitBody(k){
 function outfitHat(k){
  if(!k||k==='scarf'||k==='spicy'||k==='fig')return;
  if(k==='arch'){fieldHat();return}
+ if(k==='walrus'){walrusHood();return}
  let [,,base,trim]=clothing[k];
  if(k==='hoops'||k==='trainman'){
    e(0,-28,12,7,ink);e(0,-28,10,6,base);b(-9,-29,19,3,trim);box(-3,-27,20,4,ink);b(-2,-26,18,1,trim);
@@ -178,7 +237,7 @@ function outfitHat(k){
 }
 // Each resident remembers their favorite separates while wearing a complete set.
 const caps={arch:'Archaeologist Hat',hoops:'Hoos cap',garden:'Straw hat',chef:'Chef’s hat',trainman:'Railroad cap',tartan:'Piper’s bonnet'};
-const isSuit=k=>!!caps[k]&&k!=='arch';
+const isSuit=k=>k==='walrus'||!!caps[k]&&k!=='arch';
 function unpackOutfit(h){
  if(h.outfit==='spicy'){h.spicy=true;h.outfit='scarf'}
  if(h.outfit==='arch'){h.hat='arch';h.outfit='scarf'}
@@ -186,6 +245,7 @@ function unpackOutfit(h){
  if(!isSuit(h.outfit))h.separates=h.outfit
 }
 function tryOn(h,k){
+ if(k==='ruby'||k==='paws'){h.ruby=k==='ruby';return}
  if(k==='spicy'||k==='plain'){h.spicy=k==='spicy';return}
  if(k==='arch'||k.startsWith('cap_')){
    if(isSuit(h.outfit))h.outfit=h.separates||'scarf';
@@ -194,7 +254,7 @@ function tryOn(h,k){
  if(!isSuit(k))h.separates=k;
  h.outfit=k
 }
-function wearing(h){return {body:h.outfit,hat:isSuit(h.outfit)?h.outfit:h.hat,spicy:h.spicy}}
+function wearing(h){return {body:h.outfit,hat:isSuit(h.outfit)?h.outfit:h.hat,spicy:h.spicy,ruby:h.ruby}}
 function fitting(id,k){
  const sample={...resident(id)};
  if(k)tryOn(sample,k);
@@ -202,14 +262,15 @@ function fitting(id,k){
 }
 function outfitMenu(h,top=0){
  const suit=isSuit(h.outfit);
- const choose=(k,label,on)=>'<button class="tile '+(on?'selected':'')+'" aria-pressed="'+!!on+'" data-go="'+k+'">'+ic('wear-'+h.id+'-'+k)+label+'</button>';
+ const choose=(k,label,on)=>'<button class="tile '+(on?'selected':'')+'" aria-pressed="'+!!on+'" data-go="'+k+'">'+ic('wear-'+h.id+'-'+k)+label+(k==='walrus'?'<small>I am the egg man.</small>':'')+'</button>';
  const row=(name,items)=>items.length?'<h2>'+name+'</h2><div class="shop fitting">'+items.join('')+'</div>':'';
  const clothes=['scarf',...G.wardrobe.filter(k=>k==='fig')],sets=G.wardrobe.filter(isSuit);
  const hats=G.wardrobe.filter(k=>caps[k]);
  const list=row('Clothing',clothes.map(k=>choose(k,clothing[k][0],k===h.outfit)))+
-   (suit?'<small class="hatNote">'+clothing[h.outfit][0]+' includes its own hat. Choose separate clothing above to switch hats.</small>':
+   (suit?'<small class="hatNote">'+clothing[h.outfit][0]+' includes its own '+(h.outfit==='walrus'?'hood':'hat')+'. Choose separate clothing above to switch hats.</small>':
      hats.length?row('Hats',[choose('cap_','No hat',!h.hat),...hats.map(k=>choose('cap_'+k,caps[k],h.hat===k))]):'')+
    (G.wardrobe.includes('spicy')?row('Eyes',[choose('plain','Natural eyes',!h.spicy),choose('spicy','Spicy eyes',h.spicy)]):'')+
+   (G.wardrobe.includes('ruby')?row('Shoes',[choose('paws','Bare paws',!h.ruby),choose('ruby','Ruby red slippers',h.ruby)]):'')+
    row('Full outfits',sets.map(k=>choose(k,clothing[k][0],k===h.outfit)));
  panel(names[h.id]+'’s outfits',list+buttons(act('Done','done',true),act('Visit Bramble','buy'),act('Family','list')),k=>{
    if(k==='list'){family();return}

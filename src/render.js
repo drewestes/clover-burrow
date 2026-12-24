@@ -314,8 +314,10 @@ function render(){
  if(y<12&&x+w>BANK*TILE&&horizon.right===R)b(R-TILE/2,6,TILE/2,11,'#24172a');
  drawCaverns();drawDigSites();drawFills();
  for(let a of G.crew)if(a.job)dotPath(a);
- for(let a of G.crew)if(a.id!==G.greeting?.id)drawHog(a);
- if(G.greeting)drawHog(resident(G.greeting.id));
+ // Keep a followed resident in front when everyone crowds together.
+ const lead=G.greeting?.id??follow;
+ for(let a of G.crew)if(a.id!==lead)drawHog(a);
+ if(lead>=0)drawHog(resident(lead));
  drawPets();drawDrummer();
  if(mode==='dig')for(let r of nearby)roomPencil(r);
  bubbleTargets.length=0;
@@ -355,7 +357,7 @@ function frame(ts){
    camera()
  }
  render();menuPainted=lock;
- if(!lock&&ts-theaterLast>550){theaterLast=ts;checkMarquee()}
+ if(!lock&&ts-theaterLast>550){theaterLast=ts;if(!checkMarquee())checkEncore()}
  if(ts-lastHUD>135){
    lastHUD=ts;miniMap();counters();
    // The world can scroll under a stationary mouse, changing a walk to a dig.

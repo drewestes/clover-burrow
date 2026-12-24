@@ -2,6 +2,7 @@
 import argparse
 import base64
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -10,7 +11,7 @@ BASE = Path(__file__).resolve().parent
 SRC = BASE / "src"
 SCRIPTS = """paint furniture land rooms sim icons ridge neighbors activities extensions
 valley music render ui playroom residents outdoors keepsakes picturehouse briar hearth
-caverns kitchen intent heavens flight steve ensemble saves fill main""".split()
+caverns kitchen intent heavens flight steve ensemble saves fill encore main""".split()
 TRACKS = """porch jig waltz slow galliard chopsticks joy morning kiki maple jimothy
 cardinal0 cardinal1 cardinal2 briar lanterns guitar drums bleat jam""".split()
 # The short, timing-sensitive calls are always ready, even on a slow connection.
@@ -19,6 +20,25 @@ CALLS = {"cardinal0", "cardinal1", "cardinal2", "bleat"}
 
 def encoded(path):
     return base64.b64encode(path.read_bytes()).decode("ascii")
+
+
+def concert(offline):
+    # Safari can read the playlist directly. Other browsers get the same
+    # timings for seeking without a second playlist request or a player library.
+    directory = BASE / "docs/media/encore"
+    playlist = (directory / "index.m3u8").read_text(encoding="utf-8")
+    clips = re.findall(r"#EXTINF:([\d.]+),\n(cap\d+\.mp4)", playlist)
+    files = ["init.mp4"] + [name for _, name in clips]
+    duration, starts = 0, []
+    for seconds, name in clips:
+        starts.append(duration)
+        duration = round(duration + float(seconds), 3)
+    if duration != 180 or not all((directory / name).is_file() for name in files):
+        raise ValueError("Incomplete concert in docs/media/encore")
+    if offline:
+        data = b"".join((directory / name).read_bytes() for name in files)
+        return {"url": "data:video/mp4;base64," + base64.b64encode(data).decode("ascii")}
+    return {"files": files, "starts": starts, "duration": duration}
 
 
 def build(offline=False):
@@ -47,6 +67,7 @@ def build(offline=False):
         # An external recording has a URL field. Inline calls retain their base64 data.
         tapes.append(encoded(path) if offline or name in CALLS else {"url": media(path)})
     code = code.replace("/*INLINE_MIXES*/[]", json.dumps(tapes, separators=(",", ":")))
+    code = code.replace("/*CONCERT*/null", json.dumps(concert(offline), separators=(",", ":")))
     for name in ("dust", "ember", "pearl"):
         path = SRC / (name + ".webp")
         url = "data:image/webp;base64," + encoded(path) if offline else media(path)

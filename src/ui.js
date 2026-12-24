@@ -104,6 +104,7 @@ function panel(name,html,handler){
 function closePanel(){
  menuPress=null;if(typeof cancelMapGesture==='function')cancelMapGesture();
  if(screening)endScreening();
+ if(concertPlayer)exitEncore();
  menuPainted=false;lock=false;$('panelNote').hidden=true;$('veil').hidden=true;$('body').onclick=null;
  if(menuReturn?.isConnected)menuReturn.focus({preventScroll:true});menuReturn=null;
  save()
@@ -176,7 +177,7 @@ const flavors={
  christmas:'A star on top and one suspiciously burrito-shaped present underneath.',banjo:'Five strings and a respectable amount of twang.',pie:'A well-stocked cupboard with mismatched plates and a secret snack drawer.',train:'A wind-up toy train on a tiny wooden track. The only passengers are crumbs.',flies:'A little pocket of summer by the Rivanna.',chair:'The bookmark is a single blade of grass.',tv:'Local broadcasting, six feet under.',bookcase:'Every book is a mystery. Someone ate the covers.',pot:'Officially a member of the family.',fish:'The fish has named you Bubbles.',record:'Bramble sends a new record over whenever he remembers.',light:'A warm glow for cold evenings.',bed:'A duvet stuffed with dandelion fluff.',mug:'Acorn tea, steeped for exactly one small nap.',mush:'Grown locally. Very locally.',basket:'Carrots for now and carrots for later.',clock:'A bird with absolutely no sense of time.',sofa:'Springy cushions and a pocketful of lost change.',bear:'A very good listener. Terrible at keeping his stuffing in.',blocks:'A whole little town in a box.',rocket:'A wooden moon mission, powered by imagination.',wheel:'One puff is enough to get it spinning.',xylo:'Eight bright bars and two very enthusiastic mallets.',skyline:'Skyline Drive, painted from memory on the back of a picnic basket.',globe:'A snowy little cabin where the kettle is always on.',flowers:'Freshly picked along the path home.',quilt:'Every square was once a well-loved scarf.',lava:'The bubbles are on no particular schedule.'};
 function inspect(r,i,occupant){
  const f=r.furn[i],k=f.k,g=GOODS[k],refund=payFor(k).map(v=>fl(v/2));
- if(k==='goat')bleat();
+ if(k==='goat'){rememberParty('goat');bleat()}
  if(isFind(k)){inspectFind(r,i,occupant);return}
  let use=k==='breadTin'&&f.v?'Close the lid':k==='christmas'&&f.v?'Turn on lights':k==='light'&&f.v?'Turn on':k==='light'?'Turn off':g[5];
  panel(g[0],'<div class="item">'+ic(k)+'<div>'+flavors[k]+'<div>'+ic('heart')+' '+g[4]+' comfort</div></div></div>'+buttons(act(use,'use',true),act('Walk here','walk'),selectOccupant(occupant),act('Move item','move'),act('Sell','sell')),cmd=>{

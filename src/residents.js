@@ -77,7 +77,7 @@ function fieldHat(){
 }
 // Jimothy folds his little striped tail against his rump and runs on all fours.
 // Keep an upright seated pose for the piano, meals and pocket rummaging.
-function jimothy(mode,t,blink,front,wear,acting,hat,spicy){
+function jimothy(mode,t,blink,front,wear,acting,hat,spicy,ruby){
  const walking=mode==='walk',dig=mode==='dig',sit=front||acting||dig;
  const phase=t*TAU,step=walking||dig?sin(phase):0,hop=walking?round(abs(step)*3):0;
  const lift=walking?4*cos(phase):0;
@@ -85,7 +85,8 @@ function jimothy(mode,t,blink,front,wear,acting,hat,spicy){
  function limb(x,y,u,v){
    const k=(x+u)/2-1;
    path([x,y,k,v-4,u,v-1,u+3,v-1],mask,3);
-   path([x+1,y,k+1,v-4,u+1,v-1],shade,1);b(u+2,v-1,3,1,'#c48874')
+   path([x+1,y,k+1,v-4,u+1,v-1],shade,1);b(u+2,v-1,3,1,'#c48874');
+   if(ruby)rubySlipper(u+2,v+1,1,true)
  }
  if(!sit){
    for(let d of [-1,1])limb(d*7,-12-hop,d*7-step*6,-max(0,lift*d)-1)
@@ -93,7 +94,7 @@ function jimothy(mode,t,blink,front,wear,acting,hat,spicy){
  at(0,-hop+(dig?round(1+step):0),()=>{
    const y=sit?-7:-14;
    // Close-cropped tail, high round back, no visible neck.
-   at(-13,y+2+sin(t*4),()=>{
+   if(wear!=='walrus')at(-13,y+2+sin(t*4),()=>{
      e(0,0,6,6,mask);e(-1,0,4,4,mid);
      l(-4,-2,-1,3,mask,2);l(-2,-4,2,2,rim,2);l(1,-4,4,1,shade,2)
    });
@@ -102,7 +103,10 @@ function jimothy(mode,t,blink,front,wear,acting,hat,spicy){
    e(x,y-4,11,sit?7:9,mid);e(x-2,y-7,7,4,rim);
    for(let j=0;j<12;j++)b(x-10+j*1.6,y-5-sin(j*2)*3,2,2,j%3===0?rim:mid);
    if(sit){
-     for(let d of [-1,1]){box(d*7-4,-4,9,6,mask,2);b(d*7-2,-2,5,2,shade)}
+     for(let d of [-1,1]){
+       if(ruby)rubySlipper(d*7,1,d);
+       else{box(d*7-4,-4,9,6,mask,2);b(d*7-2,-2,5,2,shade)}
+     }
      e(0,-8,8,7,'#dccab7');outfitBody(wear)
    }else{
      at(1,-4,()=>outfitBody(wear));
@@ -114,7 +118,9 @@ function jimothy(mode,t,blink,front,wear,acting,hat,spicy){
      poly([-6,1,-11,6,-4,5,-2,1],'#615bb7')
    });
    const fx=sit?0:6,fy=(sit?-21:-19)+round(sin(t*3.4)*.7);
+   if(sit&&!acting&&wear==='walrus')for(const d of [-1,1])flipper(10*d,-9,d);
    at(fx,fy,()=>{
+     if(wear==='walrus'){at(0,17,()=>walrusFace(5,sit?0:2,blink,spicy));return}
      for(let d of [-1,1]){
        e(d*8,-7,4,5,mask);e(d*8,-7,3,4,rim);e(d*8,-7,2,3,shade)
      }
@@ -137,7 +143,7 @@ function jimothy(mode,t,blink,front,wear,acting,hat,spicy){
      }
      if(hat)at(0,17,()=>outfitHat(hat))
    });
-   if(sit&&!acting)for(let d of [-1,1])paw(5,8*d+(dig?5:0),-7+(dig?step*d*2:0));
+   if(sit&&!acting&&wear!=='walrus')for(let d of [-1,1])paw(5,8*d+(dig?5:0),-7+(dig?step*d*2:0));
    if(dig){l(7,-10,22,-11+step*10,mask,3);l(8,-9,22,-10+step*10,honey);box(19,-13+step*10,9,6,'#acb9bc')}
  })
 }

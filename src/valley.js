@@ -86,9 +86,9 @@ function inspectSurface(u,v){
  if(!who&&!beyondHome(u)&&yardClick(u,v))return true;
  if(who!=='Cardinal'&&stop){visitLandmark(stop);return true}
  if(!who)return false;
- if(who==='Cardinal'){birdSong(true);toast('The cardinal is taking requests!');return true}
+ if(who==='Cardinal'){rememberParty('cardinal');birdSong(true);toast('The cardinal is taking requests!');return true}
  if(who==='Carter Mountain'){
-   if(night()>=.2)lightOrchard();
+   if(night()>=.2){rememberParty('fireworks');lightOrchard()}
    return true
  }
  if(who==='Monticello')return true;

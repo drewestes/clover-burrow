@@ -161,7 +161,7 @@ window.addEventListener('storage',e=>{
  if(e.key!==SAVE||!e.newValue||staleBurrow)return;
  try{changedElsewhere(localStorage.getItem(SAVE))}catch{}
 });
-window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();if(screening)screening.stamp=performance.now();wakeMusic();then=performance.now()});
+window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();concertPlayer?.pause()}if(screening)screening.stamp=performance.now();wakeMusic();then=performance.now()});
 window.addEventListener('resize',()=>{
  let start=!screenW||!kikiFlight()&&abs(view.y-originTop)<3,ox=cam.x;
  sizing(start);if(screenW&&Number.isFinite(ox)){cam.x=ox;camera()}

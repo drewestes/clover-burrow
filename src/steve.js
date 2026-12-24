@@ -78,7 +78,7 @@ function greetStep(p,dt){
  }else{
    const prior=g.t;
    g.t+=dt;
-   if(prior<2.52&&g.t>=2.52)sfx('reward')
+   if(prior<2.52&&g.t>=2.52){rememberParty('scritch');sfx('reward')}
    h.sit=max(.001,helloLength-g.t);
    if(g.t>=helloLength){[p.x,p.y]=g.dock;endGreeting();save()}
  }

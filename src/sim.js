@@ -86,6 +86,7 @@ function loadGame(reset=false,incoming=null){
  focusId=G.crew.some(h=>h.id===G.focusId)?G.focusId:-1;
  resetValley();
  G.crew.forEach(h=>{h.outfit??='scarf';unpackOutfit(h);if(h.sit)h.duration??=h.sit;h.out??=h.y===0});
+ if(G.encore)partyCostume(); // Early party saves predate the wardrobe rewards.
  G.crew.forEach(h=>{if(h.job?.build){h.job.build.kind??='den';h.job.build.paint??='oak'}});
  G.rooms.forEach(r=>{
    r.kind??='den';r.paint??='oak';
@@ -312,11 +313,12 @@ function step(h,dt){
  if(h.sit){
    h.sit=max(0,h.sit-(isReading(h)||playedPiece(h.activity)||['music','piano','sauna','flutter','painting','pockets','chicken','burrito','plantains','apple','fish','counter','stove','spices','mat'].includes(h.activity)||h.activity==='mug'&&h.coffee===60?dt/speed:dt));
    if(!h.sit){
-     if(h.activity==='mug'&&h.coffee===60){toast(names[h.id]+': “I CAN HEAR THE COLORS!”  4× speed for 60 seconds.',4);burst(h.x*TILE,-34,14,light)}
-     if(h.activity==='sauna'){h.sweat=14;toast(names[h.id]+': “I seem to have melted a little. Lovely.”',4)}
+     if(h.activity==='mug'&&h.coffee===60){rememberParty('coffee');toast(names[h.id]+': “I CAN HEAR THE COLORS!”  4× speed for 60 seconds.',4);burst(h.x*TILE,-34,14,light)}
+     if(h.activity==='sauna'){rememberParty('spa');h.sweat=14;toast(names[h.id]+': “I seem to have melted a little. Lovely.”',4)}
      if(h.activity==='chicken'&&h.id!==2)toast(names[h.id]+': “I left room for the plate.”',4);
      if(h.id===2&&['supper','basket','dining','pie','cornbread','chicken','burrito','plantains'].includes(h.activity)){
        h.secondBreakfast=true;h.chatter=7;
+       if(h.activity==='cornbread')rememberParty('bread');
        toast('Pip: “But what about second breakfast?”',5)
      }
      const apple=h.activity==='apple'&&!h.ateApple;
@@ -417,7 +419,7 @@ let ac,effectBus;
 // Retire this bus at lift-off. Even a chime scheduled before Kiki flew
 // cannot leak back in if the flight is cancelled a moment later.
 function effectOutput(){
- if(!fx||!ac||ac.state!=='running'||kikiFlight())return null;
+ if(!fx||!ac||ac.state!=='running'||kikiFlight()||concertPlayer)return null;
  if(!effectBus){effectBus=ac.createGain();effectBus.connect(ac.destination)}
  return effectBus
 }

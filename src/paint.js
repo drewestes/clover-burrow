@@ -38,6 +38,7 @@ function sprite(x,y,rows,key){
 const scarf=[['#8a2332','#d93d31','#ff7451'],['#154c6c','#228caa','#68d6cb'],['#356035','#70aa39','#bef260'],['#743765','#a35298','#f69ac2'],['#a35412','#ed8e1d','#ffdf52'],['#294a9d','#647fd6','#b4d4ff']];
 const skins=[['#63312a','#925030','#b96939','#dc8a44','#ffbb69','#ffe3a0'],['#48242a','#693730','#8b4933','#b7643d','#eb9763','#ffcf8c'],['#7a3823','#b15827','#d47e32','#ef9f47','#ffcc6d','#ffe7a7'],['#5e3334','#995042','#c36b4a','#e69763','#ffbd83','#ffe1ba'],['#45324a','#67505e','#93675b','#ae8369','#dda779','#ffdea6'],['#342839','#514554','#796f78','#a49999','#ded0ba','#fff0cf']];
 function face(id,blink=false,front=false,wear=null,hat='',spicy=false){
+  if(wear==='walrus'){walrusFace(id,front?0:2,blink,spicy);return}
   const [sh,mid,fur,lit,bisc,cream]=skins[id];
   for(let s of [-1,1]){
     e(s*10,-24,5,5,ink);e(s*10,-24,3,4,lit);e(s*10,-23,3,3,sh);e(s*10,-23,2,2,'#df8663');
@@ -69,15 +70,15 @@ function face(id,blink=false,front=false,wear=null,hat='',spicy=false){
   }else if(id===0){b(-3,-28,6,1,ink);path([-3,-28,-4,-30,1,-28,3,-30,4,-28],ink);b(-2,-28,6,1,lit);p(-3,-29,lit);p(3,-29,lit)}
 }
 function hog(id,mode='idle',phase=0,blink=false,front=false,look=null,acting=false){
-  const {body:wear,hat,spicy}=look&&typeof look==='object'?look:look?{body:look,hat:isSuit(look)||look==='arch'?look:'',spicy:look==='spicy'}:fitting(id);
-  if(id===5){jimothy(mode,phase,blink,front,wear,acting,hat,spicy);return}
+  const {body:wear,hat,spicy,ruby}=look&&typeof look==='object'?look:look?{body:look,hat:isSuit(look)||look==='arch'?look:'',spicy:look==='spicy'}:fitting(id);
+  if(id===5){jimothy(mode,phase,blink,front,wear,acting,hat,spicy,ruby);return}
   const [sh,mid,fur,lit,bisc,cream]=skins[id], [d,m,a]=scarf[id];
   const walk=mode==='walk',dig=mode==='dig',f=fl(phase*2)%2;
   const up=(walk?fl(phase*4)%2:dig?f:0);
   const squat=dig?f*3:mode==='sit'?2:0;
   at(0,0,()=>{
-    at(-13,-7-(walk?up:0),()=>{e(-2,-1,6,6,ink);e(-5,-3,4,5,ink);e(-3,-2,5,5,sh);e(-5,-4,3,3,mid);b(-6,-6,3,1,fur);p(-7,-4,fur)});
-    for(let s of [-1,1]){
+    if(wear!=='walrus')at(-13,-7-(walk?up:0),()=>{e(-2,-1,6,6,ink);e(-5,-3,4,5,ink);e(-3,-2,5,5,sh);e(-5,-4,3,3,mid);b(-6,-6,3,1,fur);p(-7,-4,fur)});
+    if(!ruby)for(let s of [-1,1]){
       let x=s*6+(walk?(f?3:-3)*s:0),y=mode==='hover'?1:(walk&&(f?1:-1)===s)?-2:0;
       box(x-5,y-5,10,6,ink,2);box(x-3,y-4,7,3,sh);b(x,y-3,3,1,lit)
     }
@@ -87,8 +88,9 @@ function hog(id,mode='idle',phase=0,blink=false,front=false,look=null,acting=fal
       if(wear==='fig')at(1,-8,figLeaf);
       box(-11,-20,22,6,ink,2);box(-10,-19,20,5,d);b(-9,-18,18,3,m);b(-7,-15,13,1,a);
       poly([-8,-16,-12,-12,-10,-8,-4,-12,-2,-16],ink);poly([-8,-15,-11,-12,-10,-10,-5,-12,-4,-15],m);b(-10,-12,4,1,a);
+      if(wear==='walrus'&&!acting)for(let s of [-1,1])flipper(11*s+(dig?4:0),-11+(walk?(f?2:-2)*s:0),s);
       at(dig?f*2:0,-10+round(sin(phase*TAU)*.72),()=>face(id,blink,front,wear,hat,spicy));
-      if(!acting)for(let s of [-1,1]){
+      if(!acting&&wear!=='walrus')for(let s of [-1,1]){
         let x=s*9+(dig?4:0),y=-9+(walk?(f?2:-2)*s:dig?-2:0);
         e(x,y,4,4,ink);e(x,y-1,3,3,mid);e(x,y-1,2,2,fur);b(x-2,y+1,1,2,bisc);p(x,y+2,bisc)
       }
@@ -97,7 +99,12 @@ function hog(id,mode='idle',phase=0,blink=false,front=false,look=null,acting=fal
         l(7,-11,x,y,ink,4);l(8,-10,x+1,y+1,'#eca149',2);
         box(x-3,y-3,9,8,ink,2);box(x-2,y-2,7,6,'#97a2a5',1);b(x,y-2,4,2,'#f6edcf');
       }
-    })
+    });
+    if(ruby)for(const side of [-1,1]){
+      const x=side*(walk?(f?9:5):7);
+      const y=mode==='hover'?1:walk&&(f?1:-1)===side?-2:0;
+      rubySlipper(x,y,front?side:1)
+    }
   })
 }
 function itemAcorn(x=0,y=0){

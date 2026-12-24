@@ -33,7 +33,7 @@ function startFlight(h){
  h.out=true;h.y=0;h.auto=false;h.returnTo=null;h.waitJam=false;
  h.sit=h.duration=max(1,untilMorning());h.activity='flight';
  h.flight={start:x,x,y:onTrail(x)-1,t:0,end:h.duration,dx:0,dy:0};
- flightSpeed(h.flight);
+ rememberParty('sky');flightSpeed(h.flight);
  if(selectedHog()===h){
    if(cam.zoom<.78||cam.zoom>1.44){h.flight.zoom=cam.zoom;cam.zoom=1;sizing()}
    follow=3;cam.x=x;cam.y=-21;camera();

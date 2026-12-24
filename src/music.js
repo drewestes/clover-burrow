@@ -94,7 +94,7 @@ function startScore(tape){
  prepared=null
 }
 function wakeMusic(){
- if(!ac)return;
+ if(!ac||concertPlayer)return;
  if(screening){
    if(ac.state!=='running'||document.hidden||screening.paused||!G.music||musicFailure){stopScore();return}
    if(jukebox?.key!==14){
@@ -207,7 +207,7 @@ function recordCover(el,k){
 function refreshRadio(){
  if($('veil').hidden)return;
  const el=$('body');
- for(let b of el.querySelectorAll('.record button[data-go]')){
+ for(let b of el.querySelectorAll('.record button[data-go^=p]')){
    let i=+b.dataset.go.slice(1);if(!records[i])continue;
    let chosen=i===G.song&&G.music&&!musicFailure&&!soloist()&&(!kikiFlight()||kikiFlight().radio);
    b.textContent=chosen?'Playing':'Play';b.classList.toggle('primary',chosen);
@@ -216,13 +216,14 @@ function refreshRadio(){
 }
 function musicMenu(){
  const keys=radioKeys();
- const rows=keys.map(i=>'<div class="row record"><canvas class="cover" aria-hidden="true"></canvas><div><h2>'+records[i].name+'</h2><small>'+records[i].style+'</small></div>'+act('Play','p'+i)+'</div>').join('');
+ const rows=keys.map(i=>'<div class="row record"><canvas class="cover" aria-hidden="true"></canvas><div><h2>'+records[i].name+'</h2><small>'+records[i].style+'</small></div>'+reelButton(i)+act('Play','p'+i)+'</div>').join('');
  panel('Burrow radio',(kikiFlight()&&!kikiFlight().radio?'<small>Now floating to “The Lantern Makers”</small>':'')+rows+
  '<label class="volume">Volume <input id="volume" type="range" min="0" max="100" value="'+round(G.volume*100)+'"><output id="level">'+round(G.volume*100)+'%</output></label>'+
  buttons(act(G.music?'Pause music':'Play music','flip',true),act('Next tune','next'))+
  buttons(act('Play all','all',!G.repeatOne),act('Repeat one','single',!!G.repeatOne),act('Effects '+(fx?'on':'off'),'fx'))+
  (G.songUnlocked&&G.song===3?buttons(act('Play from the beginning','p3')):'')+buttons(act('Back to the burrow','exit')),k=>{
    if(k==='exit'){closePanel();return}
+   if(k==='concert'){showEncore();return}
    musicFailure=false;
    if(k==='fx'){G.audio=fx=!fx;sfx('tap')}
    else if(k==='all'||k==='single'){G.repeatOne=k==='single';G.radioModeSaved=true}

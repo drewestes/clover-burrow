@@ -119,6 +119,7 @@ And the dark can't hide the grin upon your face.
 And fifty winters on, among these hills,
 I hope an inch is too much distance still.`;
 function redJournal(back){
+ rememberParty('poem');
  const verses=journalPoem.split('\n\n').map(verse=>'<p><span>'+verse.replaceAll('\n','</span><span>')+'</span></p>').join('');
  panel('Little red journal','<article class="redPages">'+ic('paper')+'<h2>An Inch of Winter</h2>'+verses+'<div class="endMark" aria-hidden="true">♥</div></article>'+
    buttons(act('Close the book','back',true),act('Done','done')),k=>k==='back'?back():closePanel())

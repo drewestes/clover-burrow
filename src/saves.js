@@ -59,6 +59,7 @@ function portableWorld(g,exporting=false){
    return {id,x:xPos(h.x),y:out?0:yPos(h.y),out,dir:saveChoice(h.dir,[-1,1]),
      outfit:saveChoice(h.outfit,Object.keys(clothing)),hat:saveChoice(h.hat??'',['',...Object.keys(caps)]),
      separates:saveChoice(h.separates??'scarf',['scarf','fig']),spicy:flag(h.spicy??false),
+     ...('ruby' in h?{ruby:flag(h.ruby)}:{}),
      ateApple:flag(h.ateApple??false),secondBreakfast:flag(h.secondBreakfast??false),
      coffee:numberIn(h.coffee??0,0,60,false),sweat:numberIn(h.sweat??0,0,15,false),auto:flag(h.auto??false)}
  }),'id');
@@ -79,7 +80,7 @@ function portableWorld(g,exporting=false){
    focusId:numberIn(g.focusId??-1,-1,5),taken:terrainKeys(g.taken),filled:terrainKeys(g.filled),
    trail:travelKeys(g.trail),sights:travelKeys(g.sights),harvested:travelKeys(g.harvested),
    safeSpot:g.safeSpot?{x:xPos(g.safeSpot.x),y:yPos(g.safeSpot.y)}:null,
-   wardrobe:distinct(saveArray(g.wardrobe,32).map(k=>saveChoice(k,Object.keys(clothing)))),
+   wardrobe:distinct(saveArray(g.wardrobe,32).map(k=>saveChoice(k,[...Object.keys(clothing),'ruby']))),
    recipes:distinct(saveArray(g.recipes,64).map(k=>saveChoice(k,Object.keys(blueprints)))),
    collect:saveDict(g.collect,findKeys,flag),attic:saveDict(g.attic,goods,integer),
    yard:saveDict(g.yard,Object.keys(yardGoods),a=>({owned:flag(a.owned),placed:flag(a.placed??false),v:numberIn(a.v??0,0,2)})),
@@ -87,6 +88,9 @@ function portableWorld(g,exporting=false){
  };
  for(const k of ['dug','made','added','found'])data[k]=integer(g[k]);
  for(const k of ['tips','audio','music','repeatOne','songUnlocked','safeOpen','primaryCompleted','theaterEarned','devTheater','theaterNew'])data[k]=flag(g[k]??false);
+ // Older exports omit these optional fields. Keep that shape on validation.
+ if('moments' in g)data.moments=distinct(saveArray(g.moments,Object.keys(partyMoments).length).map(id=>saveChoice(id,Object.keys(partyMoments))));
+ if('encore' in g)data.encore=flag(g.encore);
  // Check actor positions and filled tiles against the canonical map, before swapping worlds.
  const ground=new Set();
  for(const [a,b,u,v] of paths){ground.add(idx(a/TILE,b/TILE));ground.add(idx(u/TILE,v/TILE))}

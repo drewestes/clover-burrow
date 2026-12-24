@@ -565,6 +565,44 @@ button:disabled{filter:saturate(.4);cursor:default;opacity:.55}
  #body .saveCard small{line-height:1.25}
 }
 #game{-webkit-touch-callout:none}
+
+#body .shindig{text-align:center;padding:0 3px 9px}
+#body .shindig canvas{width:min(100%,365px);border:3px solid #5c3244;border-radius:12px;background:#362341;image-rendering:pixelated}
+#body .shindig h2{margin:15px 0 5px;font-size:clamp(16px,4.8vw,22px);line-height:1.45;color:#843728}
+#body .shindig p{margin:9px 0 14px}
+#body .shindig strong{color:#245435}
+#body .replayNote{text-align:center;display:block;margin:.8em auto .3em;max-width:320px}
+#body .encoreButton{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;padding:0;line-height:1}
+#body .encoreButton svg{pointer-events:none}
+#body .record:has(.encoreButton) div{min-width:0;overflow-wrap:anywhere}
+#body .lastFinds{border:2px solid #cd8545;padding:10px;border-radius:10px;background:#ffebbd;margin:15px 0}
+#body .lastFinds summary{cursor:pointer;font:14px Clover}
+#veil.encoreMode{background:#120b1c}
+#body #concertMovie{width:100%;height:100%;display:block;object-fit:contain;background:#100a19}
+#body #showStatus{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#271530d9;border-radius:12px;text-align:center;color:#fff5db;font:18px Rounded,sans-serif;padding:16px}
+#body #showStatus:not(:has(button)){pointer-events:none}
+#body #showStatus[hidden]{display:none}
+#veil.encoreMode .filmControls{z-index:3;opacity:.87}
+#veil.encoreMode .filmControls button{min-height:44px;min-width:54px}
+#homeCue{position:absolute;top:57%;left:75%;transform:translate(-50%,-50%);white-space:nowrap}
+#homeCue button{gap:9px;padding:10px 16px 13px;font-size:clamp(16px,2vw,21px);box-shadow:inset 0 -5px #ed891f,inset 0 3px #fff6b2,0 4px 0 #2d142c88}
+#homeCue .i{width:29px}
+@media(max-aspect-ratio:6/5) and (min-height:500px){
+ #homeCue{top:min(calc(50% + 28.125vw + 50px),100% - 100px);left:50%}
+}
+@media(max-width:600px) and (min-aspect-ratio:6/5),(max-width:600px) and (max-height:499px){
+ #homeCue{left:80%}
+ #homeCue button{gap:2px;padding:10px}
+ #homeCue .i{display:none}
+}
+.treasureNotice [data-go=closet]{min-height:44px;padding:4px 8px 7px;font:13px Clover,monospace}
+.lastCap{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#100a19;z-index:15;pointer-events:none;animation:irisHome .53s ease-in both}
+@keyframes irisHome{0%{clip-path:circle(78% at 50% 54%)}65%{opacity:1}100%{clip-path:circle(0% at 50% 50%);opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+ #homeCue button{animation:stepHome .38s ease-out}
+ @keyframes stepHome{from{opacity:0;transform:translateY(8px)}}
+}
+@media(max-width:360px){#body .record:has(.encoreButton){gap:5px}#body .record:has(.encoreButton) .cover{display:none}}
 </style></head>
 <body><main id="burrow">
 <canvas id="heavens" hidden aria-hidden="true"></canvas>
@@ -651,6 +689,7 @@ function sprite(x,y,rows,key){
 const scarf=[['#8a2332','#d93d31','#ff7451'],['#154c6c','#228caa','#68d6cb'],['#356035','#70aa39','#bef260'],['#743765','#a35298','#f69ac2'],['#a35412','#ed8e1d','#ffdf52'],['#294a9d','#647fd6','#b4d4ff']];
 const skins=[['#63312a','#925030','#b96939','#dc8a44','#ffbb69','#ffe3a0'],['#48242a','#693730','#8b4933','#b7643d','#eb9763','#ffcf8c'],['#7a3823','#b15827','#d47e32','#ef9f47','#ffcc6d','#ffe7a7'],['#5e3334','#995042','#c36b4a','#e69763','#ffbd83','#ffe1ba'],['#45324a','#67505e','#93675b','#ae8369','#dda779','#ffdea6'],['#342839','#514554','#796f78','#a49999','#ded0ba','#fff0cf']];
 function face(id,blink=false,front=false,wear=null,hat='',spicy=false){
+  if(wear==='walrus'){walrusFace(id,front?0:2,blink,spicy);return}
   const [sh,mid,fur,lit,bisc,cream]=skins[id];
   for(let s of [-1,1]){
     e(s*10,-24,5,5,ink);e(s*10,-24,3,4,lit);e(s*10,-23,3,3,sh);e(s*10,-23,2,2,'#df8663');
@@ -682,15 +721,15 @@ function face(id,blink=false,front=false,wear=null,hat='',spicy=false){
   }else if(id===0){b(-3,-28,6,1,ink);path([-3,-28,-4,-30,1,-28,3,-30,4,-28],ink);b(-2,-28,6,1,lit);p(-3,-29,lit);p(3,-29,lit)}
 }
 function hog(id,mode='idle',phase=0,blink=false,front=false,look=null,acting=false){
-  const {body:wear,hat,spicy}=look&&typeof look==='object'?look:look?{body:look,hat:isSuit(look)||look==='arch'?look:'',spicy:look==='spicy'}:fitting(id);
-  if(id===5){jimothy(mode,phase,blink,front,wear,acting,hat,spicy);return}
+  const {body:wear,hat,spicy,ruby}=look&&typeof look==='object'?look:look?{body:look,hat:isSuit(look)||look==='arch'?look:'',spicy:look==='spicy'}:fitting(id);
+  if(id===5){jimothy(mode,phase,blink,front,wear,acting,hat,spicy,ruby);return}
   const [sh,mid,fur,lit,bisc,cream]=skins[id], [d,m,a]=scarf[id];
   const walk=mode==='walk',dig=mode==='dig',f=fl(phase*2)%2;
   const up=(walk?fl(phase*4)%2:dig?f:0);
   const squat=dig?f*3:mode==='sit'?2:0;
   at(0,0,()=>{
-    at(-13,-7-(walk?up:0),()=>{e(-2,-1,6,6,ink);e(-5,-3,4,5,ink);e(-3,-2,5,5,sh);e(-5,-4,3,3,mid);b(-6,-6,3,1,fur);p(-7,-4,fur)});
-    for(let s of [-1,1]){
+    if(wear!=='walrus')at(-13,-7-(walk?up:0),()=>{e(-2,-1,6,6,ink);e(-5,-3,4,5,ink);e(-3,-2,5,5,sh);e(-5,-4,3,3,mid);b(-6,-6,3,1,fur);p(-7,-4,fur)});
+    if(!ruby)for(let s of [-1,1]){
       let x=s*6+(walk?(f?3:-3)*s:0),y=mode==='hover'?1:(walk&&(f?1:-1)===s)?-2:0;
       box(x-5,y-5,10,6,ink,2);box(x-3,y-4,7,3,sh);b(x,y-3,3,1,lit)
     }
@@ -700,8 +739,9 @@ function hog(id,mode='idle',phase=0,blink=false,front=false,look=null,acting=fal
       if(wear==='fig')at(1,-8,figLeaf);
       box(-11,-20,22,6,ink,2);box(-10,-19,20,5,d);b(-9,-18,18,3,m);b(-7,-15,13,1,a);
       poly([-8,-16,-12,-12,-10,-8,-4,-12,-2,-16],ink);poly([-8,-15,-11,-12,-10,-10,-5,-12,-4,-15],m);b(-10,-12,4,1,a);
+      if(wear==='walrus'&&!acting)for(let s of [-1,1])flipper(11*s+(dig?4:0),-11+(walk?(f?2:-2)*s:0),s);
       at(dig?f*2:0,-10+round(sin(phase*TAU)*.72),()=>face(id,blink,front,wear,hat,spicy));
-      if(!acting)for(let s of [-1,1]){
+      if(!acting&&wear!=='walrus')for(let s of [-1,1]){
         let x=s*9+(dig?4:0),y=-9+(walk?(f?2:-2)*s:dig?-2:0);
         e(x,y,4,4,ink);e(x,y-1,3,3,mid);e(x,y-1,2,2,fur);b(x-2,y+1,1,2,bisc);p(x,y+2,bisc)
       }
@@ -710,7 +750,12 @@ function hog(id,mode='idle',phase=0,blink=false,front=false,look=null,acting=fal
         l(7,-11,x,y,ink,4);l(8,-10,x+1,y+1,'#eca149',2);
         box(x-3,y-3,9,8,ink,2);box(x-2,y-2,7,6,'#97a2a5',1);b(x,y-2,4,2,'#f6edcf');
       }
-    })
+    });
+    if(ruby)for(const side of [-1,1]){
+      const x=side*(walk?(f?9:5):7);
+      const y=mode==='hover'?1:walk&&(f?1:-1)===side?-2:0;
+      rubySlipper(x,y,front?side:1)
+    }
   })
 }
 function itemAcorn(x=0,y=0){
@@ -1430,6 +1475,7 @@ function loadGame(reset=false,incoming=null){
  focusId=G.crew.some(h=>h.id===G.focusId)?G.focusId:-1;
  resetValley();
  G.crew.forEach(h=>{h.outfit??='scarf';unpackOutfit(h);if(h.sit)h.duration??=h.sit;h.out??=h.y===0});
+ if(G.encore)partyCostume(); // Early party saves predate the wardrobe rewards.
  G.crew.forEach(h=>{if(h.job?.build){h.job.build.kind??='den';h.job.build.paint??='oak'}});
  G.rooms.forEach(r=>{
    r.kind??='den';r.paint??='oak';
@@ -1656,11 +1702,12 @@ function step(h,dt){
  if(h.sit){
    h.sit=max(0,h.sit-(isReading(h)||playedPiece(h.activity)||['music','piano','sauna','flutter','painting','pockets','chicken','burrito','plantains','apple','fish','counter','stove','spices','mat'].includes(h.activity)||h.activity==='mug'&&h.coffee===60?dt/speed:dt));
    if(!h.sit){
-     if(h.activity==='mug'&&h.coffee===60){toast(names[h.id]+': “I CAN HEAR THE COLORS!”  4× speed for 60 seconds.',4);burst(h.x*TILE,-34,14,light)}
-     if(h.activity==='sauna'){h.sweat=14;toast(names[h.id]+': “I seem to have melted a little. Lovely.”',4)}
+     if(h.activity==='mug'&&h.coffee===60){rememberParty('coffee');toast(names[h.id]+': “I CAN HEAR THE COLORS!”  4× speed for 60 seconds.',4);burst(h.x*TILE,-34,14,light)}
+     if(h.activity==='sauna'){rememberParty('spa');h.sweat=14;toast(names[h.id]+': “I seem to have melted a little. Lovely.”',4)}
      if(h.activity==='chicken'&&h.id!==2)toast(names[h.id]+': “I left room for the plate.”',4);
      if(h.id===2&&['supper','basket','dining','pie','cornbread','chicken','burrito','plantains'].includes(h.activity)){
        h.secondBreakfast=true;h.chatter=7;
+       if(h.activity==='cornbread')rememberParty('bread');
        toast('Pip: “But what about second breakfast?”',5)
      }
      const apple=h.activity==='apple'&&!h.ateApple;
@@ -1761,7 +1808,7 @@ let ac,effectBus;
 // Retire this bus at lift-off. Even a chime scheduled before Kiki flew
 // cannot leak back in if the flight is cancelled a moment later.
 function effectOutput(){
- if(!fx||!ac||ac.state!=='running'||kikiFlight())return null;
+ if(!fx||!ac||ac.state!=='running'||kikiFlight()||concertPlayer)return null;
  if(!effectBus){effectBus=ac.createGain();effectBus.connect(ac.destination)}
  return effectBus
 }
@@ -2450,6 +2497,7 @@ function petMenu(pet){
 }
 const clothing={
  arch:['Archaeologist Hat'],spicy:['Spicy eyes'],fig:['Fig leaf'],
+ walrus:['Walrus suit'],
  scarf:['Favorite scarf',[0,0,0],'#b43838','#e65941'],
  hoops:['Hoos fan',[12,0,0],'#1d3760','#ff8839'],
  garden:['Orchard keeper',[16,3,0],'#337059','#a7cb39'],
@@ -2457,9 +2505,66 @@ const clothing={
  trainman:['Conductor',[16,4,1],'#24416f','#68aaca'],
  tartan:['Highland piper',[24,0,2],'#9e2533','#439078']
 };
+// Even the full suits leave room for separate shoes.
+function rubySlipper(x,y,dir=1,small=false){
+ at(x,y,()=>{
+   if(small){
+     box(-4,-5,9,6,ink,2);box(-3,-4,7,4,'#b71039');
+     b(-2,-3,6,2,'#fc3250');star(1,-4,white,1);return
+   }
+   box(-5,-6,10,7,ink,2);box(-4,-5,11,6,ink,2);
+   box(-4,-5,8,5,'#8c1238');box(-3,-4,9,4,'#bb1142');
+   b(-3,-4,8,2,'#ec1943');b(-1,-3,7,2,'#fa4353');
+   b(-1,-6,5,2,'#811332');b(0,-6,3,2,'#ed2347');
+   b(4,-3,2,1,'#ffada1');b(-3,-1,4,1,'#951037');
+   star(3,-4,'#ffca8c',1);p(-2,-3,white);
+   if(sin(time*5+dir*2)>.91)star(5,-4,white,2)
+ },dir)
+}
+const seal=['#313456','#525a7b','#7686a3','#a1b1c6','#d3dee0'];
+function flipper(x,y,dir){
+ at(x,y,()=>{
+   poly([-4,-1,-2,-5,2,-5,6,0,7,5,3,6,0,4],ink);
+   poly([-3,-1,-1,-4,2,-4,5,0,6,4,3,5,1,3],seal[1]);
+   poly([-2,-1,-1,-3,1,-3,5,2,4,4],seal[2]);
+   l(-1,-3,2,-1,seal[3]);l(1,1,3,4,seal[0]);l(3,1,5,3,seal[0])
+ },dir)
+}
+function walrusHood(){
+ e(0,-18,16,13,ink);e(0,-16,17,10,ink);e(0,-17,16,10,seal[0]);
+ e(0,-19,15,11,seal[1]);e(0,-20,14,9,seal[2]);e(-1,-24,11,5,seal[3]);
+ for(let s of [-1,1]){b(11*s-1,-24,2,2,seal[1]);p(13*s,-22,seal[0]);b(s*7,-26,2,1,seal[2])}
+ // A little blue sailor cap perched above the hood.
+ e(-2,-31,9,4,ink);e(-2,-32,8,2,white);b(-8,-32,13,3,'#d9d7bf');
+ box(-9,-31,15,5,ink);b(-8,-30,13,3,'#324675');b(-3,-30,3,2,honey);p(-2,-29,white)
+}
+function walrusFace(id,turn,blink,spicy){
+ walrusHood();
+ e(turn,-18,13,7,seal[0]);e(turn,-18,12,6,skins[id][1]);e(turn,-18,11,5,skins[id][3]);
+ for(const s of [-1,1]){
+   const x=turn+s*7;
+   if(blink)b(x-2,-18,5,2,ink);
+   else if(spicy)spiceEye(x,-18);
+   else{box(x-2,-21,5,6,ink);b(x-1,-21,2,2,white);p(x+1,-17,'#925447')}
+   e(x,-14,3,1,'#f08a70');
+   at(turn,-11,()=>{
+     poly([3,-1,10,-1,9,6,7,10,5,11,5,6],ink);
+     poly([5,0,9,0,8,6,6,9,6,5],'#d7b28e');
+     poly([5,0,8,0,7,6,6,8],white);
+     e(5,-1,6,4,seal[0]);e(5,-2,6,4,'#e6bd8b');e(4,-2,5,3,'#ffdea5');
+     for(let i=0;i<4;i++)l(3+i*2,-2,4+i*2,i%2?1:2,'#b17f60');
+     l(9,-3,15,-4,white);l(10,-1,16,0,white);l(10,0,14,3,'#f8d09c')
+   },s)
+ }
+ box(turn-4,-17,9,5,ink,2);b(turn-1,-12,3,1,ink);b(turn-2,-16,4,1,'#895867')
+}
 function outfitBody(k){
  if(!k||k==='scarf'||k==='spicy'||k==='fig')return;
  if(k==='arch'){return}
+ if(k==='walrus'){
+   e(0,-11,12,10,ink);e(0,-11,11,9,seal[1]);e(0,-11,9,8,seal[2]);
+   e(0,-11,7,7,seal[3]);b(-4,-6,9,1,seal[4]);b(-3,-4,7,1,seal[1]);return
+ }
  let [,,base,trim]=clothing[k];
  e(0,-10,9,7,base);box(-8,-15,17,12,base,2);b(-8,-7,17,2,trim);b(-1,-14,2,8,trim);
  for(let j of [-11,-8])b(1,j,2,1,light);
@@ -2470,6 +2575,7 @@ function outfitBody(k){
 function outfitHat(k){
  if(!k||k==='scarf'||k==='spicy'||k==='fig')return;
  if(k==='arch'){fieldHat();return}
+ if(k==='walrus'){walrusHood();return}
  let [,,base,trim]=clothing[k];
  if(k==='hoops'||k==='trainman'){
    e(0,-28,12,7,ink);e(0,-28,10,6,base);b(-9,-29,19,3,trim);box(-3,-27,20,4,ink);b(-2,-26,18,1,trim);
@@ -2488,7 +2594,7 @@ function outfitHat(k){
 }
 // Each resident remembers their favorite separates while wearing a complete set.
 const caps={arch:'Archaeologist Hat',hoops:'Hoos cap',garden:'Straw hat',chef:'Chef’s hat',trainman:'Railroad cap',tartan:'Piper’s bonnet'};
-const isSuit=k=>!!caps[k]&&k!=='arch';
+const isSuit=k=>k==='walrus'||!!caps[k]&&k!=='arch';
 function unpackOutfit(h){
  if(h.outfit==='spicy'){h.spicy=true;h.outfit='scarf'}
  if(h.outfit==='arch'){h.hat='arch';h.outfit='scarf'}
@@ -2496,6 +2602,7 @@ function unpackOutfit(h){
  if(!isSuit(h.outfit))h.separates=h.outfit
 }
 function tryOn(h,k){
+ if(k==='ruby'||k==='paws'){h.ruby=k==='ruby';return}
  if(k==='spicy'||k==='plain'){h.spicy=k==='spicy';return}
  if(k==='arch'||k.startsWith('cap_')){
    if(isSuit(h.outfit))h.outfit=h.separates||'scarf';
@@ -2504,7 +2611,7 @@ function tryOn(h,k){
  if(!isSuit(k))h.separates=k;
  h.outfit=k
 }
-function wearing(h){return {body:h.outfit,hat:isSuit(h.outfit)?h.outfit:h.hat,spicy:h.spicy}}
+function wearing(h){return {body:h.outfit,hat:isSuit(h.outfit)?h.outfit:h.hat,spicy:h.spicy,ruby:h.ruby}}
 function fitting(id,k){
  const sample={...resident(id)};
  if(k)tryOn(sample,k);
@@ -2512,14 +2619,15 @@ function fitting(id,k){
 }
 function outfitMenu(h,top=0){
  const suit=isSuit(h.outfit);
- const choose=(k,label,on)=>'<button class="tile '+(on?'selected':'')+'" aria-pressed="'+!!on+'" data-go="'+k+'">'+ic('wear-'+h.id+'-'+k)+label+'</button>';
+ const choose=(k,label,on)=>'<button class="tile '+(on?'selected':'')+'" aria-pressed="'+!!on+'" data-go="'+k+'">'+ic('wear-'+h.id+'-'+k)+label+(k==='walrus'?'<small>I am the egg man.</small>':'')+'</button>';
  const row=(name,items)=>items.length?'<h2>'+name+'</h2><div class="shop fitting">'+items.join('')+'</div>':'';
  const clothes=['scarf',...G.wardrobe.filter(k=>k==='fig')],sets=G.wardrobe.filter(isSuit);
  const hats=G.wardrobe.filter(k=>caps[k]);
  const list=row('Clothing',clothes.map(k=>choose(k,clothing[k][0],k===h.outfit)))+
-   (suit?'<small class="hatNote">'+clothing[h.outfit][0]+' includes its own hat. Choose separate clothing above to switch hats.</small>':
+   (suit?'<small class="hatNote">'+clothing[h.outfit][0]+' includes its own '+(h.outfit==='walrus'?'hood':'hat')+'. Choose separate clothing above to switch hats.</small>':
      hats.length?row('Hats',[choose('cap_','No hat',!h.hat),...hats.map(k=>choose('cap_'+k,caps[k],h.hat===k))]):'')+
    (G.wardrobe.includes('spicy')?row('Eyes',[choose('plain','Natural eyes',!h.spicy),choose('spicy','Spicy eyes',h.spicy)]):'')+
+   (G.wardrobe.includes('ruby')?row('Shoes',[choose('paws','Bare paws',!h.ruby),choose('ruby','Ruby red slippers',h.ruby)]):'')+
    row('Full outfits',sets.map(k=>choose(k,clothing[k][0],k===h.outfit)));
  panel(names[h.id]+'’s outfits',list+buttons(act('Done','done',true),act('Visit Bramble','buy'),act('Family','list')),k=>{
    if(k==='list'){family();return}
@@ -3278,9 +3386,9 @@ function inspectSurface(u,v){
  if(!who&&!beyondHome(u)&&yardClick(u,v))return true;
  if(who!=='Cardinal'&&stop){visitLandmark(stop);return true}
  if(!who)return false;
- if(who==='Cardinal'){birdSong(true);toast('The cardinal is taking requests!');return true}
+ if(who==='Cardinal'){rememberParty('cardinal');birdSong(true);toast('The cardinal is taking requests!');return true}
  if(who==='Carter Mountain'){
-   if(night()>=.2)lightOrchard();
+   if(night()>=.2){rememberParty('fireworks');lightOrchard()}
    return true
  }
  if(who==='Monticello')return true;
@@ -3800,7 +3908,7 @@ function startScore(tape){
  prepared=null
 }
 function wakeMusic(){
- if(!ac)return;
+ if(!ac||concertPlayer)return;
  if(screening){
    if(ac.state!=='running'||document.hidden||screening.paused||!G.music||musicFailure){stopScore();return}
    if(jukebox?.key!==14){
@@ -3913,7 +4021,7 @@ function recordCover(el,k){
 function refreshRadio(){
  if($('veil').hidden)return;
  const el=$('body');
- for(let b of el.querySelectorAll('.record button[data-go]')){
+ for(let b of el.querySelectorAll('.record button[data-go^=p]')){
    let i=+b.dataset.go.slice(1);if(!records[i])continue;
    let chosen=i===G.song&&G.music&&!musicFailure&&!soloist()&&(!kikiFlight()||kikiFlight().radio);
    b.textContent=chosen?'Playing':'Play';b.classList.toggle('primary',chosen);
@@ -3922,13 +4030,14 @@ function refreshRadio(){
 }
 function musicMenu(){
  const keys=radioKeys();
- const rows=keys.map(i=>'<div class="row record"><canvas class="cover" aria-hidden="true"></canvas><div><h2>'+records[i].name+'</h2><small>'+records[i].style+'</small></div>'+act('Play','p'+i)+'</div>').join('');
+ const rows=keys.map(i=>'<div class="row record"><canvas class="cover" aria-hidden="true"></canvas><div><h2>'+records[i].name+'</h2><small>'+records[i].style+'</small></div>'+reelButton(i)+act('Play','p'+i)+'</div>').join('');
  panel('Burrow radio',(kikiFlight()&&!kikiFlight().radio?'<small>Now floating to “The Lantern Makers”</small>':'')+rows+
  '<label class="volume">Volume <input id="volume" type="range" min="0" max="100" value="'+round(G.volume*100)+'"><output id="level">'+round(G.volume*100)+'%</output></label>'+
  buttons(act(G.music?'Pause music':'Play music','flip',true),act('Next tune','next'))+
  buttons(act('Play all','all',!G.repeatOne),act('Repeat one','single',!!G.repeatOne),act('Effects '+(fx?'on':'off'),'fx'))+
  (G.songUnlocked&&G.song===3?buttons(act('Play from the beginning','p3')):'')+buttons(act('Back to the burrow','exit')),k=>{
    if(k==='exit'){closePanel();return}
+   if(k==='concert'){showEncore();return}
    musicFailure=false;
    if(k==='fx'){G.audio=fx=!fx;sfx('tap')}
    else if(k==='all'||k==='single'){G.repeatOne=k==='single';G.radioModeSaved=true}
@@ -4292,8 +4401,10 @@ function render(){
  if(y<12&&x+w>BANK*TILE&&horizon.right===R)b(R-TILE/2,6,TILE/2,11,'#24172a');
  drawCaverns();drawDigSites();drawFills();
  for(let a of G.crew)if(a.job)dotPath(a);
- for(let a of G.crew)if(a.id!==G.greeting?.id)drawHog(a);
- if(G.greeting)drawHog(resident(G.greeting.id));
+ // Keep a followed resident in front when everyone crowds together.
+ const lead=G.greeting?.id??follow;
+ for(let a of G.crew)if(a.id!==lead)drawHog(a);
+ if(lead>=0)drawHog(resident(lead));
  drawPets();drawDrummer();
  if(mode==='dig')for(let r of nearby)roomPencil(r);
  bubbleTargets.length=0;
@@ -4333,7 +4444,7 @@ function frame(ts){
    camera()
  }
  render();menuPainted=lock;
- if(!lock&&ts-theaterLast>550){theaterLast=ts;checkMarquee()}
+ if(!lock&&ts-theaterLast>550){theaterLast=ts;if(!checkMarquee())checkEncore()}
  if(ts-lastHUD>135){
    lastHUD=ts;miniMap();counters();
    // The world can scroll under a stationary mouse, changing a walk to a dig.
@@ -4449,6 +4560,7 @@ function panel(name,html,handler){
 function closePanel(){
  menuPress=null;if(typeof cancelMapGesture==='function')cancelMapGesture();
  if(screening)endScreening();
+ if(concertPlayer)exitEncore();
  menuPainted=false;lock=false;$('panelNote').hidden=true;$('veil').hidden=true;$('body').onclick=null;
  if(menuReturn?.isConnected)menuReturn.focus({preventScroll:true});menuReturn=null;
  save()
@@ -4521,7 +4633,7 @@ const flavors={
  christmas:'A star on top and one suspiciously burrito-shaped present underneath.',banjo:'Five strings and a respectable amount of twang.',pie:'A well-stocked cupboard with mismatched plates and a secret snack drawer.',train:'A wind-up toy train on a tiny wooden track. The only passengers are crumbs.',flies:'A little pocket of summer by the Rivanna.',chair:'The bookmark is a single blade of grass.',tv:'Local broadcasting, six feet under.',bookcase:'Every book is a mystery. Someone ate the covers.',pot:'Officially a member of the family.',fish:'The fish has named you Bubbles.',record:'Bramble sends a new record over whenever he remembers.',light:'A warm glow for cold evenings.',bed:'A duvet stuffed with dandelion fluff.',mug:'Acorn tea, steeped for exactly one small nap.',mush:'Grown locally. Very locally.',basket:'Carrots for now and carrots for later.',clock:'A bird with absolutely no sense of time.',sofa:'Springy cushions and a pocketful of lost change.',bear:'A very good listener. Terrible at keeping his stuffing in.',blocks:'A whole little town in a box.',rocket:'A wooden moon mission, powered by imagination.',wheel:'One puff is enough to get it spinning.',xylo:'Eight bright bars and two very enthusiastic mallets.',skyline:'Skyline Drive, painted from memory on the back of a picnic basket.',globe:'A snowy little cabin where the kettle is always on.',flowers:'Freshly picked along the path home.',quilt:'Every square was once a well-loved scarf.',lava:'The bubbles are on no particular schedule.'};
 function inspect(r,i,occupant){
  const f=r.furn[i],k=f.k,g=GOODS[k],refund=payFor(k).map(v=>fl(v/2));
- if(k==='goat')bleat();
+ if(k==='goat'){rememberParty('goat');bleat()}
  if(isFind(k)){inspectFind(r,i,occupant);return}
  let use=k==='breadTin'&&f.v?'Close the lid':k==='christmas'&&f.v?'Turn on lights':k==='light'&&f.v?'Turn on':k==='light'?'Turn off':g[5];
  panel(g[0],'<div class="item">'+ic(k)+'<div>'+flavors[k]+'<div>'+ic('heart')+' '+g[4]+' comfort</div></div></div>'+buttons(act(use,'use',true),act('Walk here','walk'),selectOccupant(occupant),act('Move item','move'),act('Sell','sell')),cmd=>{
@@ -5134,7 +5246,7 @@ function fieldHat(){
 }
 // Jimothy folds his little striped tail against his rump and runs on all fours.
 // Keep an upright seated pose for the piano, meals and pocket rummaging.
-function jimothy(mode,t,blink,front,wear,acting,hat,spicy){
+function jimothy(mode,t,blink,front,wear,acting,hat,spicy,ruby){
  const walking=mode==='walk',dig=mode==='dig',sit=front||acting||dig;
  const phase=t*TAU,step=walking||dig?sin(phase):0,hop=walking?round(abs(step)*3):0;
  const lift=walking?4*cos(phase):0;
@@ -5142,7 +5254,8 @@ function jimothy(mode,t,blink,front,wear,acting,hat,spicy){
  function limb(x,y,u,v){
    const k=(x+u)/2-1;
    path([x,y,k,v-4,u,v-1,u+3,v-1],mask,3);
-   path([x+1,y,k+1,v-4,u+1,v-1],shade,1);b(u+2,v-1,3,1,'#c48874')
+   path([x+1,y,k+1,v-4,u+1,v-1],shade,1);b(u+2,v-1,3,1,'#c48874');
+   if(ruby)rubySlipper(u+2,v+1,1,true)
  }
  if(!sit){
    for(let d of [-1,1])limb(d*7,-12-hop,d*7-step*6,-max(0,lift*d)-1)
@@ -5150,7 +5263,7 @@ function jimothy(mode,t,blink,front,wear,acting,hat,spicy){
  at(0,-hop+(dig?round(1+step):0),()=>{
    const y=sit?-7:-14;
    // Close-cropped tail, high round back, no visible neck.
-   at(-13,y+2+sin(t*4),()=>{
+   if(wear!=='walrus')at(-13,y+2+sin(t*4),()=>{
      e(0,0,6,6,mask);e(-1,0,4,4,mid);
      l(-4,-2,-1,3,mask,2);l(-2,-4,2,2,rim,2);l(1,-4,4,1,shade,2)
    });
@@ -5159,7 +5272,10 @@ function jimothy(mode,t,blink,front,wear,acting,hat,spicy){
    e(x,y-4,11,sit?7:9,mid);e(x-2,y-7,7,4,rim);
    for(let j=0;j<12;j++)b(x-10+j*1.6,y-5-sin(j*2)*3,2,2,j%3===0?rim:mid);
    if(sit){
-     for(let d of [-1,1]){box(d*7-4,-4,9,6,mask,2);b(d*7-2,-2,5,2,shade)}
+     for(let d of [-1,1]){
+       if(ruby)rubySlipper(d*7,1,d);
+       else{box(d*7-4,-4,9,6,mask,2);b(d*7-2,-2,5,2,shade)}
+     }
      e(0,-8,8,7,'#dccab7');outfitBody(wear)
    }else{
      at(1,-4,()=>outfitBody(wear));
@@ -5171,7 +5287,9 @@ function jimothy(mode,t,blink,front,wear,acting,hat,spicy){
      poly([-6,1,-11,6,-4,5,-2,1],'#615bb7')
    });
    const fx=sit?0:6,fy=(sit?-21:-19)+round(sin(t*3.4)*.7);
+   if(sit&&!acting&&wear==='walrus')for(const d of [-1,1])flipper(10*d,-9,d);
    at(fx,fy,()=>{
+     if(wear==='walrus'){at(0,17,()=>walrusFace(5,sit?0:2,blink,spicy));return}
      for(let d of [-1,1]){
        e(d*8,-7,4,5,mask);e(d*8,-7,3,4,rim);e(d*8,-7,2,3,shade)
      }
@@ -5194,7 +5312,7 @@ function jimothy(mode,t,blink,front,wear,acting,hat,spicy){
      }
      if(hat)at(0,17,()=>outfitHat(hat))
    });
-   if(sit&&!acting)for(let d of [-1,1])paw(5,8*d+(dig?5:0),-7+(dig?step*d*2:0));
+   if(sit&&!acting&&wear!=='walrus')for(let d of [-1,1])paw(5,8*d+(dig?5:0),-7+(dig?step*d*2:0));
    if(dig){l(7,-10,22,-11+step*10,mask,3);l(8,-9,22,-10+step*10,honey);box(19,-13+step*10,9,6,'#acb9bc')}
  })
 }
@@ -5907,9 +6025,10 @@ function journal(){
  const clues=G.sites.map((a,i)=>'<div class="row">'+ic(a.done?'wear-0-'+legends[a.id].key:a.seen?'gem':'compass')+'<div><h2>'+(a.seen?a.label:'Mystery '+(i+1))+'</h2><small>'+(a.done?clothing[legends[a.id].key][0]+' unlocked':a.seen?investigationHint(a):legends[a.id].clue+' Depth '+a.y+'.')+'</small></div>'+act(a.done?'Visit':a.seen?'Show me':'Follow clue','s'+i,!a.done)+'</div>').join('');
  const prize='<div class="marquee">'+ic(won?'room-theater':'chest')+'<div><h2>'+(won?'Clover Theater':n+' of '+q.length+' milestones')+'</h2><small>'+(won?(theater()?'Ten seats. One enchanted forest.':theaterBuilder()?'The projector is on its way.':'Your theater is ready to build.'):'Complete the journal to unlock more')+'</small><div class="meter"><div style="width:'+(won?100:100*n/q.length)+'%"></div></div></div></div>';
  panel('Burrow journal',prize+(G.theaterEarned?buttons(act(theater()?'Movie night':theaterBuilder()?'Check construction':'Build Clover Theater','movie',true)):'')+buttons(act('Lost and found','lost'),act(G.crew.length<6?'Add roommates':'Roommates','invite'),act('Scenic walks','walk'))+
- '<h2>Milestones</h2>'+milestones+'<h2>Deep discoveries</h2>'+clues+
+ lastFindRows()+'<h2>Milestones</h2>'+milestones+'<h2>Deep discoveries</h2>'+clues+
  '<h2>Underground regions</h2>'+cavernRows()+
  buttons(act('World map','map'),act('How to play','help')),k=>{
+    if(k==='concert'){showEncore();return}
     if(k==='movie'){if(theater())cinemaMenu(theater());else theaterDesigner();return}
     if(k.startsWith('dress')){furnishRoom(G.caverns.find(q=>q.i===+k.slice(5)));return}
     if(k.startsWith('cave')){visitCavern(G.caverns.find(q=>q.i===+k.slice(4)));return}
@@ -5992,7 +6111,7 @@ function screeningFrame(dt){
    f.seatMix=d.from+(d.to-d.from)*k;
    if(k===1)f.dolly=null
  }
- if(ended&&!f.paused){f.paused=true;wakeMusic()}
+ if(ended&&!f.paused){rememberParty('briar');f.paused=true;wakeMusic()}
  if(f.frame===-1||ended){
    $('body').querySelector('[data-go="hold"]').textContent=ended?'Replay':f.paused?'Play':'Pause';
    $('body').querySelector('[data-go="seats"]').textContent=f.seats?'Movie':'Seats'
@@ -6135,7 +6254,7 @@ function patron(id,h,t){
    e(0,-1,rad,8,fur);e(0,-3,rad-2,5,rim);e(1,-1,rad-2,6,fur);
    if(jim){b(-12,-2,4,5,ink);b(9,-2,4,5,ink);b(-5,-7,8,1,'#d2c7b7')}
    for(let u of [-6,0,4])b(u,2+u%3,2,2,edge+'88');
-   if(look?.hat)at(0,20,()=>{c.scale(.8,.8);outfitHat(look.hat)});
+   if(look?.hat)at(0,look.hat==='walrus'?14:20,()=>{c.scale(.8,.8);outfitHat(look.hat)});
    else if(id===3)butterfly(7,-7,.71,1);
    else if(id===4){for(let d=0;d<5;d++)e(-7+cos(d*TAU/5)*3,-7+sin(d*TAU/5)*3,2,2,white);e(-7,-7,2,2,honey)}
    else if(id===2){l(0,-7,1,-13,'#375326',2);e(-2,-12,3,2,'#8cb42b');e(4,-14,4,2,'#aad647');b(3,-15,3,1,light)}
@@ -7762,6 +7881,7 @@ And the dark can't hide the grin upon your face.
 And fifty winters on, among these hills,
 I hope an inch is too much distance still.`;
 function redJournal(back){
+ rememberParty('poem');
  const verses=journalPoem.split('\n\n').map(verse=>'<p><span>'+verse.replaceAll('\n','</span><span>')+'</span></p>').join('');
  panel('Little red journal','<article class="redPages">'+ic('paper')+'<h2>An Inch of Winter</h2>'+verses+'<div class="endMark" aria-hidden="true">♥</div></article>'+
    buttons(act('Close the book','back',true),act('Done','done')),k=>k==='back'?back():closePanel())
@@ -8923,7 +9043,7 @@ function startFlight(h){
  h.out=true;h.y=0;h.auto=false;h.returnTo=null;h.waitJam=false;
  h.sit=h.duration=max(1,untilMorning());h.activity='flight';
  h.flight={start:x,x,y:onTrail(x)-1,t:0,end:h.duration,dx:0,dy:0};
- flightSpeed(h.flight);
+ rememberParty('sky');flightSpeed(h.flight);
  if(selectedHog()===h){
    if(cam.zoom<.78||cam.zoom>1.44){h.flight.zoom=cam.zoom;cam.zoom=1;sizing()}
    follow=3;cam.x=x;cam.y=-21;camera();
@@ -9212,7 +9332,7 @@ function greetStep(p,dt){
  }else{
    const prior=g.t;
    g.t+=dt;
-   if(prior<2.52&&g.t>=2.52)sfx('reward')
+   if(prior<2.52&&g.t>=2.52){rememberParty('scritch');sfx('reward')}
    h.sit=max(.001,helloLength-g.t);
    if(g.t>=helloLength){[p.x,p.y]=g.dock;endGreeting();save()}
  }
@@ -9525,6 +9645,7 @@ function portableWorld(g,exporting=false){
    return {id,x:xPos(h.x),y:out?0:yPos(h.y),out,dir:saveChoice(h.dir,[-1,1]),
      outfit:saveChoice(h.outfit,Object.keys(clothing)),hat:saveChoice(h.hat??'',['',...Object.keys(caps)]),
      separates:saveChoice(h.separates??'scarf',['scarf','fig']),spicy:flag(h.spicy??false),
+     ...('ruby' in h?{ruby:flag(h.ruby)}:{}),
      ateApple:flag(h.ateApple??false),secondBreakfast:flag(h.secondBreakfast??false),
      coffee:numberIn(h.coffee??0,0,60,false),sweat:numberIn(h.sweat??0,0,15,false),auto:flag(h.auto??false)}
  }),'id');
@@ -9545,7 +9666,7 @@ function portableWorld(g,exporting=false){
    focusId:numberIn(g.focusId??-1,-1,5),taken:terrainKeys(g.taken),filled:terrainKeys(g.filled),
    trail:travelKeys(g.trail),sights:travelKeys(g.sights),harvested:travelKeys(g.harvested),
    safeSpot:g.safeSpot?{x:xPos(g.safeSpot.x),y:yPos(g.safeSpot.y)}:null,
-   wardrobe:distinct(saveArray(g.wardrobe,32).map(k=>saveChoice(k,Object.keys(clothing)))),
+   wardrobe:distinct(saveArray(g.wardrobe,32).map(k=>saveChoice(k,[...Object.keys(clothing),'ruby']))),
    recipes:distinct(saveArray(g.recipes,64).map(k=>saveChoice(k,Object.keys(blueprints)))),
    collect:saveDict(g.collect,findKeys,flag),attic:saveDict(g.attic,goods,integer),
    yard:saveDict(g.yard,Object.keys(yardGoods),a=>({owned:flag(a.owned),placed:flag(a.placed??false),v:numberIn(a.v??0,0,2)})),
@@ -9553,6 +9674,9 @@ function portableWorld(g,exporting=false){
  };
  for(const k of ['dug','made','added','found'])data[k]=integer(g[k]);
  for(const k of ['tips','audio','music','repeatOne','songUnlocked','safeOpen','primaryCompleted','theaterEarned','devTheater','theaterNew'])data[k]=flag(g[k]??false);
+ // Older exports omit these optional fields. Keep that shape on validation.
+ if('moments' in g)data.moments=distinct(saveArray(g.moments,Object.keys(partyMoments).length).map(id=>saveChoice(id,Object.keys(partyMoments))));
+ if('encore' in g)data.encore=flag(g.encore);
  // Check actor positions and filled tiles against the canonical map, before swapping worlds.
  const ground=new Set();
  for(const [a,b,u,v] of paths){ground.add(idx(a/TILE,b/TILE));ground.add(idx(u/TILE,v/TILE))}
@@ -9966,6 +10090,253 @@ function patDirt(h){
  if(down>.78)for(const s of [-1,1])b(16+11*s,-8-(down-.78)*24,2,2,light)
 }
 
+// The public radio unlock is independent of the party. Only remember things
+// that persist in the world, or a small allowlist of witnessed moments.
+const partyMoments={
+ poem:['An Inch of Winter','There’s something to read behind a four-digit lock.'],
+ sky:['A thousand hugs','Kiki might call for butterflies after they’ve gone to bed.'],
+ fireworks:['Orchard fireworks','Take a closer look at the barn on the hill after sunset.'],
+ coffee:['The colors are loud','Try the smallest cup by the Rivanna.'],
+ spa:['Steamed groundhog','There’s a very warm room beside the café.'],
+ bread:['Pip’s favorite','Find out what Pip orders at Michie Tavern.'],
+ scritch:['A butterfly’s best friend','Steve could use a little attention.'],
+ goat:['Unexpected vocals','A member of the band has a taste for velvet.'],
+ cardinal:['Taking requests','Say hello to a visiting red songbird.'],
+ briar:['The Beast of Briar Hollow','Stay for the end of the movie in Clover Theater.']
+};
+function rememberParty(id){
+ G.moments??=[];
+ if(!G.moments.includes(id)){G.moments.push(id);save()}
+}
+function lastFinds(){
+ const ready=G.moments||[];
+ return [
+   [G.caverns.filter(x=>x.open).length===caveDetails.length,'Four secret rooms','Visit each of the four underground regions.'],
+   [Object.keys(specimens).every(x=>G.collect['sample'+x]),'A full mantel','Check your Finds for all ten samples of what grows and glitters underground.'],
+   [Object.keys(friends).every(k=>G.pets.some(p=>p.k===k)),'Three little friends','Two friends live at the shop. A third flutters by the front door.'],
+   [G.safeOpen,'A stubborn lock','Look for a heavy little box in the soil.'],
+   [G.wardrobe.includes('fig'),'A change of clothes','An apple a day keeps the trousers away.'],
+   [resident(2)?.secondBreakfast,'Second breakfast','Let Pip finish a good meal.'],
+   ...Object.entries(partyMoments).map(([id,lines])=>[ready.includes(id),...lines])
+ ]
+}
+function encoreReady(){
+ return !!G.primaryCompleted&&!!G.theaterEarned&&lastFinds().every(row=>row[0])
+}
+function lastFindRows(){
+ if(!G.primaryCompleted)return '';
+ const finds=lastFinds();
+ if(G.encore)return '<div class="row"><div><h2>One Last Cap</h2><small>The whole band is back on Burrow radio.</small></div>'+act('Watch','concert')+'</div>';
+ return '<details class="lastFinds"><summary>Little secrets · '+finds.filter(x=>x[0]).length+' / '+finds.length+'</summary>'+
+ finds.map(([done,title,hint])=>done?'<div class="milestone">'+title+'<b class="ok">✓ Done</b></div>':'<div class="milestone"><small>'+hint+'</small></div>').join('')+'</details>'
+}
+let concertPlayer=null;
+function checkEncore(){
+ if(G.encore||!G.primaryCompleted||lock||paused||screening||document.hidden||kikiFlight()||orchardShow||
+   G.greeting||G.jam||mode!=='dig'||drag||pointers.size||!$('toast').hidden||!encoreReady())return;
+ G.encore=true;
+ partyInvite()
+}
+function partyCostume(){
+ if(!G.wardrobe.includes('walrus'))G.wardrobe.push('walrus')
+}
+function partyInvite(){
+ partyCostume();save();
+ panel('An invitation','<div class="shindig"><canvas id="partyArt" width="300" height="100" aria-hidden="true"></canvas>'+
+ '<h2>You’ve left no stone unturned!</h2><p>Pip checked under the last one twice.<br>Just in case there were snacks.</p>'+
+ '<strong>Time for a well-deserved party!</strong></div>'+
+ buttons(act('Join the party','party',true),act('Later','later'))+
+ '<small class="replayNote">Watch anytime from the filmstrip beside Galliard of Gdansk on Burrow radio.</small>',k=>{
+   if(k==='party')showEncore();
+   else closePanel()
+ });
+ paint($('partyArt'),()=>{
+  b(0,0,300,100,grad(0,100,['#15153e','#64377c','#ec7466']));
+  for(let i=0;i<42;i++)star((i*131)%296,6+(i*59)%72,i%3?light:'#7ff5cf',i%3?1:2);
+  e(150,105,202,29,'#39244e');e(150,109,166,29,'#1d3c44');
+  for(const [id,x,y] of [[3,37,85],[4,259,85],[5,220,91],[0,74,94],[1,183,89],[2,131,97]])
+   at(x,y,()=>{c.scale(id===2?1.55:1.04,id===2?1.55:1.04);hog(id,'idle',0,false,true,{body:'scarf'})},x>150?-1:1);
+  for(let j=0;j<13;j++){
+   let x=j*25,y=4+17*sin(j*Math.PI/12);
+   if(j>0)l(x-25,4+17*sin((j-1)*Math.PI/12),x,y,'#28152d');
+   e(x,y+4,3,4,['#ff7471','#ffd460','#6cf1cf'][j%3]);p(x-1,y+3,white)
+  }
+  musicNote(94,45,'#ffd867');musicNote(217,37,'#87ffdf');heart(153,34)
+ })
+}
+function reelButton(i){
+ if(i!==4||!G.encore)return '';
+ return '<button class="action encoreButton" data-go="concert" title="Watch the concert" aria-label="Watch the Galliard of Gdansk concert"><svg viewBox="0 0 28 24" width="26" height="22" aria-hidden="true"><rect x="1" y="1" width="26" height="22" rx="3" fill="#462235"/><path fill="#ffdf84" d="M10 6V18L19 12Z"/><path stroke="#fff5c6" stroke-dasharray="3 2" stroke-width="3" d="M5 4V21M23 4V21"/></svg></button>'
+}
+// Keep the film off the network until the player accepts the invitation.
+// Each fragment starts on a keyframe, so a seek can skip straight to it.
+const concertFilm={"files":["init.mp4","cap00.mp4","cap01.mp4","cap02.mp4","cap03.mp4","cap04.mp4","cap05.mp4","cap06.mp4","cap07.mp4","cap08.mp4","cap09.mp4","cap10.mp4","cap11.mp4","cap12.mp4","cap13.mp4","cap14.mp4","cap15.mp4","cap16.mp4","cap17.mp4","cap18.mp4","cap19.mp4","cap20.mp4","cap21.mp4","cap22.mp4"],"starts":[0,9.0,16.25,26.45,32.35,40.2,49.9,58.7,65.45,73.3,80.25,89.05,98.0,105.15,114.85,120.25,128.25,136.8,144.5,152.2,162.7,169.6,177.1],"duration":180.0};
+function loadConcert(movie,fail,info,retry){
+ const {files,starts,duration,url}=concertFilm,dir='media/encore/';
+ const type='video/mp4; codecs="avc1.64001f, mp4a.40.2"';
+ const stop=new AbortController(),{signal}=stop;
+ let objectURL;
+ movie.releaseFilm=()=>{
+   stop.abort();
+   if(objectURL)URL.revokeObjectURL(objectURL)
+ };
+ function attach(data){
+   objectURL=URL.createObjectURL(data);movie.src=objectURL
+ }
+ function play(){
+   movie.play()?.catch(()=>{
+     if(!signal.aborted&&!movie.error)info('Tap Play to start the concert.',false)
+   })
+ }
+ async function read(name){
+   const r=await fetch(dir+name,{signal});
+   if(!r.ok)throw Error('Concert fragment unavailable');
+   return r.arrayBuffer()
+ }
+ function failed(){
+   if(!signal.aborted){stop.abort();fail()}
+ }
+ if(url)movie.src=url;
+ else if(!retry&&movie.canPlayType('application/vnd.apple.mpegurl')){
+   movie.src=dir+'index.m3u8'
+ }else if(!retry&&window.MediaSource?.isTypeSupported(type)){
+   const source=new MediaSource();
+   source.addEventListener('sourceopen',async()=>{
+     try{
+       const buffer=source.addSourceBuffer(type);
+       source.duration=duration;
+       let busy=true;
+       async function fill(){
+         if(busy||signal.aborted||buffer.updating)return;
+         try{
+           const time=movie.currentTime,ranges=buffer.buffered;
+           // Release distant sections on phones. A later seek refetches them.
+           if(ranges.length&&ranges.start(0)<time-40){
+             buffer.remove(0,time-20);return
+           }
+           if(ranges.length&&ranges.end(ranges.length-1)>time+45){
+             buffer.remove(time+30,duration+1);return
+           }
+           for(let i=0;i<starts.length&&starts[i]<time+16;i++){
+             const end=starts[i+1]??duration;
+             if(end<time-.25)continue;
+             // Trimming or eviction can leave only part of a fragment.
+             // Allow for the small offset between audio and video keyframes.
+             let loaded=false;
+             for(let j=0;j<ranges.length;j++){
+               if(ranges.start(j)<=starts[i]+.15&&ranges.end(j)>=end-.15){loaded=true;break}
+             }
+             if(loaded)continue;
+             busy=true;
+             const data=await read(files[i+1]);
+             if(signal.aborted)return;
+             busy=false;buffer.appendBuffer(data);return
+           }
+           if(time+16>duration&&source.readyState==='open')source.endOfStream()
+         }catch{failed()}
+       }
+       const init=await read(files[0]);
+       if(signal.aborted)return;
+       buffer.addEventListener('error',failed,{signal});
+       buffer.addEventListener('updateend',fill,{signal});
+       movie.addEventListener('seeking',fill,{signal});
+       movie.addEventListener('timeupdate',fill,{signal});
+       busy=false;buffer.appendBuffer(init)
+     }catch{failed()}
+   },{once:true,signal});
+   attach(source)
+ }else{
+   // A plain MP4 fallback for browsers without HLS or multiplexed MSE.
+   info('Loading the concert…',false);
+   Promise.all(files.map(read)).then(parts=>{
+     if(signal.aborted)return;
+     attach(new Blob(parts,{type:'video/mp4'}));play()
+   }).catch(failed);
+   return
+ }
+ play()
+}
+function exitEncore(){
+ if(!concertPlayer)return;
+ const el=concertPlayer;
+ concertPlayer=null;el.onplay=el.ontimeupdate=el.onseeked=el.onended=el.onerror=null;
+ el.pause();el.releaseFilm?.();el.removeAttribute('src');el.load();
+ $('veil').classList.remove('cinema','encoreMode');
+ then=performance.now();wakeMusic()
+}
+// Match the last close-up to the real burrow. Follow Pip where he actually
+// is, keeping any outstanding job and the rest of the player's outfit.
+function homeFromConcert(movie,first){
+ if(movie.readyState>=2&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const frame=canvas(movie.videoWidth,movie.videoHeight);
+   frame.getContext('2d').drawImage(movie,0,0);
+   frame.className='lastCap';frame.setAttribute('aria-hidden','true');
+   document.body.append(frame);
+   frame.onanimationend=frame.onanimationcancel=()=>frame.remove()
+ }
+ closePanel();
+ const pip=resident(2);
+ if(cam.zoom<1.65){cam.zoom=1.65;sizing()}
+ fillMode=false;locate(pip);
+ const {x,y}=screenHog(pip);
+ burst(x,y,18,'#ff3353');burst(x,y,10,'#ffe59e');
+ if(first){
+   toast('',7);
+   const el=$('toastText');$('toast').classList.add('treasureNotice');
+   el.innerHTML=ic('wear-2-walrus')+'<div><strong>There’s no place like home!</strong><small>Ruby red slippers and a walrus suit</small></div>'+act('Outfits','closet');
+   icons(el);placeMessage();
+   el.querySelector('button').onclick=()=>{
+     dismissNotice();outfitMenu(pip);
+     $('body').querySelector('[data-go=walrus]')?.scrollIntoView({block:'nearest'})
+   }
+ }
+}
+function showEncore(){
+ if(!G.encore||!G.theaterEarned||screening||concertPlayer)return;
+ hushEffects();stopScore(.1);
+ $('veil').classList.add('cinema','encoreMode');
+ panel('Galliard of Gdansk','<video id="concertMovie" controls playsinline preload="none" tabindex="0" aria-label="Galliard of Gdansk. Pip finds a mushroom and the burrow band takes the stage."></video>'+
+   '<div id="showStatus" role="status" hidden></div><div id="homeCue" hidden>'+act(ic('home')+'Go home?','return',true)+'</div>'+
+   '<div class="filmControls">'+act('Radio','radio')+act('Leave','leave')+'</div>',k=>{
+    if((k==='return'||k==='leave')&&atHome()){homeCue();homeFromConcert(movie,first);return}
+    if(k==='leave'){closePanel();return}
+    if(k==='radio'){exitEncore();musicMenu();return}
+    if(k==='again')start()
+   });
+ const movie=concertPlayer=$('concertMovie'),label=$('showStatus'),cue=$('homeCue');
+ const first=!G.wardrobe.includes('ruby');
+ const atHome=()=>!movie.error&&(movie.ended||movie.duration>3&&movie.currentTime>=movie.duration-3);
+ function homeCue(){
+   cue.hidden=!atHome();
+   if(!cue.hidden&&!G.wardrobe.includes('ruby')){
+     G.wardrobe.push('ruby');tryOn(resident(2),'ruby');save()
+   }
+ }
+ function info(msg,retry){
+   label.hidden=false;label.innerHTML=msg+(retry?buttons(act('Try again','again')):'')
+ }
+ function start(){
+   const retry=!!movie.releaseFilm;
+   movie.releaseFilm?.();
+   label.hidden=cue.hidden=true;
+   loadConcert(movie,movie.onerror,info,retry)
+ }
+ movie.onplay=()=>label.hidden=true;
+ movie.ontimeupdate=movie.onseeked=homeCue;
+ movie.onended=()=>{
+   homeCue();
+   // A native fullscreen player hides page buttons until it returns inline.
+   if(document.fullscreenElement===movie)document.exitFullscreen?.().catch(()=>{});
+   else if(movie.webkitDisplayingFullscreen)movie.webkitExitFullscreen?.();
+   if(document.activeElement===movie)cue.querySelector('button').focus({preventScroll:true})
+ };
+ movie.onerror=()=>{cue.hidden=true;info('The film couldn’t load. Your invitation is safe on Burrow radio.',true)};
+ movie.volume=G.volume;
+ movie.muted=!G.music||G.volume===0;
+ movie.focus({preventScroll:true});
+ start()
+}
+
 function pauseUI(){
  icon($('pause').querySelector('canvas'),paused?'play':'pause');$('pause').setAttribute('aria-label',paused?'Resume':'Pause');$('paused').hidden=!paused;
  const pace=$('speed');pace.textContent=speed+'×';pace.disabled=!!kikiFlight();
@@ -10129,7 +10500,7 @@ window.addEventListener('storage',e=>{
  if(e.key!==SAVE||!e.newValue||staleBurrow)return;
  try{changedElsewhere(localStorage.getItem(SAVE))}catch{}
 });
-window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();if(screening)screening.stamp=performance.now();wakeMusic();then=performance.now()});
+window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();concertPlayer?.pause()}if(screening)screening.stamp=performance.now();wakeMusic();then=performance.now()});
 window.addEventListener('resize',()=>{
  let start=!screenW||!kikiFlight()&&abs(view.y-originTop)<3,ox=cam.x;
  sizing(start);if(screenW&&Number.isFinite(ox)){cam.x=ox;camera()}
