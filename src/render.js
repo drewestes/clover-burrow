@@ -12,9 +12,10 @@ function sizing(reset=false){
  S=baseScale*cam.zoom;
  let w=round(screenW/S),h=round(screenH/S);
  if(game.width!==w||game.height!==h){game.width=w;game.height=h;c.imageSmoothingEnabled=false}
- // Keep the tallest shop sign below the top controls on short phones.
- const signClearance=handset?min(h*.36,84+58/S):0;
- originTop=-round(max(signClearance,min(146,max(screenH<511?108:91,h*(handset?.251:.285)))));
+ // Frame the hilltops below the controls on Home, keeping the den in view.
+ const skyline=handset?84+58/S:87+(($('supplies').getBoundingClientRect?.().bottom||0)+6)/S;
+ const clearance=min(h*.36,skyline);
+ originTop=-round(max(clearance,min(146,max(screenH<511?108:91,h*(handset?.251:.285)))));
  if(reset){cam.x=0;cam.y=h/2+originTop}
  camera()
 }

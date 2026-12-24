@@ -1,7 +1,7 @@
 // The meadow and soil are drawn in strips, with repeatable detail at every zoom.
 const TILE=20, XMAX=120,YMAX=128,L= -(XMAX+1)*TILE,R=-L,D=(YMAX+1)*TILE;
 const grass=['#183e34','#316139','#53962d','#87bb2b','#b5d935','#e6f760'];
-function cloud(x,y,r,s=1){
+function cloud(x,y,s=1){
   at(x,y,()=>{
     c.scale(s,s);
     let parts=[[-28,3,14,6],[-18,0,12,11],[-4,-4,15,15],[8,-1,13,10],[21,3,14,7],[31,6,10,4]];

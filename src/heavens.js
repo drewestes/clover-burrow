@@ -151,8 +151,11 @@ let cloudBank;
 function clouds(){
  if(!cloudBank)cloudBank=paint(canvas(R-L,82),()=>{
    c.translate(-L,125);
+   // Frame the visible summits with three smaller clouds in the home clearing.
+   cloud(-164,-80,.88);cloud(-16,-89,.7);cloud(116,-80,.65);
    for(let i=fl((L-100)/130);i<=(R+100)/130;i++){
-     const t=rng(seed(i,2));cloud(i*130+t.n(-27,31),t.n(-89,-53),t,t.n(6,13)*.1)
+     if(abs(i)<=1)continue;
+     const t=rng(seed(i,2));cloud(i*130+t.n(-27,31),t.n(-89,-53),t.n(6,13)*.1)
    }
  });
  return cloudBank
@@ -182,8 +185,8 @@ function familiarSky(g,dusk,t,high){
      g.fillRect(xx,sy,size,size);
      if(r>.948){g.globalAlpha*=.55;g.fillRect(xx-1.27,sy+.25,3.6,.53);g.fillRect(xx+.25,sy-1.27,.53,3.6)}
    }
-   // A slim crescent, high enough to clear the distant rooftops.
-   const mx=x+w*.5-79-cam.x*.085,my=-99;
+   // In portrait, keep the crescent between the supplies and the clock.
+   const mx=x+w*.5+(screenW<720&&screenH>screenW?3:64)-cam.x*.085,my=-102;
    g.save();g.globalAlpha=dusk*(1-high);
    skyBloom(g,mx,my,33,'#ffeaa848','#f7e6bb00');
    g.translate(mx,my);g.rotate(-.48);g.fillStyle='#fff4c9';

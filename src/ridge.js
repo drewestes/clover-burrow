@@ -1,35 +1,48 @@
 // Layered ridgelines, a red-brick hilltop and a small market stall.
 const STALL=258, CUSTOMER=11;
+// The hill, house, lights and hover target share a single world position.
+const MONTICELLO_X=-60;
 function mountain(x0,x1){
-  const hills=['#a1c6e0','#7daccf','#5c8fb8','#427e95','#31726b'];
-  for(let j=0;j<5;j++){
+  // Stagger the peaks behind the meadow. Leave a saddle around the dome.
+  const hills=[
+    [119,'#94b9d9','#c3d8e6'],[47,'#73a0c9','#a6cbe0'],[122,'#5088af','#78acc5'],
+    [21,'#3b7492','#50959f'],[-12,'#306f6a','#3c896d']
+  ];
+  for(const [j,[shift,crest,foot]] of hills.entries()){
+    const haze=grad(-88+j*9,35,[crest,foot]);
     for(let x=x0;x<x1;x++){
-      let u=x+247*j;
+      const u=x+247*j-shift;
       let v=round(-63+j*8+sin(u*.023)*8+cos(u*.045)*3+sin(u*.013)*6+sin(u*.109)*1.6+sin(u*.27)*.7);
-      if(j===0)v-=3;
-      let d=sin(x*2.83)*cos(x*.36);
-      b(x,v,1,-v+5,hills[j]);
-      if(j>2&&d>.12)b(x,v-d*5,1,5,hills[j]);
-      if(j===2&&d>.23)b(x,v+4+sin(u/4),1,3,'#95bae159')
+      if(j===0)v+=round(-3+9*Math.exp(-(((x-MONTICELLO_X)/36)**2))-13*Math.exp(-(((x+136)/36)**2)));
+      b(x,v,1,-v+5,haze);
+      // Long bands of mist and overlapping stands of trees on the nearer slopes.
+      if(j<3){
+        const y=v+6+sin(u*.065)*4+cos(u*.17)*1.5;
+        b(x,y,1,20,'#d4e9ef24');
+        if(sin(u*.18)+cos(u*.078)>.65)b(x,y-2,1,1,'#dbeff334')
+      }else{
+        const h=round(1.4+sin(u*1.82)*.65+cos(u*.55)*.7+sin(u*.23)*1.2);
+        if(h>0)b(x,v-h,1,h,haze);
+        b(x,v+3+sin(u*.12)*2,1,16,'#163d631c')
+      }
     }
   }
   if(x0<310&&x1>0)carterMountain(x0,x1);
   // White portico and octagonal dome in the distance.
-  let center=7;
   for(let x=x0;x<x1;x++){
-    let z=x-center,top=round(-13-32*Math.exp(-((z/121)**2))+sin(z*.08)*min(3,abs(z/26))*.5);
+    let z=x-MONTICELLO_X,top=round(-13-32*Math.exp(-((z/121)**2))+sin(z*.08)*min(3,abs(z/26))*.5);
     b(x,top,1,50,'#577b3d');b(x,top,1,4,'#b5d35d');b(x,top+4,1,4,'#91bc4d');
     if(abs(z)<100)b(x,top+8,1,8,'#779e3f')
   }
   let r=rng(442);
   for(let i=0;i<102;i++){
-    let x=r.n(-185,180);
-    if(abs(x-center)<47)continue;
-    let y=-10-31*Math.exp(-(((x-center)/121)**2))+r.n(-4,5);
+    const z=r.n(-192,173),x=MONTICELLO_X+z;
+    if(abs(z)<47)continue;
+    let y=-10-31*Math.exp(-((z/121)**2))+r.n(-4,5);
     let f=r.pick(['#336b4d','#377751','#407f4a','#528b44']);
     e(x,y,6,6,f);e(x-1,y-4,4,4,r.pick(['#5a9348','#72a342','#99b848']))
   }
-  at(center,-45,()=>{
+  at(MONTICELLO_X,-45,()=>{
     const cream='#fff0cd',gray='#515a69',d='#655045',brick='#b96545';
     for(let j of [-1,1])at(0,0,()=>{
       b(15,-12,27,13,d);b(16,-11,25,11,brick);
@@ -51,17 +64,17 @@ function mountain(x0,x1){
     for(let i=0;i<6;i++)b(-6-i*2,7+i,9,1,'#eac575')
   });
   for(let i=0;i<24;i++){
-    const u=r.n(-80,90);e(u,-25+r.n(-5,5),9,6,r.pick(['#558c30','#4b873d','#6fa334']))
+    const u=MONTICELLO_X+r.n(-87,83);e(u,-25+r.n(-5,5),9,6,r.pick(['#558c30','#4b873d','#6fa334']))
   }
 }
 function ridgeWindows(x,w){
  // A few lit rooms up on the hill, aligned to the windowpanes.
- if(x<51&&x+w> -37){
-   for(const u of [-31,-23,27,43]){
+ if(x<MONTICELLO_X+44&&x+w>MONTICELLO_X-44)at(MONTICELLO_X,0,()=>{
+   for(const u of [-38,-30,20,36]){
      b(u,-53,2,2,'#ffbf71');b(u,-50,2,3,'#ffde88')
    }
-   b(-2,-66,3,2,'#ffd076');b(14,-66,3,2,'#ffbf6b')
- }
+   b(-9,-66,3,2,'#ffd076');b(7,-66,3,2,'#ffbf6b')
+ });
  if(x<214&&x+w>150){
    b(172,-78,3,2,'#ffdf8a');
    for(const u of [155,185,191,203])b(u,-69,3,3,'#ffbd63')

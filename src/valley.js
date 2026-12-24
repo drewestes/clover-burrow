@@ -79,7 +79,7 @@ function valleyNeighbor(u,v){
 }
 function hilltop(u,v){
  if(abs(u-182)<=33&&v>=-91&&v<-59)return 'Carter Mountain';
- if(abs(u-7)<=44&&v>=-78&&v<-44)return 'Monticello';
+ if(abs(u-MONTICELLO_X)<=44&&v>=-78&&v<-44)return 'Monticello';
 }
 function inspectSurface(u,v){
  const who=valleyNeighbor(u,v),stop=landmarkAt(u,v);
