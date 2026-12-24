@@ -62,6 +62,7 @@ function startActivity(r){
    const seats=[spots[0],...spots.slice(1).sort((a,b)=>priority(a)-priority(b))];
    crew.forEach((h,i)=>sendToActivity(h,floorX(r,seats[i])/TILE,r.y,'music',i));
    G.jam={ids:crew.map(a=>a.id),x:r.x,y:r.y,playing:false,began:time};
+   hushEffects();
    callBandPets(r);
    toast('Jam Sesh! Veverka is bringing the drums.')
  }else{

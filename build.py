@@ -55,6 +55,12 @@ def build(offline=False):
         return relative
 
     html = (SRC / "shell.html").read_text(encoding="utf-8")
+    # The Family button's groundhog, available before the game initializes.
+    icon = BASE / "art" / "groundhog.png"
+    if offline:
+        html = html.replace('href="favicon.png"', 'href="data:image/png;base64,' + encoded(icon) + '"')
+    else:
+        shutil.copyfile(icon, output / "favicon.png")
     for face, tag in [("text", "TEXTDATA"), ("clover", "CLOVERDATA")]:
         html = html.replace(tag, encoded(SRC / (face + ".woff")))
     html = html.replace("FONTLICENSE", (SRC / "OFL.txt").read_text(encoding="utf-8").replace("--", "—"))

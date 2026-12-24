@@ -12,7 +12,7 @@ assert.ok(code.includes('function requestFill('), 'Rebuild before running the te
 const canvas = () => ({
   getContext: () => ({ fillRect(){}, clearRect(){} }),
   classList:{ contains(){return false}, remove(){}, add(){}, toggle(){} },
-  setPointerCapture(){}, style:{}, dataset:{}
+  setPointerCapture(){}, setAttribute(){}, style:{}, dataset:{}
 });
 const document = {getElementById: canvas,createElement:canvas,querySelectorAll:()=>[]};
 const context = {assert,document,console,setTimeout,clearTimeout,innerWidth:375,innerHeight:750};
@@ -52,6 +52,31 @@ async function tests(){
  loadGame(true);
  assert.deepEqual(radioKeys(),[0,1,2]);
  console.log('Radio unlocks, older theater saves and track selection passed');
+ // No audio hardware is required. A queued chime must fade, further cues
+ // must stay silent, and an unrelated scout must still earn the acorns.
+ const ramps=[];
+ ac={state:'running',currentTime:5,createGain:()=>({
+   connect(){},gain:{setValueAtTime(){},linearRampToValueAtTime(v,t){ramps.push([v,t])}}
+ })};
+ const room=G.rooms[0],oldBus=effectOutput();
+ room.kind='music';G.music=false;
+ order(resident(1),-7,2,null,true);
+ startActivity(room);
+ assert.deepEqual(ramps,[[0,5.012]]);
+ assert.equal(effectOutput(),null);
+ assert(!G.jam.ids.includes(1));
+ G.jam.playing=true;
+ const acorns=G.stock[0];
+ acquire(-7,2,false,resident(1));
+ assert(G.stock[0]>acorns&&resident(1).auto);
+ assert.equal(effectOutput(),null);
+ endJam();
+ assert(fx&&G.audio&&effectOutput()&&effectOutput()!==oldBus);
+ fx=G.audio=false;startActivity(room);endJam();
+ assert(!fx&&!G.audio&&!effectOutput());
+ ac=effectBus=null;
+ loadGame(true);
+ console.log('Jam Sesh effects, scout rewards and sound settings passed');
  G.t=12305;focusId=0;save();
  const initial=data.get(SAVE),pack=datedSave();
  assert.match(saveFileName(pack),/^Clover-Burrow-\d{4}-\d\d-\d\d-\d{6}-Day-42\.json$/);

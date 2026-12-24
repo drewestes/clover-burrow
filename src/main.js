@@ -167,7 +167,7 @@ window.addEventListener('resize',()=>{
  sizing(start);if(screenW&&Number.isFinite(ox)){cam.x=ox;camera()}
  if(fillMode)earthHint();else placeMessage()
 });
-loadGame();setInterval(wakeMusic,85);icons(document);$('favicon').href=$('family').querySelector('canvas').toDataURL();
+loadGame();setInterval(wakeMusic,85);icons(document);
 document.fonts?.ready.then(()=>{for(const key of slices.keys())if(key.startsWith('m'))slices.delete(key);terrainStamp++;menuPainted=false});
 home();tool();pauseUI();resumeFlight();
 if(G.greeting&&G.greeting.id===focusId)locate(resident(focusId));

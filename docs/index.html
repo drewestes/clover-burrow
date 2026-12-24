@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Clover Burrow</title>
+<title>Clover Burrow by Drew Estes</title>
 <meta name="description" content="Dig tunnels, furnish a home and start a family band in the Blue Ridge foothills. The goat is optional.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Clover Burrow">
+<meta property="og:title" content="Clover Burrow by Drew Estes">
 <meta property="og:description" content="A cozy groundhog game by Drew Estes. Dig a den, play a tune and see what turns up in the soil.">
 <meta property="og:image" content="https://www.drewestes.com/clover-burrow/clover-burrow.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The groundhog family at home beneath the Blue Ridge foothills.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" id="favicon" href="data:,">
+<link rel="icon" id="favicon" type="image/png" sizes="32x32" href="favicon.png">
 <style id="design">
 /*Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
 
@@ -1805,10 +1805,10 @@ function popup(x,y,msg){
  popups.push({x,y,msg,t:1.8})
 }
 let ac,effectBus;
-// Retire this bus at lift-off. Even a chime scheduled before Kiki flew
-// cannot leak back in if the flight is cancelled a moment later.
+// Retire the old effects bus so queued chimes cannot leak into a performance
+// or Kiki's flight. The score has its own output and player settings stay intact.
 function effectOutput(){
- if(!fx||!ac||ac.state!=='running'||kikiFlight()||concertPlayer)return null;
+ if(!fx||!ac||ac.state!=='running'||G.jam||kikiFlight()||concertPlayer)return null;
  if(!effectBus){effectBus=ac.createGain();effectBus.connect(ac.destination)}
  return effectBus
 }
@@ -2783,6 +2783,7 @@ function startActivity(r){
    const seats=[spots[0],...spots.slice(1).sort((a,b)=>priority(a)-priority(b))];
    crew.forEach((h,i)=>sendToActivity(h,floorX(r,seats[i])/TILE,r.y,'music',i));
    G.jam={ids:crew.map(a=>a.id),x:r.x,y:r.y,playing:false,began:time};
+   hushEffects();
    callBandPets(r);
    toast('Jam Sesh! Veverka is bringing the drums.')
  }else{
@@ -10506,7 +10507,7 @@ window.addEventListener('resize',()=>{
  sizing(start);if(screenW&&Number.isFinite(ox)){cam.x=ox;camera()}
  if(fillMode)earthHint();else placeMessage()
 });
-loadGame();setInterval(wakeMusic,85);icons(document);$('favicon').href=$('family').querySelector('canvas').toDataURL();
+loadGame();setInterval(wakeMusic,85);icons(document);
 document.fonts?.ready.then(()=>{for(const key of slices.keys())if(key.startsWith('m'))slices.delete(key);terrainStamp++;menuPainted=false});
 home();tool();pauseUI();resumeFlight();
 if(G.greeting&&G.greeting.id===focusId)locate(resident(focusId));

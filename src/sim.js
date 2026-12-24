@@ -416,10 +416,10 @@ function popup(x,y,msg){
  popups.push({x,y,msg,t:1.8})
 }
 let ac,effectBus;
-// Retire this bus at lift-off. Even a chime scheduled before Kiki flew
-// cannot leak back in if the flight is cancelled a moment later.
+// Retire the old effects bus so queued chimes cannot leak into a performance
+// or Kiki's flight. The score has its own output and player settings stay intact.
 function effectOutput(){
- if(!fx||!ac||ac.state!=='running'||kikiFlight()||concertPlayer)return null;
+ if(!fx||!ac||ac.state!=='running'||G.jam||kikiFlight()||concertPlayer)return null;
  if(!effectBus){effectBus=ac.createGain();effectBus.connect(ac.destination)}
  return effectBus
 }
