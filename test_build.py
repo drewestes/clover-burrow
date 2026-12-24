@@ -18,7 +18,8 @@ class GameBuild(unittest.TestCase):
         self.assertIn('clover-burrow.png', page)
         self.assertTrue((BASE / 'docs/clover-burrow.png').is_file())
         self.assertTrue((BASE / 'docs/.nojekyll').is_file())
-        self.assertEqual(len(TRACKS), 19)
+        self.assertEqual(len(TRACKS), 20)
+        self.assertEqual((TRACKS[4], TRACKS[19]), ("galliard", "jam"))
         recordings = json.loads(re.search(r'const radioTapes=(.+);', page).group(1))
         self.assertEqual(len(recordings), len(TRACKS))
         for name, recording in zip(TRACKS, recordings):
@@ -37,6 +38,7 @@ class GameBuild(unittest.TestCase):
     @unittest.skipUnless((BASE / 'dist/index.html').exists(), "Run build.py --offline to test the portable copy")
     def test_offline_game(self):
         page = (BASE / 'dist/index.html').read_text(encoding='utf-8')
+        self.assertEqual((TRACKS[4], TRACKS[19]), ("galliard", "jam"))
         recordings = json.loads(re.search(r'const radioTapes=(.+);', page).group(1))
         self.assertEqual(len(recordings), len(TRACKS))
         for key, value in zip(TRACKS, recordings):

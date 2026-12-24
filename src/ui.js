@@ -198,7 +198,7 @@ function inspect(r,i,occupant){
    if(paused)pauseGame();
    if(k==='record'){
      if(soloist())soloist().quiet=true;
-     cueRecord((G.song+1)%recordCount());
+     cueRecord(nextRecord(G.song));
      msg='Now playing '+records[G.song].name
    }else if(k==='xylo'){sfx('scale');f.until=G.t+1.2}
    else if(k==='goat'){bleat();f.until=G.t+speed}

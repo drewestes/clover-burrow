@@ -83,7 +83,7 @@ function portableWorld(g,exporting=false){
    recipes:distinct(saveArray(g.recipes,64).map(k=>saveChoice(k,Object.keys(blueprints)))),
    collect:saveDict(g.collect,findKeys,flag),attic:saveDict(g.attic,goods,integer),
    yard:saveDict(g.yard,Object.keys(yardGoods),a=>({owned:flag(a.owned),placed:flag(a.placed??false),v:numberIn(a.v??0,0,2)})),
-   song:numberIn(g.song,0,3),volume:numberIn(g.volume,0,1,false),radioModeSaved:true,widerValley:true
+   song:numberIn(g.song,0,records.length-1),volume:numberIn(g.volume,0,1,false),radioModeSaved:true,widerValley:true
  };
  for(const k of ['dug','made','added','found'])data[k]=integer(g[k]);
  for(const k of ['tips','audio','music','repeatOne','songUnlocked','safeOpen','primaryCompleted','theaterEarned','devTheater','theaterNew'])data[k]=flag(g[k]??false);

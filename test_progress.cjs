@@ -35,6 +35,23 @@ async function tests(){
  toast=message=>notice=message;
  routeCursor=()=>'';tool=home=miniMap=closePanel=earthHint=()=>{};
  loadGame(true);
+ // The theater and jam use independent unlocks, including on migrated saves.
+ for(const jam of [false,true])for(const movie of [false,true]){
+   loadGame(false,{...starting(),songUnlocked:jam,theaterEarned:movie});
+   const keys=[0,1,2,...(jam?[3]:[]),...(movie?[4]:[])];
+   assert.deepEqual(radioKeys(),keys);
+   for(let i=0;i<keys.length;i++)assert.equal(nextRecord(keys[i]),keys[(i+1)%keys.length]);
+   G.song=4;
+   const old=parseSave(serializeSave(datedSave())).world;
+   loadGame(false,old);assert.equal(G.song,movie?4:0)
+ }
+ loadGame(false,{...starting(),primaryCompleted:true,song:4});
+ assert.equal(G.song,4);
+ loadGame(false,{...starting(),rooms:[...starting().rooms,{kind:'theater',x:22,y:34,slots:6,furn:[]}]});
+ assert.equal(nextRecord(2),4);
+ loadGame(true);
+ assert.deepEqual(radioKeys(),[0,1,2]);
+ console.log('Radio unlocks, older theater saves and track selection passed');
  G.t=12305;focusId=0;save();
  const initial=data.get(SAVE),pack=datedSave();
  assert.match(saveFileName(pack),/^Clover-Burrow-\d{4}-\d\d-\d\d-\d{6}-Day-42\.json$/);

@@ -83,7 +83,6 @@ function loadGame(reset=false,incoming=null){
  G.filled??=[];G.trail??=[];resetSkyline();G.pets??=[];G.yard??={};G.harvested??=[];G.wardrobe??=[];G.recipes??=[];G.attic??={};
  if(!G.radioModeSaved){G.repeatOne=true;G.radioModeSaved=true}
  G.song??=0;G.music??=G.audio;G.volume??=.46;
- if(G.song>=recordCount())G.song=0;
  focusId=G.crew.some(h=>h.id===G.focusId)?G.focusId:-1;
  resetValley();
  G.crew.forEach(h=>{h.outfit??='scarf';unpackOutfit(h);if(h.sit)h.duration??=h.sit;h.out??=h.y===0});
@@ -96,6 +95,8 @@ function loadGame(reset=false,incoming=null){
  });
  // Before the TV switch, the theater could only be earned by finishing the journal.
  G.primaryCompleted??=!!G.theaterEarned&&!G.devTheater;
+ G.theaterEarned=!!(G.theaterEarned||G.primaryCompleted||G.devTheater);
+ if(!radioKeys().includes(G.song))G.song=0;
  aerialFlash=0;
  if(G.dug&&!G.depth)G.depth=Math.max(...G.crew.map(h=>h.y));
  fx=G.audio;

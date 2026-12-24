@@ -89,7 +89,7 @@ function pianoPlayers(r){
 }
 function endPianoSolo(){
  for(const h of G.crew)if(h.activity==='piano'||h.job?.rest==='piano')cancelJob(h);
- if(jukebox?.key>jamCue&&jukebox.key<11){stopScore();wakeMusic()}
+ if(jukebox?.key>=records.length&&jukebox.key<11){stopScore();wakeMusic()}
 }
 function endJam(){
  if(!G.jam)return;

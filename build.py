@@ -11,8 +11,8 @@ SRC = BASE / "src"
 SCRIPTS = """paint furniture land rooms sim icons ridge neighbors activities extensions
 valley music render ui playroom residents outdoors keepsakes picturehouse briar hearth
 caverns kitchen intent heavens flight steve ensemble saves fill main""".split()
-TRACKS = """porch jig waltz slow jam chopsticks joy morning kiki maple jimothy
-cardinal0 cardinal1 cardinal2 briar lanterns guitar drums bleat""".split()
+TRACKS = """porch jig waltz slow galliard chopsticks joy morning kiki maple jimothy
+cardinal0 cardinal1 cardinal2 briar lanterns guitar drums bleat jam""".split()
 # The short, timing-sensitive calls are always ready, even on a slow connection.
 CALLS = {"cardinal0", "cardinal1", "cardinal2", "bleat"}
 

@@ -10,9 +10,16 @@ const records=[
  {name:'Peaches on the Porch',style:'Country swing · guitar & piano'},
  {name:'Wiggles’ Wee Jig',style:'Scottish folk · fiddle & pipes'},
  {name:'Waltz at Monticello',style:'Chamber waltz · piano & strings'},
- {name:'Slow My Breathing (Instrumental)',style:'Drew Estes'}
+ {name:'Slow My Breathing (Instrumental)',style:'Drew Estes'},
+ {name:'Galliard of Gdansk',style:'Briar Hollow · fiddle & pipes'}
 ];
-const recordCount=()=>G.songUnlocked?4:3, jamCue=4, flightCue=15;
+// Record IDs stay fixed even if the theater is unlocked before the first jam.
+const jamCue=19, flightCue=15;
+const radioKeys=()=>[0,1,2,...(G.songUnlocked?[3]:[]),...(G.theaterEarned?[4]:[])];
+function nextRecord(key){
+ const keys=radioKeys();
+ return keys[(keys.indexOf(key)+1)%keys.length]
+}
 const recordLevel=k=>G.volume*(k===3?.46:.62);
 const pianoScores=/*PIANO_KEYS*/[];
 const soloTitles=['Chopsticks','Ode to Joy','Morning Mood','Butterfly Waltz','Sap Moon Nocturne','The Trash Can Rag'];
@@ -53,13 +60,15 @@ function stopScore(fade=.09){
  let j=jukebox;if(!j)return;
  jukebox=null;
  const now=ac.currentTime;
- if(j.key<jamCue){lastRecord=j.key;recordPosition=max(0,now-j.start)%j.duration}
+ if(j.key<records.length){lastRecord=j.key;recordPosition=max(0,now-j.start)%j.duration}
  const vol=j.bus.gain;
  vol.cancelScheduledValues(now);vol.setTargetAtTime(0,now,fade*.22);
  j.source.stop(now+fade+.02)
 }
 function startScore(tape){
- const key=tape.key,now=ac.currentTime,fade=key===flightCue?.029:jukebox?.key===flightCue?.44:key>jamCue?.045:key===jamCue||jukebox?.key>=jamCue?.14:.32;
+ const key=tape.key,now=ac.currentTime;
+ const fade=key===flightCue?.029:jukebox?.key===flightCue?.44:
+   key>=records.length&&key!==jamCue?.045:key===jamCue||jukebox?.key>=records.length?.14:.32;
  stopScore(fade);
  const player=soloist();
  const flight=kikiFlight(),elapsed=flight?.t||0;
@@ -68,9 +77,9 @@ function startScore(tape){
  const longNight=key===flightCue&&(flight?.land?.dawn??flight?.end)>tape.sound.duration;
  const cueOffset=longNight&&elapsed>=56?8+(elapsed-8)%48:elapsed;
  // Keep the attack if decoding finished a few frames after lift-off.
- const pos=key===flightCue?(elapsed<.28?0:min(cueOffset,tape.sound.duration-.02)):key===14&&screening?min(screening.elapsed,tape.sound.duration-.01):player?clamp(player.duration-player.sit,0,tape.sound.duration-.01):lastRecord===key&&key<jamCue?recordPosition:0;
+ const pos=key===flightCue?(elapsed<.28?0:min(cueOffset,tape.sound.duration-.02)):key===14&&screening?min(screening.elapsed,tape.sound.duration-.01):player?clamp(player.duration-player.sit,0,tape.sound.duration-.01):lastRecord===key&&key<records.length?recordPosition:0;
  const source=ac.createBufferSource(),bus=ac.createGain();
- source.buffer=tape.sound;source.loop=key<=jamCue||longNight;
+ source.buffer=tape.sound;source.loop=key<records.length||key===jamCue||longNight;
  if(longNight){source.loopStart=8;source.loopEnd=56}
  // Peaches has the same 144 ms of overlap on either side of its 72 bars.
  // Both cuts sit inside the recording even if the decoder keeps MP3 padding.
@@ -131,11 +140,13 @@ function wakeMusic(){
    j.bus.gain.cancelScheduledValues(now);j.bus.gain.setTargetAtTime(j.amp,now,.037)
  }
  if(group)return;
- const duration=j.duration;
- const position=(now-j.start)%duration;
- if(!G.repeatOne&&duration-position<2){
-   const next=prepareTrack((j.key+1)%recordCount());
-   if(next.ready&&duration-position<.32){
+ if(G.repeatOne){j.changeAt=null;return}
+ // Keep a pending handoff across the loop point, even on slow connections.
+ const left=j.duration-(now-j.start)%j.duration;
+ if(left<2||j.changeAt!=null){
+   j.changeAt??=now+left-.32;
+   const next=prepareTrack(nextRecord(j.key));
+   if(next.ready&&now>=j.changeAt){
      G.song=next.key;startScore(next);save();refreshRadio()
    }
  }
@@ -144,14 +155,14 @@ function playTogether(seconds){bandUntil=G.t+seconds;wakeMusic()}
 function recordCover(el,k){
  el.width=el.height=44;
  paint(el,()=>{
-   const bg=[['#d96742','#ffce78'],['#408baa','#ffe8b6'],['#2b305e','#a58bb4'],['#813d66','#ff9761']][k];
+   const bg=[['#d96742','#ffce78'],['#408baa','#ffe8b6'],['#2b305e','#a58bb4'],['#813d66','#ff9761'],['#21365b','#7ac2ab']][k];
    b(0,0,44,44,grad(0,38,bg));
    e(29,12,7,7,k===2?'#ffe9c4':'#ffe896');
    if(k===2){e(26,10,6,6,'#534e80');for(let i=0;i<8;i++)star(i*7%40,3+i*11%14,light,i%2)}
    for(let i=0;i<3;i++){
      for(let u=0;u<44;u++){
        let v=17+i*8+4*sin(u*.1+i*2)+2*sin(u*.24+i);
-       b(u,v,1,44-v,[['#bb5c44','#914044','#552b38'],['#557f61','#79a344','#246353'],['#636195','#4b4874','#242841'],['#8d4268','#473366','#1d284b']][k][i])
+       b(u,v,1,44-v,[['#bb5c44','#914044','#552b38'],['#557f61','#79a344','#246353'],['#636195','#4b4874','#242841'],['#8d4268','#473366','#1d284b'],['#427777','#235a5f','#173540']][k][i])
      }
    }
    if(k===0){
@@ -166,6 +177,18 @@ function recordCover(el,k){
        for(let j=-4;j<=4;j+=2)b(x+j,y-6,1,5,'#ffd5eb');
        e(x,y+3,5,3,'#204d42');b(x-3,y+1,7,3,'#76a649')
      }
+   }else if(k===4){
+     for(const [x,y] of [[5,6],[13,11],[37,23]])star(x,y,white,1);
+     at(17,27,()=>{
+       c.rotate(.57);
+       for(let [y,w] of [[6,10],[-5,8]]){
+         e(0,y,w,w,ink);e(0,y,w-2,w-1,'#cf6024');e(-1,y,w-4,w-3,'#ffab37')
+       }
+       box(-2,-22,5,21,ink,1);b(-3,-23,7,4,'#813422');
+       for(let x of [-5,4]){b(x,-21,2,5,ink);b(x,1,2,6,'#853321')}
+       b(-1,-19,2,29,light);b(-2,9,4,6,ink);b(-3,3,7,2,white)
+     });
+     l(26,40,39,13,ink,3);l(25,39,38,12,light);l(27,40,40,13,honey)
    }else if(k===3){
      for(let i=0;i<12;i++)star(i*29%44,i*13%22,white,i%2);
      b(1,32,42,12,'#1c405e');for(let i=0;i<8;i++)b(20+i*7%14,32+i,i%3+4,1,'#ffa479');
@@ -192,7 +215,8 @@ function refreshRadio(){
  }
 }
 function musicMenu(){
- const rows=records.slice(0,recordCount()).map((s,i)=>'<div class="row record"><canvas class="cover" aria-hidden="true"></canvas><div><h2>'+s.name+'</h2><small>'+s.style+'</small></div>'+act('Play','p'+i)+'</div>').join('');
+ const keys=radioKeys();
+ const rows=keys.map(i=>'<div class="row record"><canvas class="cover" aria-hidden="true"></canvas><div><h2>'+records[i].name+'</h2><small>'+records[i].style+'</small></div>'+act('Play','p'+i)+'</div>').join('');
  panel('Burrow radio',(kikiFlight()&&!kikiFlight().radio?'<small>Now floating to “The Lantern Makers”</small>':'')+rows+
  '<label class="volume">Volume <input id="volume" type="range" min="0" max="100" value="'+round(G.volume*100)+'"><output id="level">'+round(G.volume*100)+'%</output></label>'+
  buttons(act(G.music?'Pause music':'Play music','flip',true),act('Next tune','next'))+
@@ -205,7 +229,7 @@ function musicMenu(){
    else{
      if(soloist())soloist().quiet=true;
      if(k==='flip')G.music=!G.music;
-     else cueRecord(k==='next'?(G.song+1)%recordCount():+k.slice(1));
+     else cueRecord(k==='next'?nextRecord(G.song):+k.slice(1));
      if(paused&&G.music)pauseGame();
      bandUntil=0
    }
@@ -213,7 +237,7 @@ function musicMenu(){
  });
  $('body').querySelector('[data-go="single"]').setAttribute('aria-pressed',G.repeatOne);
  $('body').querySelector('[data-go="all"]').setAttribute('aria-pressed',!G.repeatOne);
- $('body').querySelectorAll('.cover').forEach((a,i)=>recordCover(a,i));refreshRadio();
+ $('body').querySelectorAll('.cover').forEach((a,i)=>recordCover(a,keys[i]));refreshRadio();
  $('volume').oninput=e=>{G.volume=+e.target.value/100;$('level').textContent=e.target.value+'%';wakeMusic()};
  $('volume').onchange=save
 }

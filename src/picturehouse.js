@@ -54,7 +54,7 @@ function signalArt(pos){
 function tuneTheater(){
  G.theaterEarned=true;G.devTheater=true;G.theaterNew=true;
  aerialFlash=time+2;tool();sfx('found');save();
- toast('Dev shortcut, theater unlocked',5)
+ toast('Dev shortcut, theater unlocked. Galliard of Gdansk is on Burrow radio!',6)
 }
 function checkMarquee(){
  if(G.primaryCompleted||goals().some(([,n,v])=>n<v))return false;
@@ -62,6 +62,7 @@ function checkMarquee(){
  panel('Burrow journal',
     '<div class="earned"><div class="prizeArt" aria-hidden="true">'+ic('room-theater')+'</div>'+
     '<h2>Primary achievements completed. <span>Theater unlocked!</span></h2>'+
+    '<p>Galliard of Gdansk is now on Burrow radio!</p>'+
     '<p>And there\'s still more to discover...</p></div>'+
     buttons(act(theater()?'Movie night':'See room plans','show',true),act('Keep exploring','close')),key=>{
       if(key==='close'){closePanel();return}
