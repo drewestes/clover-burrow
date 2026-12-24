@@ -250,7 +250,7 @@ function askRestart(final=false){
  panel('Are you super duper sure?','<p>A fresh little den, three groundhogs, and a whole hillside of undug dirt.</p>'+
    '<div class="restart"><button disabled class="action finalReset" data-go="reset">Start New Game</button></div>'+
    buttons(act('Keep my burrow','back',true)),k=>{
-     if(k==='reset'){if(performance.now()>=ready)replaceBurrow();return}
+     if(k==='reset'){if(performance.now()>=ready&&replaceBurrow())showWelcome();return}
      closePanel()
    });
  const btn=$('body').querySelector('.finalReset');
@@ -264,7 +264,7 @@ function replaceBurrow(pack=null){
    const recovery=serializeSave(datedSave());
    oldBackup=localStorage.getItem(PREVIOUS);
    const next=pack?unpackSave(parseSave(serializeSave(pack))):{
-     ...starting(),audio:G.audio,music:G.music,volume:G.volume,repeatOne:G.repeatOne,radioModeSaved:true
+     ...starting(),welcomePending:true,audio:G.audio,music:G.music,volume:G.volume,repeatOne:G.repeatOne,radioModeSaved:true
    };
    // Protect the old active slot until the recovery copy and new state fit.
    // A new ID prevents an old tab's next autosave from undoing the switch.

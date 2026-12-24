@@ -13,7 +13,7 @@ const records={
  0:{name:'Peaches on the Porch',style:'Country swing · guitar & piano'},
  1:{name:'Wiggles’ Wee Jig',style:'Scottish folk · fiddle & pipes'},
  2:{name:'Waltz at Monticello',style:'Chamber waltz · piano & strings'},
- 3:{name:'Slow My Breathing (Instrumental)',style:'Drew Estes'},
+ 3:{name:'Slow My Breathing (Instrumental)',style:"One of Kiki's favorites"},
  4:{name:'Galliard of Gdansk',style:'Briar Hollow · fiddle & pipes'},
  [sanctuaryKey]:{name:'Sanctuary',style:'For all who seek wonder.'}
 };
@@ -106,7 +106,7 @@ function startScore(tape){
  prepared=null
 }
 function wakeMusic(){
- if(!ac||concertPlayer||mountainRide)return;
+ if(!ac||concertPlayer||mountainRide||G.welcomePending)return;
  if(screening){
    if(ac.state!=='running'||document.hidden||screening.paused||!G.music||musicFailure){stopScore();return}
    if(jukebox?.key!==14){

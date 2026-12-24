@@ -9,7 +9,19 @@ from build import BASE, SRC, TRACKS, CALLS
 
 class GameBuild(unittest.TestCase):
     def test_published_game(self):
-        page = (BASE / 'docs/index.html').read_text(encoding='utf-8')
+        entry = (BASE / 'docs/index.html').read_text(encoding='utf-8')
+        page = (BASE / 'docs/play.html').read_text(encoding='utf-8')
+        self.assertIn('<title>Clover Burrow by Drew Estes</title>', entry)
+        self.assertIn('href="favicon.png"', entry)
+        self.assertIn("frame.src='play.html'", entry)
+        self.assertNotIn('<iframe', entry)
+        self.assertNotIn("const SAVE=", entry)
+        for name in ['clover-burrow-twilight.webp', 'workbench-top.webp', 'welcome.webp']:
+            self.assertIn('media/' + name, page if name == 'welcome.webp' else entry)
+            self.assertEqual((BASE/'art'/name).read_bytes(), (BASE/'docs/media'/name).read_bytes())
+        for line in ['Welcome to', 'Clover Burrow.', 'A relaxing game for the silly and the curious.',
+                     'Start Digging', "One of Kiki's favorites"]:
+            self.assertIn(line, page)
         self.assertIn('<title>Clover Burrow by Drew Estes</title>', page)
         self.assertIn('property="og:title" content="Clover Burrow by Drew Estes"', page)
         self.assertIn('rel="icon" id="favicon" type="image/png" sizes="32x32" href="favicon.png"', page)
@@ -40,7 +52,13 @@ class GameBuild(unittest.TestCase):
 
     @unittest.skipUnless((BASE / 'dist/index.html').exists(), "Run build.py --offline to test the portable copy")
     def test_offline_game(self):
-        page = (BASE / 'dist/index.html').read_text(encoding='utf-8')
+        entry = (BASE / 'dist/index.html').read_text(encoding='utf-8')
+        def payload(tag):
+            return json.loads(entry.split('id="' + tag + '">', 1)[1].split('</script>', 1)[0])
+        page = payload('game-page') + payload('game-code')
+        self.assertIn('frame.srcdoc=', entry)
+        self.assertNotIn("frame.src='play.html'", entry)
+        self.assertIn('Start Digging', page)
         self.assertIn('<title>Clover Burrow by Drew Estes</title>', page)
         icon = base64.b64encode((BASE / 'art/groundhog.png').read_bytes()).decode('ascii')
         self.assertIn('href="data:image/png;base64,' + icon + '"', page)

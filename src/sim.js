@@ -79,7 +79,8 @@ function registerRoom(r){if(r.kind==='theater')reveal(r.x,r.y-5,16);for(let i=-(
 function loadGame(reset=false,incoming=null){
  let a=incoming;
  if(!reset&&!incoming)try{a=JSON.parse(localStorage.getItem(SAVE));if(!a||!a.rooms||!a.crew) a=null}catch{}
- G=a||starting();follow=-1;setFlightHud(false);bubbleTargets.length=0;if(!a)G.audio=true;
+ G=a||starting();if(!a)G.welcomePending=true;
+ follow=-1;setFlightHud(false);bubbleTargets.length=0;if(!a)G.audio=true;
  G.filled??=[];G.trail??=[];resetSkyline();G.pets??=[];G.yard??={};G.harvested??=[];G.wardrobe??=[];G.recipes??=[];G.attic??={};
  if(!G.radioModeSaved){G.repeatOne=true;G.radioModeSaved=true}
  G.song??=0;G.music??=G.audio;G.volume??=.46;

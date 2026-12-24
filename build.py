@@ -55,6 +55,11 @@ def build(offline=False):
         return relative
 
     html = (SRC / "shell.html").read_text(encoding="utf-8")
+    html = html.replace('/*WELCOME_STYLE*/', (SRC / 'welcome.css').read_text(encoding='utf-8'))
+    html = html.replace('<!--WELCOME_CARD-->', (SRC / 'welcome.html').read_text(encoding='utf-8'))
+    html = html.replace('FRAUNCES_DATA', (BASE / 'mountains/fraunces.b64').read_text().strip())
+    license_text = (BASE / 'mountains/fraunces-OFL.txt').read_text(encoding='utf-8')
+    html = html.replace('FRAUNCES_LICENSE', license_text)
     # The Family button's groundhog, available before the game initializes.
     icon = BASE / "art" / "groundhog.png"
     if offline:
@@ -63,7 +68,8 @@ def build(offline=False):
         shutil.copyfile(icon, output / "favicon.png")
     for face, tag in [("text", "TEXTDATA"), ("clover", "CLOVERDATA")]:
         html = html.replace(tag, encoded(SRC / (face + ".woff")))
-    html = html.replace("FONTLICENSE", (SRC / "OFL.txt").read_text(encoding="utf-8").replace("--", "—"))
+    font_license = re.sub(r'[ \t]+$', '', (SRC / 'OFL.txt').read_text(encoding='utf-8'), flags=re.M)
+    html = html.replace('FONTLICENSE', font_license)
     code = "\n".join((SRC / (name + ".js")).read_text(encoding="utf-8") for name in SCRIPTS)
     for tag, name in [("BEAK_TIMING", "beaks"), ("PIANO_KEYS", "keys")]:
         code = code.replace(f"/*{tag}*/[]", (SRC / "radio" / (name + ".json")).read_text(encoding="utf-8"))
@@ -92,7 +98,36 @@ def build(offline=False):
         url = "data:image/webp;base64," + encoded(path) if offline else media(path)
         code = code.replace("IMAGE_" + name, url)
     subprocess.run(["node", "--check"], input=code.encode("utf-8"), check=True)
-    (output / "index.html").write_text(html.replace("GAMECODE", code), encoding="utf-8")
+    # The cover owns the address, title and icon before and during play.
+    # The inner game loads only on Play now, including on a direct visit.
+    head = html.split('<style id="design">', 1)[0]
+    entry = head + (SRC / 'entry.html').read_text(encoding='utf-8')
+    entry = entry.replace('/*DESK_STYLE*/', (SRC / 'entry.css').read_text(encoding='utf-8'))
+    script = (SRC / 'entry.js').read_text(encoding='utf-8')
+    entry = entry.replace('TEXTDATA', encoded(SRC / 'text.woff'))
+    entry = entry.replace('FONTLICENSE', font_license)
+
+    def picture(name):
+        path = BASE / 'art' / (name + '.webp')
+        return 'data:image/webp;base64,' + encoded(path) if offline else media(path)
+
+    for name in ('workbench-top', 'clover-burrow-twilight'):
+        entry = entry.replace('media/' + name + '.webp', picture(name))
+    html = html.replace('media/welcome.webp', picture('welcome'))
+    if offline:
+        # Avoid copying large audio and film data into a frame attribute.
+        markup = html.replace('GAMECODE', (SRC / 'inline.js').read_text(encoding='utf-8'))
+        embed = ''.join('<script type="application/json" id="' + tag + '">' +
+                        json.dumps(text, ensure_ascii=False).replace('<', r'\u003c') + '</script>'
+                        for tag, text in [('game-page', markup), ('game-code', code)])
+        entry = entry.replace('<!--OFFLINE_GAME-->', embed)
+        script = script.replace("frame.src='play.html';",
+                                "frame.srcdoc=JSON.parse(byId('game-page').textContent);")
+    else:
+        html = html.replace('<head>', '<head><meta name="robots" content="noindex">', 1)
+        (output / 'play.html').write_text(html.replace('GAMECODE', code), encoding='utf-8')
+    subprocess.run(['node', '--check'], input=script.encode('utf-8'), check=True)
+    (output / 'index.html').write_text(entry.replace('/*DESK_SCRIPT*/', script), encoding='utf-8')
 
 
 if __name__ == "__main__":

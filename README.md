@@ -8,6 +8,8 @@ Help a family of groundhogs make a home beneath the Blue Ridge foothills. Dig a 
 
 ## Getting started
 
+- Click **Play now** on the cover. If this is a new burrow, choose **Start Digging**. Returning players resume their saved burrow. On desktop, use the plus or minus to change the size of the game without reloading it.
+
 - Choose a groundhog in **Family** or tap one on the map. Tap soil to dig, open ground to walk, or a furnishing to use it.
 - Tap **Dig** or press **1** to switch to **Fill**. Hold on a tunnel and release to fill it, or keep holding and drag along a branch. A quick tap still walks. Leave a route home and use **Undo** within 10 seconds to reopen the last stretch.
 - Drag to look around. Pinch or use the mouse wheel to zoom. On a keyboard, use the arrow keys or WASD to pan.
@@ -36,7 +38,7 @@ Open [localhost:8000](http://localhost:8000/). The hosted build loads music and 
 
 ## Make changes
 
-Edit the game in `src/`. The art and audio generation scripts are in `art/` and `audio/`. The rendered media is included. Rebuilding the game only requires Python 3 and Node.js.
+Edit the game in `src/`. The entry files build the interactive cover at `docs/index.html`. Both Workbench links lead there. The cover loads `docs/play.html` in a same-origin frame only after Play now. Keep the main game URL for links and sharing. The game handles new burrows and returning players through the same save slot. The art and audio generation scripts are in `art/` and `audio/`. The rendered media is included. Rebuilding the game only requires Python 3 and Node.js.
 
 ```sh
 python3 mountains/build.py

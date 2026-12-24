@@ -5,9 +5,11 @@ const { readFileSync, existsSync } = require('node:fs');
 const { join } = require('node:path');
 const vm = require('node:vm');
 const source = join(__dirname, 'src');
-const entry = existsSync(join(__dirname,'docs/index.html')) ? 'docs' : 'dist';
-const page = readFileSync(join(__dirname,entry,'index.html'),'utf8');
-const code = page.split('<script id="engine">')[1].split('function pauseUI(){')[0];
+const hosted=join(__dirname,'docs/play.html');
+const engine=existsSync(hosted)
+  ? readFileSync(hosted,'utf8').split('<script id="engine">')[1]
+  : JSON.parse(readFileSync(join(__dirname,'dist/index.html'),'utf8').split('id="game-code">')[1].split('</script>')[0]);
+const code=engine.split('function pauseUI(){')[0];
 assert.ok(code.includes('function requestFill('), 'Rebuild before running the tests');
 const canvas = () => ({
   getContext: () => ({ fillRect(){}, clearRect(){} }),

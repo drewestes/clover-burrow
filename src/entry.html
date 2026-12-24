@@ -1,0 +1,35 @@
+<style>
+/*FONTLICENSE*/
+@font-face{font-family:Rounded;src:url(data:font/woff;base64,TEXTDATA)}
+/*DESK_STYLE*/
+</style>
+</head>
+<body>
+<main id="desk" aria-label="Clover Burrow">
+  <nav class="art-tools" aria-label="Cover controls">
+    <button id="close-art" type="button" title="Back to Workbench" aria-label="Back to Workbench" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+    <button id="zoom" type="button" title="Zoom in" aria-label="Zoom in" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="plus" d="M10 7v6"/></svg>
+    </button>
+  </nav>
+  <nav class="game-tools" aria-label="Game controls">
+    <button type="button" id="exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-7 7 7 7M4 12h16"/></svg>Exit</button>
+    <button type="button" id="expand" aria-pressed="false" title="Enlarge game" aria-label="Enlarge game">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path class="plus" d="M12 5v14"/></svg>
+    </button>
+  </nav>
+  <div class="stage" role="region" aria-label="Cover artwork" tabindex="-1">
+    <img id="art" src="media/clover-burrow-twilight.webp" width="1672" height="941" draggable="false" alt="Clover Burrow by Drew Estes. The groundhog family studies a map by lantern light under the hills of Monticello.">
+  </div>
+  <button type="button" id="play" aria-label="Play now">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4v16l13-8z"/></svg><span>Play now</span>
+  </button>
+  <span id="loading" role="status"></span>
+</main>
+<!--OFFLINE_GAME-->
+<script>
+/*DESK_SCRIPT*/
+</script>
+</body></html>

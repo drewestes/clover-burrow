@@ -1,0 +1,91 @@
+/*FRAUNCES_LICENSE*/
+@font-face{font-family:Welcome;src:url(data:font/ttf;base64,FRAUNCES_DATA);font-weight:700}
+#welcome{
+ --size:min(660px,78vw,152dvh);
+ position:fixed;inset:0;margin:auto;overflow:visible;border:none;background:none;
+ width:var(--size);height:fit-content;max-height:none;max-width:none;padding:0;
+ color:#fff4ce;text-align:center;font:clamp(14px,calc(var(--size) * .0315),21px)/1.35 Rounded,sans-serif
+}
+#welcome::backdrop{background:#140f0a82;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.welcome-card{
+ position:relative;isolation:isolate;overflow:hidden;padding:1.65em 1em 2.05em;
+ border:2px solid #ebbf70;border-radius:1.3em;
+ background:radial-gradient(ellipse at 50% 14%,#276254 0,#17483e 43%,#0a322c 88%);
+ box-shadow:0 0 0 3px #302310,0 6px 0 1px #67401e,0 10px 16px #140e0880,0 27px 58px #100a0670
+}
+.welcome-card:before{
+ content:"";position:absolute;inset:7px;border:1px solid #ebc7788f;border-radius:.95em;pointer-events:none
+}
+.foothills{position:absolute;bottom:0;left:0;width:100%;height:38%;z-index:-2}
+.lights{
+ position:absolute;inset:0;z-index:-1;
+ background:
+ radial-gradient(circle at 82% 77%,#ffeaa6 1px,#ffdb4626 2px,transparent 6px),
+ radial-gradient(circle at 93% 65%,#ffdc82 1px,#ffce4650 2px,transparent 9px),
+ radial-gradient(circle at 88% 83%,#ffd375 1px,transparent 2px),
+ radial-gradient(circle at 16% 70%,#ffdc82 1px,#ffce4650 2px,transparent 8px),
+ radial-gradient(circle at 25% 82%,#ffe97b 1px,transparent 2px),
+ radial-gradient(circle at 14% 27%,#ffed98 1px,#ffce4650 2px,transparent 8px),
+ radial-gradient(circle at 8% 42%,#ffdc82 .7px,transparent 2px),
+ radial-gradient(circle at 21% 17%,#ffdc82 .7px,transparent 2px),
+ radial-gradient(circle at 81% 23%,#ffdc82 1px,transparent 2px)
+}
+.sprout{display:block;width:7.2em;margin:auto auto .5em;fill:#f5cc7e}
+#greeting{margin:0;letter-spacing:-.048em;font:700 2.92em/1.07 Welcome,Georgia,serif;color:#ffdf8e;text-shadow:0 .04em #70451b,0 .08em .16em #061f1bb3}
+#greeting span{
+ display:block;font:.255em/1.3 Rounded,sans-serif;text-transform:uppercase;
+ color:#faedca;letter-spacing:.23em;text-indent:.23em;margin-bottom:.48em;text-shadow:none
+}
+#invitation{font:inherit;margin:.78em auto 1.36em;text-wrap:balance}
+#start-digging{
+ position:relative;z-index:1;margin:auto;padding:.65em 1.35em;min-height:47px;gap:.47em;
+ font:inherit;font-size:1.03em;letter-spacing:-.015em;white-space:nowrap;
+ color:#3c220c;background:linear-gradient(#ffe69b,#f9be56);
+ border:2px solid #ffdf87;border-radius:2em;box-shadow:inset 0 2px #fff3be,0 3px #ac5f20,0 5px #381809,0 7px 13px #06181274;
+ touch-action:manipulation
+}
+#start-digging:is(:hover,:focus-visible){background:linear-gradient(#fff1bc,#ffcc71)}
+#start-digging:focus-visible{outline:2px solid #ffe39dbf;outline-offset:5px}
+#start-digging:active{transform:translateY(2px)}
+#start-digging svg{fill:currentColor;width:1.05em;height:1.05em}
+#welcome>span{
+ position:absolute;pointer-events:none;aspect-ratio:1;
+ background:url("media/welcome.webp") left center/200% 100% no-repeat;
+ filter:drop-shadow(0 5px 4px #1009037a)
+}
+#welcome .cardinal{width:31%;left:-10%;bottom:-11%}
+#welcome .monarch{width:21%;right:-6%;top:-13%;background-position:right center}
+@media(max-width:560px) and (min-height:440px),(orientation:portrait) and (max-width:720px){
+ #welcome{--size:min(85vw,64dvh,410px);font-size:clamp(14px,min(4.6vw,3.05dvh),21px)}
+ .welcome-card{padding:2.1em .95em 3.1em}
+ .sprout{margin-bottom:.8em}
+ #greeting{font-size:2.95em;max-width:4.6em;margin:auto;line-height:1.01}
+ #greeting span{font-size:.26em;margin-bottom:.69em}
+ #invitation{max-width:13em;margin:.95em auto 1.4em}
+ #start-digging{padding:.75em 1.27em;font-size:1.07em}
+ #welcome .cardinal{width:min(36%,6.3em);left:-6%;bottom:-16%}
+ #welcome .monarch{width:29%;top:-12%;right:-5%}
+ .foothills{height:27%}
+}
+@media(max-height:475px) and (orientation:landscape),(max-height:440px){
+ #welcome{--size:min(77vw,150dvh,610px);font-size:clamp(12px,min(2.62vw,4.9dvh),18px)}
+ .welcome-card{padding:1.2em .9em 1.45em}
+ .sprout{width:6em;margin-bottom:.25em}
+ #greeting{font-size:2.57em;max-width:none;line-height:1.05}
+ #greeting span{font-size:.29em;margin-bottom:.4em}
+ #invitation{margin:.54em auto 1.1em}
+ #start-digging{padding:.55em 1.35em;min-height:44px}
+ #welcome .cardinal{width:29%;left:-11%;bottom:-13%}
+ #welcome .monarch{width:21%;top:-13%;right:-6%}
+}
+@media(max-width:445px) and (max-height:440px){
+ #welcome{--size:82vw;font-size:clamp(12px,3.4vw,15px)}
+ #invitation{max-width:14em}
+ #welcome .cardinal{width:26%;left:-8%}
+}
+@media(prefers-reduced-motion:no-preference){
+ #welcome[open]{animation:greet .46s ease-out}
+ #welcome[open] .monarch{transform-origin:50% 60%;animation:settle .9s ease-out}
+ @keyframes greet{from{transform:translateY(10px);opacity:0}}
+ @keyframes settle{from{transform:translate(7%,-6%) rotate(8deg)}}
+}

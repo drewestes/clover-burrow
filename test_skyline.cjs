@@ -1,7 +1,7 @@
 'use strict';
 const path=require('node:path'),fs=require('node:fs'),vm=require('node:vm');
 const assert=require('node:assert/strict');
-const html=fs.readFileSync(path.join(__dirname,'docs/index.html'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'docs/play.html'),'utf8');
 const code=html.split('<script id="engine">')[1].split('function pauseUI(){')[0];
 const stub=()=>({getContext:()=>({fillRect(){},clearRect(){}}),dataset:{},style:{},classList:{toggle(){},add(){},remove(){}},hidden:true});
 const document={getElementById:stub,createElement:stub,querySelectorAll:()=>[],hidden:false};
