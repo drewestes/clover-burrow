@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#294831">
+<title>Shenandoah • Clover Burrow</title>
+<style>
+@font-face{font-family:Fraunces;src:url(data:font/ttf;base64,__FRAUNCES__);font-weight:700}
+@font-face{font-family:Nunito;src:url(data:font/ttf;base64,__NUNITO__);font-weight:700}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+:root{--cream:#fff6cf;--pine:#26462d;--green:#2e613c;--ink:#452b1e;--edge:clamp(14px,2.5vw,34px);--face:Fraunces,Georgia,serif;--ui:Nunito,Arial,sans-serif}
+body,html{touch-action:none;overscroll-behavior:none;width:100%;height:100%;padding:0;margin:0;overflow:hidden;font:700 16px var(--ui);user-select:none;-webkit-user-select:none;color:var(--cream);background:#354f36}
+[hidden]{display:none!important}
+button{padding:0;color:inherit;border:0;appearance:none;font:inherit;cursor:pointer;background:none;touch-action:none}
+button:focus-visible{outline:3px solid #ffd151;outline-offset:4px}
+#game,#fx,#shade,#loading,#error,.veil{position:fixed;inset:0;width:100%;height:100%;display:block}
+#game{cursor:grab;outline:none}
+#game:active{cursor:grabbing}
+#fx,#shade,#brand,#legend,#message,#task,#gps{pointer-events:none}
+#shade{background:radial-gradient(ellipse farthest-corner at 50% 46%,transparent 50%,#3019000b 78%,#2613073a 100%),linear-gradient(180deg,#18301647,transparent 20%,transparent 78%,#32190238)}
+#brand{position:fixed;display:flex;align-items:center;gap:12px;left:max(var(--edge),env(safe-area-inset-left));top:max(var(--edge),env(safe-area-inset-top));filter:drop-shadow(0 3px 2px #211408a1);text-shadow:0 1px 0 #42230c}
+#brand svg{width:60px;height:63px;transform:rotate(-13deg)}
+#brand small,.eyebrow{display:block;font:700 12px/1.1 var(--ui);letter-spacing:.22em;text-transform:uppercase;color:#ffde89}
+#brand h1{font:700 clamp(26px,2.58vw,40px)/1.1 var(--face);letter-spacing:-.047em;margin:.085em 0 0 -.03em;color:#fff6d9}
+#tools{display:flex;align-items:center;gap:10px;position:fixed;right:max(var(--edge),env(safe-area-inset-right));top:max(var(--edge),env(safe-area-inset-top))}
+.round,#legend,#message,#summary,.soft{background:linear-gradient(#fff9dd,#ffedbc);border:2px solid #72411f;box-shadow:inset 0 2px 0 #fffff1,inset 0 -3px 0 #d89c54,0 3px 0 #512c18,0 5px 12px #301d132d;border-radius:50px;color:var(--ink)}
+.round{height:49px;width:49px;display:grid;place-items:center;transition:transform .12s ease}
+.round svg{height:23px;width:23px;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.round:hover,.soft:hover,.call:hover{filter:brightness(1.065);transform:translateY(-2px)}
+.round:active,.soft:active,.call:active{transform:translateY(2px)}
+.round.active{color:#fff5c9;background:linear-gradient(#7ca441,#418043);box-shadow:inset 0 2px 0 #c9e66d,inset 0 -3px 0 #366534,0 3px 0 #512c18}
+#task{height:51px;padding:0 18px 2px 9px;display:flex;align-items:center;gap:9px;font:700 25px/1 var(--face);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#task svg{width:37px;height:38px;transform:rotate(13deg);filter:drop-shadow(0 2px 0 #a5551638)}
+#task span{font-size:.83em;color:#855730}#task strong{font-weight:700}
+#task.pop{animation:pop .32s}
+@keyframes pop{40%{transform:scale(1.15)}}
+#legend{display:flex;align-items:center;position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));gap:19px;padding:11px 23px 13px;transform:translateX(-50%);font:700 15px var(--ui);white-space:nowrap;transition:opacity .45s, bottom .45s}
+#legend div{display:flex;align-items:center;gap:6px}
+#legend kbd,.instructions kbd{display:inline-grid;place-items:center;font:700 13px/1 var(--ui);height:25px;min-width:25px;border:1.5px solid #ad7d46;padding:0 6px;background:#fff9df;border-radius:6px;box-shadow:0 2px 0 #d7a35e;color:#563821}
+#legend i{display:inline-block;width:1px;height:18px;background:#d8b778}
+#legend svg{height:22px;width:22px;stroke:#6c4426;stroke-linecap:round;stroke-width:1.9;fill:none}
+#legend.away{opacity:0;bottom:4px}
+#message{position:fixed;left:50%;top:13%;padding:10px 24px 13px;transform:translate(-50%,0);opacity:1;transition:.28s;white-space:nowrap;font:700 19px var(--face)}
+#message.away{opacity:0;transform:translate(-50%,-20px)}
+#gps{position:fixed;right:max(var(--edge),env(safe-area-inset-right));bottom:max(var(--edge),env(safe-area-inset-bottom));width:154px;height:154px;filter:drop-shadow(0 3px 4px #482c1775)}
+#loading,#error,.veil{display:grid;place-items:center;background:radial-gradient(ellipse at center,#55804c,#193528)}
+#loading,#error{z-index:10;text-align:center}
+#loading svg{width:96px;height:96px;animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-12px) rotate(9deg)}}
+#loading h2,#error h2{margin:9px 0 5px;font:700 38px var(--face)}
+#loading p,#error p{margin:5px auto 0;font-size:16px;max-width:29em}
+.veil{z-index:5;overflow:auto;padding:18px;background:#152b1b82;backdrop-filter:blur(6px)}
+#summary{max-width:395px;width:100%;border-radius:30px;text-align:center;padding:24px 28px 29px;position:relative;box-shadow:inset 0 3px 0 white,inset 0 -5px 0 #f5cf8f,0 5px 0 #512c18,0 12px 32px #170a0538}
+#summary .crest{width:61px;height:61px;margin:0 0 5px}
+#summary h2{font:700 34px/1.05 var(--face);margin:5px 0 11px;letter-spacing:-.04em}
+#summary p{margin:0 auto 16px;max-width:272px;font-size:16px;line-height:1.38;color:#764e2c}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:#508039}
+.instructions{padding:10px 0 13px;display:grid;grid-template-columns:auto auto;align-items:center;gap:7px 18px;border-block:1px solid #d9b97e;font-size:14px;text-align:left}
+.instructions span:nth-child(2n){text-align:right}
+#summary .buttons{display:flex;gap:10px;margin:20px 0 0}
+.call,.soft{padding:12px 12px 14px;font-size:16px;flex:1}
+.call{color:#fff9d9;border:2px solid #413c1d;border-radius:28px;background:linear-gradient(#79a642,#417434);box-shadow:inset 0 2px 0 #b3d766,inset 0 -3px 0 #396233,0 3px 0 #3d2b16}
+#stick,#hop{display:none;position:fixed;bottom:max(29px,env(safe-area-inset-bottom))}
+#stick{left:max(29px,env(safe-area-inset-left));height:120px;width:120px;border-radius:50%;background:#3e28134f;border:2px solid #fff0c0b3;box-shadow:inset 0 2px 6px #47200e66,0 2px 4px #341d1a50}
+#stick svg{width:100%;height:100%;stroke:#fffbe3d6;stroke-width:2.4;fill:none}
+#knob{position:absolute;left:50%;top:50%;background:radial-gradient(circle at 46% 35%,#fffce6,#ffe5a2);border:2px solid #7e4f2b;border-radius:50%;width:54px;height:54px;margin:-27px;box-shadow:0 3px 0 #78442a,inset 0 -3px 0 #e1ab5e}
+#hop{width:82px;height:82px;right:max(29px,env(safe-area-inset-right));padding:0 0 4px;font-size:19px;display:none}
+#hop svg{display:block;width:29px;height:28px;margin:0 auto -3px}
+#touchHelp{display:none}
+.touch #legend,.touch #keyHelp{display:none}
+.touch #stick,.touch #hop,.touch #touchHelp{display:block}
+.touch #gps{width:123px;height:123px;top:max(93px,calc(env(safe-area-inset-top) + 66px));bottom:auto}
+@media(max-width:850px),(max-height:550px){
+ #tools{gap:7px}.round{width:41px;height:41px}.round svg{width:20px;height:20px}#brand{gap:7px}#brand small{font-size:10px}#brand h1{font-size:25px}#brand svg{width:44px;height:46px}
+ #task{height:43px;font-size:21px;gap:6px;padding:0 14px 2px 7px}#task svg{width:31px;height:32px}
+ #legend{gap:11px;font-size:14px;bottom:17px;padding:8px 16px 11px}#gps{width:117px;height:117px}
+ #message{top:18%;font-size:16px}#stick{width:107px;height:107px}
+}
+@media(max-width:590px){
+ #brand{top:max(18px,env(safe-area-inset-top));gap:5px}#brand h1{font-size:clamp(16px,4.7vw,24px)}#brand small{font-size:8px;letter-spacing:.14em}#brand svg{width:32px;height:38px}
+ #tools{gap:5px}.round{width:38px;height:38px}#task{height:39px;font-size:18px;gap:4px;padding:0 10px 2px 5px}#task svg{width:26px;height:27px}
+
+ #gps,.touch #gps{top:auto;right:50%;transform:translateX(50%);bottom:calc(145px + env(safe-area-inset-bottom));width:106px;height:106px}
+ #message{top:24%}#legend{display:grid;grid-template-columns:auto auto;gap:9px 14px;border-radius:19px}#legend i{display:none}
+ #stick{width:104px;height:104px;left:22px}#hop{width:76px;height:76px;right:23px}
+}
+@media(max-height:510px){
+ :root{--edge:14px}
+ #legend{font-size:12px;bottom:13px;padding:7px 15px 10px}
+ #legend kbd{height:21px;font-size:12px}
+ #summary{max-width:470px;padding:14px 22px 20px}
+ #summary .crest{display:none}#summary h2{margin:4px 0 6px;font-size:27px}
+ #summary p{font-size:14px;max-width:none;margin-bottom:7px}.instructions{font-size:13px;padding:7px 0;gap:4px}
+ #summary .buttons{margin-top:9px}.call,.soft{padding:7px}
+ #stick{width:96px;height:96px}#hop{width:68px;height:68px;font-size:16px}
+ .touch #gps{width:93px;height:93px;top:70px}
+}
+
+:root{--edge:clamp(14px,2.35vw,34px)}
+#brand{filter:drop-shadow(0 2px 2px #24132193) drop-shadow(0 0 8px #35201097)}
+#brand h1{font-size:clamp(27px,2.73vw,43px);letter-spacing:-.042em}
+#brand small{color:#ffe3a3}
+#brand svg{width:51px;height:56px}
+#shade{background:radial-gradient(ellipse farthest-corner at 51% 42%,transparent 49%,#2e173120 81%,#2011265e 100%),linear-gradient(#25112830,transparent 19%,transparent 79%,#190e262d)}
+#legend,#tools .round,#message,#exitLens,#act{color:#fff6df;border:1px solid #ffedc0a6;background:#261d24ad;box-shadow:0 3px 10px #200c1d26,inset 0 0 0 1px #38251b52;backdrop-filter:blur(10px);text-shadow:0 1px 2px #36183d5a}
+#tools .round{width:46px;height:46px}
+#tools .round:hover{background:#472a26ed;transform:translateY(-2px)}
+#tools #light{color:#ffe18e}
+#legend{font-size:14px;gap:15px;padding:10px 18px;bottom:4%}
+#legend i{height:15px;background:#ffffff54}
+#legend.away{bottom:1%}
+#legend svg{stroke:#ffedbf;width:18px}
+#legend kbd{border:1px solid #fff3db91;background:#ffffff17;color:#fff4cb;box-shadow:0 1px 0 #ffdf9c48;font-size:12px;height:23px}
+#message{top:15%;padding:9px 20px;font-size:17px;letter-spacing:-.02em}
+#exitLens,#act{display:flex;align-items:center;gap:8px;position:fixed;bottom:max(6%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:26px;padding:11px 20px;white-space:nowrap}
+#act{color:#fff5cb;background:#2b291ee8;bottom:max(18%,calc(65px + env(safe-area-inset-bottom)))}
+#act::before{content:'F';border:1px solid #fffad982;border-radius:5px;font-size:13px;padding:1px 6px}
+.touch #act::before{display:none}
+.lens :is(#brand,#tools,#legend,#hop,#stick,#act){display:none}
+#exitLens{opacity:.88;font-size:14px;transition:opacity .5s}
+#exitLens.shy{opacity:0}
+#exitLens.shy:hover,#exitLens.shy:focus-visible{opacity:.96}
+#mapSheet{width:min(100%,445px)}
+#mapSheet canvas{display:block;width:100%;aspect-ratio:1.73;max-height:40vh;border:1px solid #c39152;border-radius:18px;cursor:pointer}
+#summary.mapOpen{max-width:478px;padding:22px}
+#locations{display:grid;grid-template-columns:1fr 1fr;gap:4px 9px;margin-top:14px}
+#locations button{font-size:15px;display:flex;align-items:center;gap:7px;text-align:left;padding:3px 5px;border-radius:20px}
+#locations button:hover{background-color:#e8b76a5e}
+#locations b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:20px;background:#38634b;color:#fff9d3}
+#summary .crest{height:47px;width:48px}
+#summary h2{font-size:30px}
+#summary #detail{max-width:325px}
+#summary .buttons button{flex:1;white-space:nowrap}
+#loading,#error{color:#fff6d3;background:radial-gradient(ellipse at 56% 6%,#995075,#423362 44%,#1b203f 93%)}
+#loading h2{letter-spacing:-.04em}
+#loading svg{width:73px;height:75px}
+#loading p{color:#fcd597}
+#errBack{margin-top:20px;padding:9px 20px}
+.veil{background:#19102070;touch-action:pan-y}
+@media(max-width:850px),(max-height:560px){
+ #tools .round{width:40px;height:40px}#brand svg{width:42px;height:43px}#brand h1{font-size:25px}
+ #legend{gap:11px;font-size:13px;padding:8px 15px}
+ #act{bottom:21%}
+}
+@media(max-width:585px){
+ #brand svg{display:none}#brand h1{font-size:clamp(17px,5.6vw,25px)}
+ #tools{gap:6px}#tools .round{width:36px;height:36px}#legend{gap:8px 14px}
+ #act{bottom:max(23%,140px)}#locations button{font-size:13px}#locations b{width:21px;height:21px}
+ #summary,#summary.mapOpen{padding:19px 15px 23px}#summary h2{font-size:26px}.call,.soft{font-size:15px;padding:12px 8px 13px}
+ #locations{gap:3px}#summary .buttons{gap:6px}
+}
+@media(max-height:580px) and (min-width:640px){
+ #summary.mapOpen{max-width:640px;padding:14px 18px}
+ #summary.mapOpen h2{font-size:23px}#mapSheet{display:flex;width:100%;align-items:center;gap:11px}
+ #mapSheet canvas{width:54%;max-height:48vh}
+ #locations{margin:0;display:flex;flex-direction:column;gap:0}
+ #locations button{font-size:14px;padding:3px}
+ #locations b{width:19px;height:19px}
+ #summary.mapOpen #detail,#summary.mapOpen .eyebrow{display:none}#summary .buttons{margin-top:8px}
+ #summary .buttons button{padding:6px 11px}#summary .eyebrow{font-size:10px}
+}
+
+#legend{display:none!important}
+#guide{position:absolute;top:calc(100% + 10px);right:0;display:flex;flex-direction:column;align-items:flex-end;text-align:left;gap:6px}
+#guideToggle,#keyList{color:#fff8e6;border:1px solid #fff4d979;background:#1d132655;box-shadow:0 3px 10px #1c0e2219;backdrop-filter:blur(8px);text-shadow:0 1px 2px #1c121886}
+#guideToggle{display:flex;gap:7px;align-items:center;border-radius:20px;padding:6px 11px;font-size:13px;line-height:17px;background:#241e2c97}
+#guideToggle svg{width:17px;height:14px;stroke:#ffe4ae;stroke-width:1.6;fill:none}
+#guideToggle b{line-height:1.1;transform:rotate(90deg);font-size:18px}#guideToggle[aria-expanded="true"] b{transform:rotate(-90deg)}
+#guideToggle:hover{background:#20182abf}
+#keyList{padding:10px 12px;border-radius:15px;font-size:12px;line-height:1.12;min-width:215px;background:#22182c80}
+#keyList>div{display:grid;grid-template-columns:auto auto;gap:6px 9px}
+#keyList span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#keyList kbd{display:inline-block;text-align:center;font:700 11px/15px var(--ui);min-width:19px;padding:1px 4px;border-radius:5px;color:#ffedc5;border:1px solid #fff2d574;background:#fff6ef14}
+#keyList .touchGuide,.touch #keyList .deskGuide{display:none}.touch #keyList .touchGuide{display:grid;grid-template-columns:1fr;font-size:13px;gap:8px}
+.touch #keyList{min-width:0;width:202px}
+#musicBtn.off .on,#musicBtn:not(.off) .off{display:none}
+#tools #musicBtn{color:#fce7b3}
+.arriving :is(#brand,#tools,#act,#stick,#hop,#message){opacity:0;pointer-events:none}
+#brand,#tools{transition:opacity .67s}
+@media(max-width:850px),(max-height:600px){#guide{top:calc(100% + 7px)}#keyList{background:#21182ab8}}
+@media(max-width:394px){#tools{gap:4px}#tools .round{width:34px;height:34px}#brand h1{font-size:18px}}
+@media(max-width:355px){#brand h1{font-size:16px}#brand small{font-size:7px}#tools{gap:3px}#tools .round{width:31px;height:31px}:root{--edge:9px}}
+@media(max-height:350px){#keyList{padding:7px;font-size:11px}#keyList>div{row-gap:3px}#guide{gap:3px}}
+/* Game controls remain reachable around the phone's cutout and home indicator. */
+#hop,#stick{transition:opacity .66s}
+.touch #tools{gap:5px;right:max(13px,calc(env(safe-area-inset-right) + 6px));top:max(13px,calc(env(safe-area-inset-top) + 6px))}
+.touch #tools .round{width:44px;height:44px}
+.touch #tools .round svg{width:21px;height:21px}
+.touch #guideToggle{min-height:39px;font-size:13px}
+.touch #keyList{width:218px;background:#211627d9}
+.touch #stick,.touch #hop{bottom:max(24px,calc(env(safe-area-inset-bottom) + 14px))}
+.touch #stick{left:max(20px,calc(env(safe-area-inset-left) + 14px));background:#291b2a50;border:1.5px solid #ffedc782;box-shadow:inset 0 0 16px #32162157}
+.touch #stick svg{pointer-events:none}
+.touch #knob{background:linear-gradient(#fff3c1ed,#ffd07dc9);width:50px;height:50px;margin:-25px;border:1px solid #fff4c6e0;box-shadow:0 3px 6px #2d152037,inset 0 -3px 0 #c5743f88}
+.touch #hop{right:max(20px,calc(env(safe-area-inset-right) + 14px));border:1.5px solid #ffedc7c9;color:#fff6dd;background:#291b2a73;box-shadow:inset 0 0 15px #451e2761;text-shadow:0 1px 3px #240e18}
+.touch #hop svg{stroke:#fff4d2}
+.touch #hop:active{background:#9457289c}
+.touch #brand{top:max(16px,calc(env(safe-area-inset-top) + 6px));left:max(16px,calc(env(safe-area-inset-left) + 6px))}
+.touch #act{bottom:max(148px,calc(env(safe-area-inset-bottom) + 131px));min-height:44px}
+.touch #summary #locations button{min-height:40px}
+.touch #summary .buttons button{min-height:43px}
+.touch .veil{padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(13px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.touch #message{top:max(91px,calc(env(safe-area-inset-top) + 81px));max-width:84vw;white-space:normal;text-align:center}
+@media(max-width:560px){
+ .touch #tools{gap:3px;right:9px}
+ .touch #brand{left:12px;top:max(17px,calc(env(safe-area-inset-top) + 10px))}
+ .touch #brand small{font-size:8px;letter-spacing:.11em}
+ .touch #brand h1{font-size:clamp(16px,4.94vw,24px)}
+ .touch #guide{top:calc(100% + 6px)}
+ .touch #message{top:max(114px,calc(env(safe-area-inset-top) + 111px));font-size:15px}
+ .touch #locations button{font-size:13px}
+ .touch #tools .round{background-color:#23132a85}
+ .touch #summary.mapOpen{padding:13px 12px 17px}
+ .touch #locations{margin-top:9px}
+ .touch #brand svg{display:none}
+}
+@media(max-width:364px){
+ .touch #tools{left:0;right:0;justify-content:center;gap:8px}
+ .touch #brand{top:max(72px,calc(env(safe-area-inset-top) + 63px))}
+ .touch #guide{right:13px}
+ .touch #mapSheet canvas{max-height:31vh}
+ .touch #summary.mapOpen #detail{display:none}
+}
+@media(max-height:525px) and (min-width:505px){
+ .touch #message{top:12px;font-size:15px;max-width:33%;padding:9px 13px}
+ .touch #brand{gap:6px}.touch #brand h1{font-size:21px}.touch #brand small{font-size:9px}
+ .touch #brand svg{width:32px;height:33px}
+ .touch #tools{top:max(8px,env(safe-area-inset-top))}
+ .touch #tools .round{width:44px;height:44px}
+ .touch #guide{top:calc(100% + 5px)}
+ .touch #act{bottom:max(20px,calc(env(safe-area-inset-bottom) + 12px))}
+ .touch #summary.mapOpen{padding:10px 14px 12px;max-width:635px}
+ .touch #summary.mapOpen #detail,.touch #summary.mapOpen .eyebrow{display:none}
+ .touch #summary.mapOpen h2{font-size:22px;margin:0 auto 3px}
+ .touch #mapSheet{display:flex;align-items:center;gap:12px;width:100%}
+ .touch #mapSheet canvas{width:53%;max-height:48vh}
+ .touch #locations{display:grid;grid-template-columns:1fr;gap:0;margin:0}
+ .touch #summary #locations button{font-size:14px;min-height:clamp(30px,9.2vh,42px);padding:2px 0}
+ .touch #summary.mapOpen .buttons{margin-top:7px}
+ .touch #summary.mapOpen .buttons button{min-height:40px;padding:7px}
+ .touch #keyList{width:219px;font-size:12px;line-height:1}
+ .touch #keyList .touchGuide{gap:4px}
+ .touch #keyList{padding:8px 11px}
+}
+@media(max-height:390px){.touch #summary.mapOpen h2{display:none}.touch #brand svg{display:none}.touch #guideToggle{min-height:35px}}
+@media (prefers-reduced-motion:reduce){#brand,#tools,#hop,#stick{transition:none}}
+
+/* Short phones in landscape need the guide above the right thumb. */
+@media(max-height:399px) and (min-width:500px) {
+ .touch #guide {top:calc(100% + 3px)}
+ .touch #keyList {width:min(385px,calc(100vw - 165px));padding:9px 10px}
+ .touch #keyList .touchGuide {grid-template-columns:1.14fr 1fr;gap:7px;font-size:12px}
+ .touch #keyList .touchGuide span{white-space:normal}
+ .touch #keyList .touchGuide kbd{flex-shrink:0}
+}
+@media(max-height:525px) and (max-width:855px) and (min-width:500px){
+ .touch #message {top:66px;max-width:42%;font-size:14px}
+}
+@media(max-width:349px){
+ .touch #message{top:max(124px,calc(env(safe-area-inset-top) + 120px))}
+}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+ <linearGradient id="leaf" x1=".4" x2=".7" y2="1"><stop stop-color="#dbef5f"/><stop offset=".53" stop-color="#91c632"/><stop offset="1" stop-color="#569328"/></linearGradient>
+ <linearGradient id="gold" x2=".18" y2="1"><stop stop-color="#ffefa1"/><stop offset=".54" stop-color="#ffb91d"/><stop offset="1" stop-color="#ed7220"/></linearGradient>
+ <path id="lobe" d="M32 31C29 24 13 19 18 9Q22 1 32 8Q43 1 46 10C50 19 36 25 32 31Z" fill="url(#leaf)" stroke="#274a21" stroke-width="2.45" stroke-linejoin="round"/>
+ <symbol id="clover" viewBox="0 0 66 68">
+  <path d="M34 28Q30 49 46 63" fill="none" stroke="#29471c" stroke-width="8" stroke-linecap="round"/>
+  <path d="M34 28Q30 49 46 63" fill="none" stroke="#97bc30" stroke-width="4.5" stroke-linecap="round"/>
+  <g transform="rotate(26 32 31)"><use href="#lobe"/><use href="#lobe" transform="rotate(90 32 31)"/><use href="#lobe" transform="rotate(180 32 31)"/><use href="#lobe" transform="rotate(270 32 31)"/>
+  <path d="M32 14V48M15 31H49" stroke="#e2f485" stroke-width="1.7" stroke-linecap="round"/>
+  <circle cx="32" cy="31" r="5" fill="#ffe87b" stroke="#49731f" stroke-width="1.9"/></g>
+ </symbol>
+</defs></svg>
+<canvas id="game" tabindex="0" aria-label="Shenandoah. Walk with WASD or arrow keys. Drag to look around. Press M to see the trails."></canvas>
+<canvas id="fx"></canvas><div id="shade"></div>
+<div id="brand"><svg><use href="#clover"/></svg><div><small>Clover Burrow</small><h1>Shenandoah</h1></div></div>
+<div id="tools">
+ <button id="light" class="round" title="Change the sky (T)" aria-label="Change the sky"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.7"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.8 1.8M20 20l-1.8-1.8M4 20l1.8-1.8M20 4l-1.8 1.8"/></svg></button>
+ <button id="map" class="round" aria-label="Trail map" title="Trail map (M)"><svg viewBox="0 0 24 24"><path d="m2.5 5 6-2 7 2 6-2v16l-6 2-7-2-6 2zM8.5 3v16m7-14v16"/></svg></button>
+ <button id="cam" class="round" aria-label="Scenery mode" title="Scenery mode (C)"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4.25"/></svg></button>
+ <button id="musicBtn" class="round" title="Sanctuary" aria-label="Play Sanctuary"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" stroke="none"/><path class="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="M16 9l6 6m0-6-6 6"/></svg></button>
+ <button id="pause" class="round" aria-label="Pause and view controls" title="Pause (Esc)"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.4"/></svg></button>
+
+ <div id="guide">
+  <button id="guideToggle" aria-expanded="true" aria-controls="keyList"><svg viewBox="0 0 21 16"><rect x="1" y="1.5" width="19" height="13" rx="3"/><path d="M4 5h2m2 0h1.5m2 0h2m2 0h1.5M4 8h2m2 0h1.5m2 0h2m2 0h1.5M6 11h9"/></svg>Controls<b>›</b></button>
+  <div id="keyList"><div class="deskGuide">
+   <span><kbd>WASD</kbd> Walk</span><span><kbd>Drag</kbd> Look</span>
+   <span><kbd>Shift</kbd> Run</span><span><kbd>Q E</kbd> Turn</span>
+   <span><kbd>Space</kbd> Hop</span><span><kbd>Scroll</kbd> Zoom</span>
+   <span><kbd>M</kbd> Map</span><span><kbd>R</kbd> Reset view</span>
+   <span><kbd>T</kbd> Cycle sky</span><span><kbd>C</kbd> Scenery</span>
+   <span><kbd>F</kbd> Interact</span><span><kbd>Esc</kbd> Pause</span>
+  </div><div class="touchGuide">
+   <span><kbd>Stick</kbd> Walk · push farther to run</span><span><kbd>Drag</kbd> Look around</span><span><kbd>Tap</kbd> Use the sign or door</span><span><kbd>Sky</kbd> Skip or reset sunset</span><span><kbd>Map</kbd> Travel to a trail stop</span><span><kbd>Camera</kbd> Hide Pip · tap to exit</span>
+  </div></div>
+ </div>
+</div>
+<div id="legend">
+ <div><kbd>W A S D</kbd> Walk</div><i></i><div><kbd>Space</kbd> Hop</div><i></i><div><kbd>Shift</kbd> Dash</div><i></i><div><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 3v6M5.5 10h13"/></svg>Drag to look</div>
+</div>
+<div id="message" class="away" aria-live="polite"></div>
+<div id="stick" aria-label="Move Pip"><svg viewBox="0 0 100 100"><path d="m44 15 6-6 6 6m29 29 6 6-6 6M44 85l6 6 6-6M15 44l-6 6 6 6"/></svg><div id="knob"></div></div>
+<button id="hop" class="round" aria-label="Hop"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 6v13m-5 2h10"/></svg>Hop</button>
+<button id="exitLens" hidden>Back to Pip</button><button id="act" hidden>Go home</button>
+<div class="veil" id="panel" hidden>
+ <section role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="summary">
+
+  <svg class="crest" id="badge"><use href="#clover"/></svg>
+  <div class="eyebrow" id="kicker">Clover Burrow</div><h2 id="dialogTitle">Shenandoah</h2><p id="detail"></p>
+  <div id="help">
+   <div class="instructions" id="keyHelp"><span>Walk</span><span>WASD or arrows</span><span>Run · Hop</span><span>Shift · Space</span><span>Look around</span><span>Drag or Q / E</span><span>Zoom</span><span>Scroll</span><span>Trail map · Sky</span><span>M · T</span><span>Scenery · Interact</span><span>C · F</span></div>
+   <div class="instructions" id="touchHelp">Move with the stick. Push it all the way to run. Drag the view to look around. The sun sets as you walk. Tap the sky button to skip ahead or bring sunset back. Tap the map for a shortcut.</div>
+  </div>
+  <div id="mapSheet" hidden><canvas id="chart" width="840" height="486" aria-label="A map of the ridge, footbridge, meadow and falls"></canvas><div id="locations"></div></div>
+  <div class="buttons"><button class="soft" id="secondary">Go home</button><button class="call" id="primary">Resume</button></div>
+ </section>
+</div>
+<div id="loading"><div><svg><use href="#clover"/></svg><h2>Shenandoah</h2><p>Heading up Skyline Drive…</p></div></div>
+<div id="error" hidden><div><h2>The trail needs WebGL 2</h2><p>Open this file in a recent version of Chrome, Safari or Firefox with hardware acceleration enabled.</p><button id="errBack" class="call" hidden>Back to Clover Burrow</button></div></div>
+<script>window.addEventListener('error',()=>{if(window.ready)return;document.getElementById('loading').hidden=true;document.getElementById('error').hidden=false;if(parent!==window&&window.name==='clover-shenandoah')parent.postMessage({type:'clover-shenandoah',action:'error'},location.origin==='null'?'*':location.origin)})</script>
+<script>/*GAME*/</script>
+</body></html>

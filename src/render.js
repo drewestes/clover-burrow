@@ -49,6 +49,7 @@ function drawSurface(){
    b(x,y,w,-y+7,'rgba(19,19,65,'+opacity*.62+')');c.restore();
    c.globalAlpha=opacity;ridgeWindows(x,w);glow(1,-6,35,'#ffbf4852');c.globalAlpha=1
  }
+ drawMonticelloFlag(opacity);
  if(orchardShow)orchardFireworks();
  meadowLights(x,w,opacity)
 }
@@ -122,7 +123,7 @@ function drawHog(h){
  if(h.flight){drawFloat(h,x,y);return}
  if(h.sit&&h.activity==='sauna'){saunaGuest(h,x,y);return}
  let go=!!h.job,walk=go&&!dig;
- let phase=h.anim*(go?(dig?2.7:h.job.greet?6/speed:scenic(h)?min(12,2.35*walkPace(h))/speed:h.job.rest==='music'?12:h.coffee>0?8:h.job.rest?6:3.8):.56)+h.id*.27;
+ let phase=h.anim*(go?(dig?2.7:h.job.greet?6/speed:scenic(h)?min(12,2.35*walkPace(h))/speed:h.job.rest==='music'?12:h.job.rest?6:min(12,(h.coffee>0?8:3.8)*(h.brisk?2:1))):.56)+h.id*.27;
  const swimming=h.activity==='pool'&&h.sit;
  if(!swimming)e(x,y,17*scale,2,'#281118a7');
  let selected=focusId===h.id,over=hover&&mode==='dig'&&hogAt(coords(hover.x,hover.y))===h;
@@ -323,6 +324,7 @@ function render(){
  bubbleTargets.length=0;
  for(let h of G.crew)activityBubble(h);
  decoratePreview(nearby);
+ if(G.carParked||placingCar())drawRoadsideCar(hover?coords(hover.x,hover.y):null);
  if(tuning()||aerialFlash>time)signalArt(hover?coords(hover.x,hover.y):null);
  for(let a of particles){c.globalAlpha=clamp(a.t*4,0,1);b(a.x,a.y,2,2,a.f)}c.globalAlpha=1;
  for(let q of popups){c.globalAlpha=min(1,q.t*2);overlayText(q.msg,q.x,q.y,light,10)}c.globalAlpha=1;

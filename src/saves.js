@@ -59,6 +59,7 @@ function portableWorld(g,exporting=false){
    return {id,x:xPos(h.x),y:out?0:yPos(h.y),out,dir:saveChoice(h.dir,[-1,1]),
      outfit:saveChoice(h.outfit,Object.keys(clothing)),hat:saveChoice(h.hat??'',['',...Object.keys(caps)]),
      separates:saveChoice(h.separates??'scarf',['scarf','fig']),spicy:flag(h.spicy??false),
+     ...('brisk' in h?{brisk:flag(h.brisk)}:{}),
      ...('ruby' in h?{ruby:flag(h.ruby)}:{}),
      ateApple:flag(h.ateApple??false),secondBreakfast:flag(h.secondBreakfast??false),
      coffee:numberIn(h.coffee??0,0,60,false),sweat:numberIn(h.sweat??0,0,15,false),auto:flag(h.auto??false)}
@@ -84,13 +85,20 @@ function portableWorld(g,exporting=false){
    recipes:distinct(saveArray(g.recipes,64).map(k=>saveChoice(k,Object.keys(blueprints)))),
    collect:saveDict(g.collect,findKeys,flag),attic:saveDict(g.attic,goods,integer),
    yard:saveDict(g.yard,Object.keys(yardGoods),a=>({owned:flag(a.owned),placed:flag(a.placed??false),v:numberIn(a.v??0,0,2)})),
-   song:numberIn(g.song,0,records.length-1),volume:numberIn(g.volume,0,1,false),radioModeSaved:true,widerValley:true
+   song:saveChoice(g.song,Object.keys(records).map(Number)),volume:numberIn(g.volume,0,1,false),radioModeSaved:true,widerValley:true
  };
  for(const k of ['dug','made','added','found'])data[k]=integer(g[k]);
  for(const k of ['tips','audio','music','repeatOne','songUnlocked','safeOpen','primaryCompleted','theaterEarned','devTheater','theaterNew'])data[k]=flag(g[k]??false);
  // Older exports omit these optional fields. Keep that shape on validation.
  if('moments' in g)data.moments=distinct(saveArray(g.moments,Object.keys(partyMoments).length).map(id=>saveChoice(id,Object.keys(partyMoments))));
  if('encore' in g)data.encore=flag(g.encore);
+ if('flagRaised' in g)data.flagRaised=flag(g.flagRaised);
+ if('carRead' in g)data.carRead=flag(g.carRead);
+ if('sanctuaryUnlocked' in g)data.sanctuaryUnlocked=flag(g.sanctuaryUnlocked);
+ if('carParked' in g)data.carParked=flag(g.carParked);
+ const shownCars=[...rooms,...caverns.filter(q=>q.open)].reduce((n,r)=>n+r.furn.filter(f=>f?.k==='findCar').length,0);
+ const cars=shownCars+Number(!!data.carParked)+(data.attic.findCar||0);
+ requireSave(cars<=1&&(!cars||data.collect.findCar===true));
  // Check actor positions and filled tiles against the canonical map, before swapping worlds.
  const ground=new Set();
  for(const [a,b,u,v] of paths){ground.add(idx(a/TILE,b/TILE));ground.add(idx(u/TILE,v/TILE))}

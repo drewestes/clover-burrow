@@ -8,7 +8,7 @@ function directRoute(h,x,y){
  const line=[];
  for(let i=1;i<=n;i++)line.push([h.x+round(dx*i/n),h.y+round(dy*i/n)]);
  if(n===1||line.every(q=>floor.has(idx(...q))))return line;
- const normal=regular(),walk=h.coffee>0?.125/4:.125;
+ const normal=regular(),walk=.125/walkPace(h);
  const cost=path=>path.reduce((acc,q)=>acc+(floor.has(idx(...q))?walk:.51),0);
  return cost(line)+.12<cost(normal)?line:normal
 }
@@ -23,7 +23,7 @@ let lastAim,aimCursor={},touchNote;
 function needsDig(h,x,y){
  if(!floor.has(idx(x,y)))return true;
  if(h.out||max(abs(h.x-x),abs(h.y-y))>4)return false;
- const code=[h.x,h.y,x,y,!!h.coffee,floor.size,terrainStamp].join('.');
+ const code=[h.x,h.y,x,y,walkPace(h),floor.size,terrainStamp].join('.');
  if(lastAim?.code===code)return lastAim.cut;
  const cut=directRoute(h,x,y).some(q=>!floor.has(idx(...q)));
  lastAim={code,cut};return cut
@@ -31,7 +31,7 @@ function needsDig(h,x,y){
 function intentAt(q){
  if(mode!=='dig'||lock||bubbleHit(q))return;
  const {x:u,y:v}=q,r=whichRoom(u,v);
- if(hogAt(q)||petHit(u,v))return;
+ if(hogAt(q)||petHit(u,v)||carAtSign(u,v))return;
  if(v<14){
    if(hilltop(u,v))return;
    if(inFlightSky(v))return canSteer(v)?{action:'glide',label:''}:undefined;

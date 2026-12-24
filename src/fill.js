@@ -19,7 +19,7 @@ function earthHint(){
  const undo=!!fillUndo&&mode==='dig';
  $('undoFill').hidden=!undo;
  const s=mode==='room'?(plan?.kind==='theater'?'Tap clear soil to place the theater.':'Tap open soil to build and connect.'):
-   mode==='furnish'?'Tap a glowing + to place it.':
+   mode==='furnish'?(plan?.guided?'Tap the glowing + beside the sign.':'Tap a glowing + to place it.'):
    undo?(fillUndo.keys.length===1?'Tunnel filled':fillUndo.keys.length+' sections filled'):
    fillMode?(fillHint?(screenH<511?'Hold to fill · Tap to walk':'Tap to walk · Hold and drag to fill'):''):
    G.tips&&!lock?(screenH<511?'Tap to dig · Drag to pan':screenW<720?'Tap soil to dig. Drag to look around.':'Click soil to dig  ·  Drag to look around'):'';

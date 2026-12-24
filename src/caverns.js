@@ -74,11 +74,14 @@ function discoverCaverns(h){
    q.open=true;registerCavern(q);
    // Credit any ordinary caches exposed by the opening only once.
    const before=G.stock.slice();
-   for(const n of nodes.values())if(abs(n.x-q.x)<=5&&n.y>=q.y-5&&n.y<=q.y)acquire(n.x,n.y,true);
+   for(const n of nodes.values())if(abs(n.x-q.x)<=5&&n.y>=q.y-5&&n.y<=q.y)acquire(n.x,n.y,true,h);
    const gains=G.stock.map((v,j)=>v>before[j]?'+'+(v-before[j])+' '+['acorns','wood','gems'][j]:'').filter(Boolean);
-   if(gains.length)popup(q.x*TILE,q.y*TILE+33,gains.join(' · '));
+   const small=compactScout(h);
+   if(small)pulseSupplies(G.stock.map((v,j)=>v-before[j]));
+   else if(gains.length)popup(q.x*TILE,q.y*TILE+33,gains.join(' · '));
    burst(h.x*TILE,h.y*TILE-9,22,caveDetails[q.i].color);
-   toast(names[h.id]+' found a cavern in '+bands[q.i]+'!',4);sfx('found');save()
+   if(!small||(!lock&&$('toast').hidden))toast(names[h.id]+' found a cavern in '+bands[q.i]+'!',small?2.6:4);
+   mapSound('found',h.x*TILE,h.y*TILE-9);save()
  }
 }
 function cavernAt(x,y){

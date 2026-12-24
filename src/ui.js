@@ -64,14 +64,23 @@ function stopScout(h){
  cancelJob(h);if(follow===h.id)follow=-1;
  tool();save();toast(names[h.id]+' has stopped exploring.')
 }
-const paceLabel=h=>h.job.brisk?'Slow down':'Walk faster';
-function changeTask(){
+const paceLabel=h=>h.brisk?'Slow down':'Walk faster';
+function changePace(){
+ const h=selectedHog();
+ if(!h||mode!=='dig'||h.flight)return;
+ h.brisk=!h.brisk;
+ syncSelection();save()
+}
+function toggleFollow(){
  const h=selectedHog();
  if(!h||mode!=='dig')return;
- if(h.auto){stopScout(h);return}
- if(scenic(h)){
-   h.job.brisk=!h.job.brisk;syncSelection();save()
+ if(follow===h.id)follow=-1;
+ else{
+   const q=screenHog(h);
+   cam.x=q.x;cam.y=q.y-13;camera();
+   follow=h.id
  }
+ syncSelection()
 }
 function selectHog(h,recenter=false){
  focusId=h.id;follow=-1;G.tips=false;if(recenter){let {x,y}=screenHog(h);cam.x=x;cam.y=y-16;camera()}
@@ -99,10 +108,12 @@ function panel(name,html,handler){
  $('panelNote').hidden=true;
  if(!lock)menuReturn=document.activeElement;
  $('heading').textContent=name;$('body').innerHTML=html;icons($('body'));$('body').onclick=e=>{let a=e.target.closest('button[data-go]');if(a){menuPainted=false;audioOn();handler(a.dataset.go)}};
- $('veil').hidden=false;$('veil').querySelector('.sheet').scrollTop=0;lock=true;$('close').focus({preventScroll:true})
+ $('veil').hidden=false;$('veil').querySelector('.sheet').scrollTop=0;lock=true;
+ refreshMenuScroll();$('close').focus({preventScroll:true})
 }
 function closePanel(){
  menuPress=null;if(typeof cancelMapGesture==='function')cancelMapGesture();
+ if(mountainRide)return;
  if(screening)endScreening();
  if(concertPlayer)exitEncore();
  menuPainted=false;lock=false;$('panelNote').hidden=true;$('veil').hidden=true;$('body').onclick=null;
@@ -226,9 +237,11 @@ function mapClick(u,v,fromRight=false,pressed=hogAt({x:u,y:v}),pet=petHit(u,v),w
  }
  let a=whichRoom(u,v);
  if(mode==='furnish'&&plan){
+   if(carSlotHit(u,v)){parkToyCar();return}
    if(signalHit(u,v)){tuneTheater();return}
-   if(!a){toast('Tap a glowing + inside a room.');return}
+   if(!a){toast(plan.guided?'The car fits on the + just beside the sign.':'Tap a glowing + inside a room.');return}
    let i=slotPick(a,u);if(i===undefined){toast('This room is full. Try another one.');return}
+   if(plan.k==='findCar'&&!validToyPlan()){tool();return}
    let item=fItem(plan.k);
    if(plan.from){item=plan.from.furn[plan.i];plan.from.furn[plan.i]=null}
    else if(G.attic[plan.k]){G.attic[plan.k]--;G.made++}
@@ -239,6 +252,7 @@ function mapClick(u,v,fromRight=false,pressed=hogAt({x:u,y:v}),pet=petHit(u,v),w
    }
    item.until=G.t+1.5;burst(floorX(a,i),a.y*TILE-20,18,'#ffce3a');tool();save();sfx('reward');return
  }
+ if(mode==='dig'&&carAtSign(u,v)){rideQuestion();return}
  // A room is a walking surface. The pencil and secondary gesture own the editor.
  if(a?.kind==='theater'&&(fromRight||v<a.y*TILE-6&&!pressed&&!pet)){cinemaMenu(a);return}
  const discovery=!a&&siteAt(u,v);
@@ -282,7 +296,7 @@ function family(ex=false){
  let list=G.crew.map(h=>'<div class="row crewRow" role="group" aria-label="'+names[h.id]+'">'+ic('hog'+h.id)+'<div><h2>'+names[h.id]+'</h2><small>'+status(h)+(isReading(h)?' · '+titleLine(h):'')+'</small></div>'+act(ex?(h.auto?'Stop':'Explore'):'Select','s'+h.id,!h.job)+act('Details','d'+h.id)+'</div>').join('');
  if(!ex)list+=buttons(act('Outfits','wardrobe',true),act('Visit shop','market'))+'<h2>Pets</h2>'+(G.pets.map(p=>'<div class="row petRow">'+ic(p.k)+'<div>'+friends[p.k][0]+'<small>'+p.k+'</small></div>'+(p.k==='butterfly'?act('Pet Steve','greet',true,!!p.band||!steveFriend(p)):'')+act('Details','pet-'+p.k)+'</div>').join('')||'<small>Bramble has a worm and a cicada looking for a home.</small>');
  if(!ex)list=buttons(act(G.crew.length<6?'Add roommates':'Roommates','mates',true))+list;
- if(ex)list='<p>Choose a scout to dig for supplies. Tap <b>×</b> to deselect them while they keep exploring. Tap <b>Stop</b> here or <b>Stop exploring</b> beside their name to end the search.</p>'+list;
+ if(ex)list='<p>Choose a scout to dig for supplies. Tap <b>×</b> to deselect them while they keep exploring. Tap <b>Stop</b> here or beside their name to end the search.</p>'+list;
  else list='<small>Choose a resident to direct them. Your choice sticks until you switch or tap ×.</small>'+list;
  panel(ex?'Explore':'The family',list,key=>{
    if(key==='market'){closePanel();visitShop();return}
@@ -302,7 +316,7 @@ function family(ex=false){
 }
 function member(h){
  const room=whichRoom(h.x*TILE,h.y*TILE),slot=room?.furn.findIndex((f,i)=>f&&abs(floorX(room,i)-h.x*TILE)<22);
- panel(names[h.id],'<div class="item">'+ic('hog'+h.id)+'<div><b>'+status(h)+'</b><br>'+(isReading(h)?titleLine(h)+'<br>':'')+['Loves a good novel. Eats the occasional page.','Claims the entire pantry is a single serving.','Collects rocks that look like other rocks.','She can name every butterfly in the meadow. Some of them are called Steve.','She paints the mountains from memory. They rarely sit still.','A little raccoon in a very big hurry. He has never seen the bottom of his pockets.'][h.id]+'</div></div>'+buttons(h.id>=3?act(tricks[h.id].name,'trick',true):'',act('Select','pick',h.id<3),act('Follow','follow'),scenic(h)?act(paceLabel(h),'pace',true):'',h.auto?'':act('Explore','ex'),act('Outfits','wear'),act('Visit shop','visit'),act(h.auto?'Stop exploring':'Stop','stop',h.auto,!h.job&&!h.sit&&!h.auto),h.secondBreakfast?act('Second breakfast?','breakfast'):'' ,slot>=0?act('Use '+GOODS[room.furn[slot].k][0],'item'):''),cmd=>{
+ panel(names[h.id],'<div class="item">'+ic('hog'+h.id)+'<div><b>'+status(h)+'</b><br>'+(isReading(h)?titleLine(h)+'<br>':'')+['Loves a good novel. Eats the occasional page.','Claims the entire pantry is a single serving.','Collects rocks that look like other rocks.','She can name every butterfly in the meadow. Some of them are called Steve.','She paints the mountains from memory. They rarely sit still.','A little raccoon in a very big hurry. He has never seen the bottom of his pockets.'][h.id]+'</div></div>'+buttons(h.id>=3?act(tricks[h.id].name,'trick',true):'',act('Select','pick',h.id<3),h.auto?'':act('Explore','ex'),act('Outfits','wear'),act('Visit shop','visit'),act(h.auto?'Stop exploring':'Stop','stop',h.auto,!h.job&&!h.sit&&!h.auto),h.secondBreakfast?act('Second breakfast?','breakfast'):'' ,slot>=0?act('Use '+GOODS[room.furn[slot].k][0],'item'):''),cmd=>{
    if(cmd==='trick'){performTrick(h);return}
    if(cmd==='breakfast'){
      closePanel();locate(h);h.chatter=8;toast('Pip: “But what about second breakfast?”',5);save();return
@@ -315,8 +329,7 @@ function member(h){
      beginLanding(h);tool();if(paused)pauseGame();save();return
    }
    closePanel();selectHog(h,true);
-   if(cmd==='pace'){changeTask();follow=h.id;return}
-   if(cmd==='stop'){if(h.auto){stopScout(h);return}cancelJob(h);tool()}if(cmd==='ex'){explore(h);follow=h.id}if(cmd==='follow')follow=h.id;save()
+   if(cmd==='stop'){if(h.auto){stopScout(h);return}cancelJob(h);tool()}if(cmd==='ex'){explore(h);follow=h.id}save()
  })
 }
 function bigMap(){
@@ -328,7 +341,7 @@ function supplies(){
 }
 function help(){
  save();
- panel('How to Play','<p>Help these groundhogs and their friends build their underground home. There’s no time limit.</p><p><b>Dig.</b> Tap soil, supplies or a treasure box marked with a question mark. A box opens when you step on its tile. A shovel means dig, paw prints mean walk. On touchscreens, press the ground to preview your move or drag to pan. Tap a groundhog or choose one in Family. The same one takes every order until you switch or tap ×. With no selection, your first move picks a helper. Tap an open spot to walk there. Tap an object or pet to choose Walk or an activity.</p><p><b>Fill.</b> Tap Dig to swap your shovel for a dump truck. Press and hold a tunnel, then release to fill one section or drag along it to fill several. A quick tap still walks and a quick swipe pans. Start at a dead end and leave a path home. Tap Undo to reopen the last stretch, or tap Fill to switch back to digging.</p><p><b>Room.</b> Choose a size, a room type and a finish, then tap clear soil. Tap a room’s pencil, hold in the room or right-click for activities, Jam Sesh and renovations. Build a Blank room for a clean slate. You can also find rooms under Room → Renovate.</p><p><b>Furnish.</b> Browse by room, then tap a glowing + in any room or discovered cavern. Caverns keep their natural walls. Finds holds things you dig up. Entrance has decorations for outdoors. Tap a piece to use it or rearrange the room. The piano offers a solo or a Jam Sesh. Each player has a favorite tune.</p><p><b>Above ground.</b> Tap grass or mist to walk. The mist lifts as you explore and stays gone on future visits. Tap a landmark to reread its story or order a snack. Hold on the surface to walk past an object. Tap the C’ville sign or open the journal for scenic walks or Shop to visit Bramble under the oak. Trade supplies for new furniture, pets or outfits. Watch for butterflies. Tap one to interact. You can adopt one for free and find it under Family.</p><p><b>Explore.</b> Pick a scout to search for supplies automatically. The × clears your selection while the scout keeps digging. Choose Stop in Explore or Stop exploring beside the scout’s name. Open Family and choose Add roommates to meet Kiki, Maple and Jimothy. Each needs one extra room.</p><p><b>Journal.</b> Follow the clues under Deep discoveries, then tap what you uncover. Each region has a little cavern to explore. Tap its sign to furnish it. Complete the journal to unlock more.</p><p><b>Look around.</b> Drag the ground or minimap. Pinch or scroll to zoom. The house takes you home.</p><small>WASD or arrow keys pan · 1–6 tools · N music · Space pauses · Esc cancels · Home centers · J journal · M map · H help</small><p><b>Saving.</b> Use the gear to export a dated save file, import it on another device, or start a new game. Keep a copy outside your browser before clearing site data.</p>'+buttons(act('Settings','settings'),act('Back to the burrow','back',true)),k=>k==='settings'?settingsMenu():closePanel())
+ panel('How to Play','<p>Help these groundhogs and their friends build their underground home. There’s no time limit.</p><p><b>Choose a groundhog.</b> Tap Follow to keep them in view, or drag the map to look elsewhere. Walk faster doubles that resident’s walking speed until you tap Slow down. Digging takes the same time.</p><p><b>Dig.</b> Tap soil, supplies or a treasure box marked with a question mark. A box opens when you step on its tile. A shovel means dig, paw prints mean walk. On touchscreens, press the ground to preview your move or drag to pan. Tap a groundhog or choose one in Family. The same one takes every order until you switch or tap ×. With no selection, your first move picks a helper. Tap an open spot to walk there. Tap an object or pet to choose Walk or an activity.</p><p><b>Fill.</b> Tap Dig to swap your shovel for a dump truck. Press and hold a tunnel, then release to fill one section or drag along it to fill several. A quick tap still walks and a quick swipe pans. Start at a dead end and leave a path home. Tap Undo to reopen the last stretch, or tap Fill to switch back to digging.</p><p><b>Room.</b> Choose a size, a room type and a finish, then tap clear soil. Tap a room’s pencil, hold in the room or right-click for activities, Jam Sesh and renovations. Build a Blank room for a clean slate. You can also find rooms under Room → Renovate.</p><p><b>Furnish.</b> Browse by room, then tap a glowing + in any room or discovered cavern. Caverns keep their natural walls. Finds holds things you dig up. Entrance has decorations for outdoors. Tap a piece to use it or rearrange the room. The piano offers a solo or a Jam Sesh. Each player has a favorite tune.</p><p><b>Above ground.</b> Tap grass or mist to walk. The mist lifts as you explore and stays gone on future visits. Tap a landmark to reread its story or order a snack. Hold on the surface to walk past an object. Tap the C’ville sign or open the journal for scenic walks or Shop to visit Bramble under the oak. Trade supplies for new furniture, pets or outfits. Watch for butterflies. Tap one to interact. You can adopt one for free and find it under Family.</p><p><b>Explore.</b> Pick a scout to search for supplies automatically. The × clears your selection while the scout keeps digging. Choose Stop in Explore or Stop exploring beside the scout’s name. Open Family and choose Add roommates to meet Kiki, Maple and Jimothy. Each needs one extra room.</p><p><b>Journal.</b> Follow the clues under Deep discoveries, then tap what you uncover. Each region has a little cavern to explore. Tap its sign to furnish it. Complete the journal to unlock more.</p><p><b>Look around.</b> Drag the ground or minimap. Pinch or scroll to zoom. The house takes you home.</p><small>WASD or arrow keys pan · 1–6 tools · N music · Space pauses · Esc cancels · Home centers · J journal · M map · H help</small><p><b>Saving.</b> Use the gear to export a dated save file, import it on another device, or start a new game. Keep a copy outside your browser before clearing site data.</p>'+buttons(act('Settings','settings'),act('Back to the burrow','back',true)),k=>k==='settings'?settingsMenu():closePanel())
 }
 function pieceAt(a,u,v){
  return a.furn.findIndex((f,i)=>{
@@ -354,20 +367,28 @@ function useAtFeet(){
 function syncSelection(){
  skyControls();
  const h=selectedHog();
- const label=mode==='room'?roomName(plan)+' · Cancel':mode==='furnish'?GOODS[plan.k][0]+' · Cancel':h?names[h.id]+' · '+status(h):'';
+ const active=mode==='dig'&&h,scout=active&&h.auto;
+ const label=mode==='room'?roomName(plan)+' · Cancel':mode==='furnish'?GOODS[plan.k][0]+' · Cancel':h?names[h.id]:'';
+ const detail=active?status(h):'';
  $('track').hidden=!label;
- if($('trackName').textContent!==label)$('trackName').textContent=label;
- $('useHere').hidden=!atFeet();
- const active=mode==='dig'&&h,scout=active&&h.auto,outing=active&&scenic(h);
- const task=$('trackAction'),clear=$('clearTrack');
- const action=scout?'Stop exploring':outing?paceLabel(h):'';
- const hint=!active?'Cancel placement':scout?'Deselect · keep exploring':outing?'Deselect · keep walking':'Deselect';
+ if($('trackLabel').textContent!==label)$('trackLabel').textContent=label;
+ if($('trackStatus').textContent!==detail)$('trackStatus').textContent=detail;
+ $('trackStatus').hidden=!detail;
+ $('useHere').hidden=!!scout||!atFeet();
+ $('trackStop').hidden=!scout;
+ const task=$('trackAction'),clear=$('clearTrack'),camButton=$('trackFollow');
+ const hint=!active?'Cancel placement':scout?'Deselect · keep exploring':h.job?'Deselect · keep walking':'Deselect';
  if(clear.dataset.hint!==hint){clear.dataset.hint=hint;clear.setAttribute('aria-label',hint)}
- task.hidden=!action;
- if(action&&task.textContent!==action){
-   task.textContent=action;task.classList.toggle('scout',!!scout);
-   task.dataset.hint=scout?'End this scout’s search':h.job.brisk?'Return to a stroll':'Pick up the pace for this walk'
- }
+ task.hidden=!active||!!h.flight;
+ camButton.hidden=!active;
+ if(!active)return;
+ const following=follow===h.id,verb=following?'Following':'Follow';
+ if(camButton.textContent!==verb)camButton.textContent=verb;
+ camButton.setAttribute('aria-pressed',String(following));
+ camButton.dataset.hint=(following?'Stop following ':'Follow ')+names[h.id];
+ if(task.textContent!==paceLabel(h))task.textContent=paceLabel(h);
+ task.setAttribute('aria-pressed',String(!!h.brisk));
+ task.dataset.hint=h.brisk?'Return to a stroll':'Double walking speed for '+names[h.id]
 }
 function pencilAt(r){if(r.kind==='cavern')return [r.x*TILE+75,r.y*TILE-81];return [r.x*TILE+half(r)-13,r.y*TILE-ht(r)+9]}
 function pencilHit(r,u,v){

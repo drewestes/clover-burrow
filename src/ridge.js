@@ -67,6 +67,49 @@ function mountain(x0,x1){
     const u=MONTICELLO_X+r.n(-87,83);e(u,-25+r.n(-5,5),9,6,r.pick(['#558c30','#4b873d','#6fa334']))
   }
 }
+// The flag moves independently of the cached roof and the day/night wash.
+// Keep the pole inside the hilltop's touch bounds and below the top HUD.
+let flagLift=0;
+function toggleMonticello(){
+ G.flagRaised=!G.flagRaised;
+ save()
+}
+function drawMonticelloFlag(dusk){
+ if(!onScreen(MONTICELLO_X+30,-61,32))return;
+ const raised=flagLift*flagLift*(3-2*flagLift);
+ const mast=MONTICELLO_X+22;
+ const reel=-45-30*raised;
+ at(mast,0,()=>{
+   b(-1,-76,3,33,dusk>.55?'#383146':'#635150');
+   b(0,-76,1,33,dusk>.55?'#dfbd86':'#fff4cd');
+   b(-2,-45,5,3,'#53424a');b(-2,-45,5,1,'#dcaa66');
+   e(0,-77,2,2,'#66432d');e(0,-77,1,1,light);p(0,-78,white);
+   if(raised<=0)return;
+   const wind=time*3.1;
+   const unfurl=min(1,raised*1.55);
+   const width=round(25*unfurl);
+   const height=min(13,round(30*raised));
+   if(!width||!height)return;
+   // Each column follows the halyard with a little delay. A second,
+   // faster ripple curls the hem. The hoist stays fixed to the pole.
+   for(let i=0;i<width;i++){
+     const u=i/width,phase=wind-u*5.8;
+     const y=round(reel+u*(1.85*sin(phase)+.78*sin(phase*1.8+.4)+1.4*(1-unfurl)));
+     const x=i+1;
+     const shade=cos(phase-.4)*.75+.25*sin(phase*1.9)-.64*dusk;
+     const red=shade>.38?'#f45146':shade>-.45?'#cc293c':'#98243c';
+     const cream=shade>.38?'#fff9df':shade>-.45?'#ffefd1':'#ddd2cf';
+     b(x,y-1,1,height+2,'#4423389c');
+     for(let j=0;j<height;j++){
+       const row=fl(j*13/height);
+       const canton=i<10&&row<7;
+       const stars=row%2===1&&i%3===(row===3?2:1);
+       p(x,y+j,canton?(stars?'#fffde6':shade>0?'#274e8a':'#1d3269'):row%2?cream:red)
+     }
+   }
+   b(1,reel,1,height,'#fff3c55c')
+ })
+}
 function ridgeWindows(x,w){
  // A few lit rooms up on the hill, aligned to the windowpanes.
  if(x<MONTICELLO_X+44&&x+w>MONTICELLO_X-44)at(MONTICELLO_X,0,()=>{
@@ -186,8 +229,8 @@ function drawVisitors(){
 // Neighbors along the hillside path.
 const BANK=110,VEVERKA=-13;
 const walks=[
- [-117,'To Shenandoah',"This way to the mountains... but it's too far to walk for these fluffy little legs.",shenandoah,54,52],
- [-91,'Crozet depot','The conductor accepts acorns.',depot,68,70],
+ [-117,'To Shenandoah',"This way to the mountains... but it's too far to walk for these fluffy little legs. If only we had a car.",shenandoah,54,52],
+ [-91,'Crozet depot','The conductor accepts acorns, but Pip prefers to drive – to feel the wind in his fur.',depot,68,70],
  [-32,'The Rotunda','Thomas would like a library card.',rotunda,67,85],
  [36,'Apple Stand','Fresh apples from Carter Mountain. Homer counted the apples. Twice.',appleStand,82,89],
  [64,'Michie Tavern','The cornbread is still warm. Pip knows the shortest route to the kitchen.',tavern,87,84],
@@ -270,12 +313,12 @@ function walkSights(lo,hi){
  walks.forEach(([u,name,quip,draw])=>{let x=u*TILE;if(u!==BANK&&x>lo-115&&x<hi+115)at(x,-3,draw)})
 }
 
-// Exploration on the ridge is independent of the tunnels. A walk always starts
-// at the ladder, so the visited tiles form one continuous trail.
+// The ridge has its own visibility bounds, independent of the tunnels.
 // The initial clearing includes both full tree crowns.
 const clearing={left:-356,right:416};
 const horizon={...clearing};
 function resetSkyline(){
+  flagLift=G.flagRaised?1:0;
   Object.assign(horizon,clearing);
   for(const x of G.trail)extendSkyline(x)
 }
@@ -283,7 +326,10 @@ function extendSkyline(x){
   horizon.left=min(horizon.left,(x-6)*TILE);
   horizon.right=x>=BANK-1?R:max(horizon.right,(x+6)*TILE)
 }
-function beyondHome(x){return x<horizon.left||x>horizon.right}
+// A player can find the parking spot before walking west. Open a small
+// clearing around it without crediting every stop along the route.
+function roadsideEdge(){return G.carParked||placingCar()?carBayX+114:L}
+function beyondHome(x){return (x<horizon.left&&(x<=L||x>roadsideEdge()))||x>horizon.right}
 let ridgeVeil;
 function makeRidgeVeil(){
  // Opaque illustrated mist blocks actual scenery, including the far skyline.
@@ -321,19 +367,25 @@ function drawRidgeVeil(x,y,w){
  for(const dir of [-1,1]){
    const edge=dir<0?horizon.left:horizon.right;
    if(dir<0?x>=edge:x+w<=edge)continue;
-   const far=dir<0?L:R;
+   const far=dir<0?roadsideEdge():R;
+   if(dir<0&&(far>=edge||x+w<far))continue;
    for(let j=0;j<5;j++){
-     c.save();c.beginPath();c.moveTo(far,-205);
+     c.save();c.beginPath();
+     const clearing=dir<0&&far>L;
+     c.moveTo(clearing?far+j*8:far,-205);
      for(let row=-205;row<=12;row+=2){
        const drift=9+4*sin(row*.125+dir)+3*cos(row*.197)+sin(row*.32);
        c.lineTo(edge+dir*round(drift+j*13),row);
      }
-     c.lineTo(far,12);c.closePath();c.clip();c.globalAlpha=[.12,.23,.41,.66,1][j];
+     if(clearing){
+       for(let row=12;row>=-205;row-=2)c.lineTo(far+j*8+round(5*sin(row*.13)+3*cos(row*.24)),row)
+     }else c.lineTo(far,12);
+     c.closePath();c.clip();c.globalAlpha=[.12,.23,.41,.66,1][j];
      c.drawImage(ridgeVeil,L,-205);c.restore()
    }
    // A fixed glint at the edge invites the next walk.
    let u=edge+dir*78;
-   if(u>L+17&&u<R-17&&u>=x-15&&u<=x+w+15){
+   if(u>L+17&&u<R-17&&(dir>0||u>far+35)&&u>=x-15&&u<=x+w+15){
      at(u,-38+sin(time*1.3)*1.5,()=>{
        e(0,0,10,10,'#514971ad');e(0,-1,9,9,'#847eaaa6');
        sprite(-4,-7,['..11111..','.1111111.','.11...11.','......11.','.....111.','...1111..','...11....','...11....','.........','...11....','...11....'],{1:'#f4e6c6'})

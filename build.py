@@ -11,7 +11,7 @@ BASE = Path(__file__).resolve().parent
 SRC = BASE / "src"
 SCRIPTS = """paint furniture land rooms sim icons ridge neighbors activities extensions
 valley music render ui playroom residents outdoors keepsakes picturehouse briar hearth
-caverns kitchen intent heavens flight steve ensemble saves fill encore main""".split()
+caverns kitchen intent heavens flight steve ensemble saves fill encore drive roadtrip main""".split()
 TRACKS = """porch jig waltz slow galliard chopsticks joy morning kiki maple jimothy
 cardinal0 cardinal1 cardinal2 briar lanterns guitar drums bleat jam""".split()
 # The short, timing-sensitive calls are always ready, even on a slow connection.
@@ -67,6 +67,19 @@ def build(offline=False):
     code = "\n".join((SRC / (name + ".js")).read_text(encoding="utf-8") for name in SCRIPTS)
     for tag, name in [("BEAK_TIMING", "beaks"), ("PIANO_KEYS", "keys")]:
         code = code.replace(f"/*{tag}*/[]", (SRC / "radio" / (name + ".json")).read_text(encoding="utf-8"))
+    # Companion files stay out of the initial download on Pages. The offline game
+    # carries the exact same trip, music and sound effects inside its single file.
+    for tag, filename in [("MOUNTAIN_MUSIC","media/mountain-breeze.mp3"), ("TOY_MOTOR","media/toy-motor.mp3"), ("PIP_BITE","media/pip-bite.mp3"), ("PIP_SIGH","media/pip-sigh.mp3"), ("PIP_TURN","media/pip-turn.png"), ("SCENERY_PAGE","shenandoah.html")]:
+        asset = BASE / "docs" / filename
+        if not asset.is_file():
+            raise FileNotFoundError(asset)
+        if offline:
+            data = encoded(asset)
+            if filename.endswith(".mp3"):
+                data = "data:audio/mpeg;base64," + data
+            elif filename.endswith(".png"):
+                data = "data:image/png;base64," + data
+            code = code.replace("/*" + tag + "*/null", json.dumps(data))
     tapes = []
     for name in TRACKS:
         path = SRC / "radio" / (name + ".mp3")

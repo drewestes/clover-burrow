@@ -40,10 +40,11 @@ function visitLandmark(stop,guest){
   const [x,name,story]=stop;
   let h=guest||selectedHog()||G.crew.find(a=>!a.job&&a.out&&a.y===0&&abs(a.x-x)<2)||worker(x,0);
   const here=!h.flight&&!h.job&&h.out&&h.y===0&&abs(h.x-x)<2;
+  if(x===-117&&here&&!G.carRead){G.carRead=true;save()}
   let item=refreshments[x];
   const soaking=here&&item?.[2]==='sauna'&&h.activity==='sauna'&&h.sit>0;
   const cost=item?[item[1],0,0]:null;
-  let html='<div class="item">'+ic('hog'+h.id)+'<div>'+story+'</div></div>';
+  let html='<div class="item">'+ic('hog'+h.id)+'<div>'+(x===-117&&G.carParked?'A little silver car is waiting by the sign.':story)+'</div></div>';
   if(here&&item)html+=wallet()+'<p>For '+names[h.id]+'</p>';
   html+=buttons(here?(item?act(soaking?'Relaxing…':item[0]+pay(cost),'buy',true,soaking||!afford(cost)):''):act('Walk here with '+names[h.id],'go',true),
     act('Scenic walks','walks'),act('Walk home','home'),act('Back','exit'));
@@ -79,7 +80,7 @@ function valleyNeighbor(u,v){
 }
 function hilltop(u,v){
  if(abs(u-182)<=33&&v>=-91&&v<-59)return 'Carter Mountain';
- if(abs(u-MONTICELLO_X)<=44&&v>=-78&&v<-44)return 'Monticello';
+ if(u>=MONTICELLO_X-46&&u<=MONTICELLO_X+49&&v>=-81&&v<-40)return 'Monticello';
 }
 function inspectSurface(u,v){
  const who=valleyNeighbor(u,v),stop=landmarkAt(u,v);
@@ -91,13 +92,14 @@ function inspectSurface(u,v){
    if(night()>=.2){rememberParty('fireworks');lightOrchard()}
    return true
  }
- if(who==='Monticello')return true;
+ if(who==='Monticello'){toggleMonticello();return true}
  panel(who,'<p>“One acorn for every groundhog that passes my tree. Yes, even on the way back!”</p>'+buttons(act('Back','back')),closePanel);
  return true
 }
 function surfaceHint(x,y){
  if(beyondHome(x))return 'Walk into the mist';
  const hill=hilltop(x,y);
+ if(hill==='Monticello')return 'Monticello · '+(G.flagRaised?'Lower':'Raise')+' the flag';
  if(hill)return hill;
  if(wildWing(x,y))return 'Butterfly · Tap to interact';
  if(selectedHog()&&y>=onTrail(x)-3)return 'Walk here';
@@ -111,13 +113,13 @@ function plaque(x,y,msg,width,color='#275157'){
    c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff2bd';c.font='10px Clover,monospace';c.fillText(msg,0,0,width-4)
  })
 }
-function shenandoah(){
- board(-3,-35,7,39);plaque(3,-34,'To Shenandoah',84);
+function shenandoah(extraPost=0){
+ board(-3,-35,7,39+extraPost);plaque(3,-34,'To Shenandoah',84);
  poly([-53,-35,-38,-45,-38,-24],ink);
  poly([-51,-35,-39,-43,-39,-26],'#ffbc43');
  poly([-48,-35,-39,-41,-39,-29],'#275157');
  path([-41,-38,-45,-35,-41,-32],white,2);
- for(let i of [-1,1])leaf(i*3,1,i)
+ for(let i of [-1,1])leaf(i*3,1+extraPost,i)
 }
 function riverSign(){
  board(-31,-28,7,31);plaque(-29,-29,'Rivanna River',80,'#1b536c');
@@ -351,12 +353,13 @@ function drawValley(){
  }
 }
 function valleyStep(dt){
+ flagLift=clamp(flagLift+dt*(G.flagRaised ? .78 : -.89),0,1);
  yardStep(dt);
  for(let d of drops){
     const before=d.age;d.age+=dt;
     if(before<.6&&d.age>=.6){
       popup(d.land,-38,'Veverka  +1');burst(d.land,-10,5,'#ffd555');
-      if(onScreen(d.land,-8))sfx('reward')
+      if(onScreen(d.land,-8,0))sfx('reward')
     }
  }
  drops=drops.filter(d=>d.age<.96);

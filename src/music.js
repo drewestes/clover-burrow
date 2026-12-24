@@ -6,21 +6,32 @@
 // The fourth record is Drew Estes’ original recording, earned at the piano.
 // The hosted game requests recordings as needed. Only the active mix and the next cue
 // being prepared are decoded, never the whole soundtrack at launch.
-const records=[
- {name:'Peaches on the Porch',style:'Country swing · guitar & piano'},
- {name:'Wiggles’ Wee Jig',style:'Scottish folk · fiddle & pipes'},
- {name:'Waltz at Monticello',style:'Chamber waltz · piano & strings'},
- {name:'Slow My Breathing (Instrumental)',style:'Drew Estes'},
- {name:'Galliard of Gdansk',style:'Briar Hollow · fiddle & pipes'}
-];
-// Record IDs stay fixed even if the theater is unlocked before the first jam.
-const jamCue=19, flightCue=15;
-const radioKeys=()=>[0,1,2,...(G.songUnlocked?[3]:[]),...(G.theaterEarned?[4]:[])];
+// 5–10 are piano cues. Preserve the cue IDs through jam (19) and
+// share the trip's recording instead of adding a second copy to radioTapes.
+const firstPianoCue=5,flightCue=15,jamCue=19,sanctuaryKey=20;
+const records={
+ 0:{name:'Peaches on the Porch',style:'Country swing · guitar & piano'},
+ 1:{name:'Wiggles’ Wee Jig',style:'Scottish folk · fiddle & pipes'},
+ 2:{name:'Waltz at Monticello',style:'Chamber waltz · piano & strings'},
+ 3:{name:'Slow My Breathing (Instrumental)',style:'Drew Estes'},
+ 4:{name:'Galliard of Gdansk',style:'Briar Hollow · fiddle & pipes'},
+ [sanctuaryKey]:{name:'Sanctuary',style:'For all who seek wonder.'}
+};
+const isRecord=key=>Number.isInteger(key)&&!!records[key];
+const radioKeys=()=>[0,1,2,...(G.songUnlocked?[3]:[]),...(G.theaterEarned?[4]:[]),
+ ...(G.sanctuaryUnlocked===true?[sanctuaryKey]:[])];
+function unlockSanctuary(){
+ // Only the first visible frame of the overlook earns this record.
+ // Leave the current record, repeat mode and mute preference alone.
+ if(G.sanctuaryUnlocked===true)return;
+ G.sanctuaryUnlocked=true;
+ save()
+}
 function nextRecord(key){
  const keys=radioKeys();
  return keys[(keys.indexOf(key)+1)%keys.length]
 }
-const recordLevel=k=>G.volume*(k===3?.46:.62);
+const recordLevel=k=>G.volume*(k===3?.46:k===sanctuaryKey?.90:.62);
 const pianoScores=/*PIANO_KEYS*/[];
 const soloTitles=['Chopsticks','Ode to Joy','Morning Mood','Butterfly Waltz','Sap Moon Nocturne','The Trash Can Rag'];
 const soloIndex=h=>[2,1,0,3,4,5][h.id];
@@ -28,7 +39,7 @@ const radioTapes=/*INLINE_MIXES*/[];
 let jukebox=null,prepared=null,bandUntil=0,recordPosition=0,lastRecord=-1,musicFailure=false;
 function prepareTrack(key){
  if(prepared?.key===key)return prepared;
- const tape=prepared={key,ready:false},recording=radioTapes[key];
+ const tape=prepared={key,ready:false},recording=key===sanctuaryKey?{url:mountainTrack}:radioTapes[key];
  // An earlier request may finish after a track change. Only the current
  // selection is allowed to start playback or display a connection error.
  const failed=()=>{
@@ -60,7 +71,7 @@ function stopScore(fade=.09){
  let j=jukebox;if(!j)return;
  jukebox=null;
  const now=ac.currentTime;
- if(j.key<records.length){lastRecord=j.key;recordPosition=max(0,now-j.start)%j.duration}
+ if(isRecord(j.key)){lastRecord=j.key;recordPosition=max(0,now-j.start)%j.duration}
  const vol=j.bus.gain;
  vol.cancelScheduledValues(now);vol.setTargetAtTime(0,now,fade*.22);
  j.source.stop(now+fade+.02)
@@ -68,7 +79,8 @@ function stopScore(fade=.09){
 function startScore(tape){
  const key=tape.key,now=ac.currentTime;
  const fade=key===flightCue?.029:jukebox?.key===flightCue?.44:
-   key>=records.length&&key!==jamCue?.045:key===jamCue||jukebox?.key>=records.length?.14:.32;
+   !isRecord(key)&&key!==jamCue?.045:
+   (key===jamCue||(jukebox&&!isRecord(jukebox.key)))?.14:.32;
  stopScore(fade);
  const player=soloist();
  const flight=kikiFlight(),elapsed=flight?.t||0;
@@ -77,9 +89,9 @@ function startScore(tape){
  const longNight=key===flightCue&&(flight?.land?.dawn??flight?.end)>tape.sound.duration;
  const cueOffset=longNight&&elapsed>=56?8+(elapsed-8)%48:elapsed;
  // Keep the attack if decoding finished a few frames after lift-off.
- const pos=key===flightCue?(elapsed<.28?0:min(cueOffset,tape.sound.duration-.02)):key===14&&screening?min(screening.elapsed,tape.sound.duration-.01):player?clamp(player.duration-player.sit,0,tape.sound.duration-.01):lastRecord===key&&key<records.length?recordPosition:0;
+ const pos=key===flightCue?(elapsed<.28?0:min(cueOffset,tape.sound.duration-.02)):key===14&&screening?min(screening.elapsed,tape.sound.duration-.01):player?clamp(player.duration-player.sit,0,tape.sound.duration-.01):lastRecord===key&&isRecord(key)?recordPosition:0;
  const source=ac.createBufferSource(),bus=ac.createGain();
- source.buffer=tape.sound;source.loop=key<records.length||key===jamCue||longNight;
+ source.buffer=tape.sound;source.loop=isRecord(key)||key===jamCue||longNight;
  if(longNight){source.loopStart=8;source.loopEnd=56}
  // Peaches has the same 144 ms of overlap on either side of its 72 bars.
  // Both cuts sit inside the recording even if the decoder keeps MP3 padding.
@@ -94,7 +106,7 @@ function startScore(tape){
  prepared=null
 }
 function wakeMusic(){
- if(!ac||concertPlayer)return;
+ if(!ac||concertPlayer||mountainRide)return;
  if(screening){
    if(ac.state!=='running'||document.hidden||screening.paused||!G.music||musicFailure){stopScore();return}
    if(jukebox?.key!==14){
@@ -155,6 +167,27 @@ function playTogether(seconds){bandUntil=G.t+seconds;wakeMusic()}
 function recordCover(el,k){
  el.width=el.height=44;
  paint(el,()=>{
+   if(k===sanctuaryKey){
+     // A tiny view of the same overlook, just before the turn.
+     b(0,0,44,44,grad(0,24,['#724877','#ed7b6a','#ffcd79','#ffe4a4']));
+     b(0,8,12,1,'#ffbf7e');b(5,9,14,1,'#ffa46d');b(32,5,12,1,'#f78767');
+     e(29,14,7,7,'#ffcd78');e(29,14,5,5,'#fff6bd');
+     for(let i=0;i<3;i++)for(let x=0;x<44;x++){
+       const y=round(20+5*i+sin(.18*x+i*3)*3+sin(.55*x+i));
+       b(x,y,1,44-y,['#bd6874','#754771','#3b345d'][i])
+     }
+     for(const [x,y] of [[2,14],[7,22],[41,18],[37,24]]){
+       b(x,y,1,44-y,'#241f40');
+       for(let i=1;i<16;i++)b(x-fl(i/4),y+i,1+2*fl(i/4),1,'#241f40')
+     }
+     e(21,44,27,8,'#271e39');
+     e(20,36,5,5,'#542439');e(20,36,4,4,'#94402a');
+     b(15,32,11,2,'#88a63b');b(13,34,5,2,'#629432');
+     for(let x of [16,24])e(x,25,2,2,'#733129');
+     e(20,28,6,4,'#672829');e(20,27,5,4,'#bc562e');e(21,26,4,2,'#e18a38');
+     b(20,20,1,4,'#333027');b(17,19,3,2,'#526a33');b(21,18,3,2,'#95bc35');
+     return
+   }
    const bg=[['#d96742','#ffce78'],['#408baa','#ffe8b6'],['#2b305e','#a58bb4'],['#813d66','#ff9761'],['#21365b','#7ac2ab']][k];
    b(0,0,44,44,grad(0,38,bg));
    e(29,12,7,7,k===2?'#ffe9c4':'#ffe896');
@@ -243,7 +276,7 @@ function musicMenu(){
  $('volume').onchange=save
 }
 
-const soloCue=h=>h.activity==='guitar'?16:h.activity==='drums'?17:5+soloIndex(h);
+const soloCue=h=>h.activity==='guitar'?16:h.activity==='drums'?17:firstPianoCue+soloIndex(h);
 function soloist(){
  return G.crew.find(h=>h.sit&&(h.activity==='piano'||playedPiece(h.activity))&&!h.quiet)
 }

@@ -366,16 +366,67 @@ button:disabled{filter:saturate(.4);cursor:default;opacity:.55}
 #trackAction,#useHere{min-height:33px;padding:6px 9px 8px;border-radius:4px;background:#6c361f;color:#fff2b9}
 #clearTrack{font-size:21px;width:34px;min-height:33px}
 #trackAction{background:#20533f;color:#fff7c4;text-shadow:0 1px #17372e}
-#trackAction.scout{background:#8c3521}
+#trackName{flex-direction:column;align-items:flex-start;text-align:left;line-height:1.1;overflow-wrap:anywhere}
+#trackStatus{font:14px/1.12 Rounded,sans-serif;color:#683b29;margin-top:2px}
+#trackLabel,#trackStatus{max-width:100%}
+#track :is(#trackFollow,#trackAction,#trackStop,#useHere){
+ min-height:38px;flex:none;justify-content:center;margin-left:3px;padding:6px 9px 8px;
+ border-radius:5px;box-shadow:inset 0 2px #fff3be38,inset 0 -3px #2b101845;
+ color:#fff6c7;text-shadow:0 1px #291516
+}
+#trackFollow{background:#594031}
+#trackFollow[aria-pressed=true]{background:#275371}
+#trackAction[aria-pressed=true]{background:#265448}
+#trackStop{background:#90331d}
+#trackStop span{white-space:pre}
+#clearTrack{flex:none}
+@media(max-width:1380px){#track:has(#trackFollow:not([hidden])){top:calc(var(--top) + var(--bar) + 8px)}}
+@media(max-width:715px),(max-height:510px){
+ #track{padding:2px 3px 4px}
+ #trackName{min-width:52px;padding:4px 5px 6px}
+ #trackStatus{font-size:12px}
+ #track :is(#trackFollow,#trackAction,#trackStop,#useHere){font-size:12px;padding-inline:7px}
+ #trackStop span{display:none}
+ #clearTrack{width:30px}
+}
+@media(max-width:589px) and (min-height:511px){
+ #track:has(#trackFollow:not([hidden])){
+   top:auto;left:calc(50% - var(--bar)*.5 - 3px);transform:translateX(-50%);
+   width:max-content;max-width:calc(100% - var(--left) - var(--right) - var(--bar) - 5px)
+ }
+ #track:has(#trackFollow:not([hidden])) #trackName{min-width:67px}
+ #trackLabel{overflow-wrap:normal}
+ body:has(#hint:not([hidden])) #track:has(#trackFollow:not([hidden])){top:calc(var(--top) + var(--bar) + 8px);left:var(--left);transform:none;bottom:auto;max-width:calc(100% - 62px)}
+}
+@media(max-width:389px){
+ #track :is(#trackFollow,#trackAction,#trackStop,#useHere){font-size:11px;padding-inline:5px}
+ #clearTrack{width:26px}
+}
+@media(max-width:400px){
+ #track :is(#trackFollow,#trackAction,#trackStop,#useHere){padding-inline:4px}
+}
+@media(max-width:359px){
+ #track:has(:is(#trackStop,#useHere):not([hidden])) #trackStatus{display:none}
+ #track:has(#trackFollow:not([hidden])) #trackName{min-width:54px;padding-inline:2px}
+ #track:has(:is(#trackStop,#useHere):not([hidden])) #trackAction{width:51px;white-space:normal}
+}
+@media(max-height:510px) and (min-width:561px) and (max-width:589px){
+ #nav{bottom:var(--bot)}
+}
+@media(max-height:510px) and (min-width:561px){
+ #track:has(#trackFollow:not([hidden])){
+   top:auto;bottom:calc(var(--bot) + 90px);left:max(55%,315px);transform:translateX(-50%);width:max-content
+ }
+ body:has(#hint:not([hidden])) #track:has(#trackFollow:not([hidden])){top:calc(var(--top) + var(--bar) + 8px);left:var(--left);transform:none;bottom:auto}
+}
+
 /* Leave a column clear for the map controls and the radio. */
 @media(max-width:589px){
  #track{max-width:calc(100% - var(--left) - var(--right) - var(--bar) - 5px)}
  #trackName{text-wrap:balance}
 }
 @media(max-width:350px){#trackName{font-size:12px;padding-inline:3px}}
-@media(min-width:1120px) and (max-width:1380px){
- #track:has(#trackAction:not([hidden])){top:calc(var(--top) + var(--bar) + 8px)}
-}
+
 @media(max-width:400px){#trackAction{font-size:12px;padding-inline:6px}}
 #game{-webkit-touch-callout:none;touch-action:none}
 #body .choices.furnishPages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:3px 0 9px;gap:5px}
@@ -603,6 +654,31 @@ button:disabled{filter:saturate(.4);cursor:default;opacity:.55}
  @keyframes stepHome{from{opacity:0;transform:translateY(8px)}}
 }
 @media(max-width:360px){#body .record:has(.encoreButton){gap:5px}#body .record:has(.encoreButton) .cover{display:none}}
+/* The signboard belongs to the menu. Amber controls remain distinct from the title. */
+#veil:not(.cinema) .head{
+ background:linear-gradient(180deg,#743c26,#50241c);
+ color:#fff5c9;box-shadow:inset 0 3px #ae6740,inset 0 -3px #3b1d1b;
+ border-bottom:3px solid #e59842;padding:8px 10px 9px 15px
+}
+#heading{font:clamp(22px,5.6vw,29px)/1.17 Clover,monospace;text-shadow:0 3px #351616;overflow-wrap:anywhere}
+#close{color:#412014;flex:none;width:39px;height:39px}
+#panelNote{top:var(--heading-height,59px)}
+#scrollMore{
+ flex:none;align-self:stretch;justify-content:center;gap:10px;padding:7px 6px 8px;min-height:36px;
+ color:#fff1b0;background:#58291d;border:2px solid #39191a;border-top:0;border-radius:0 0 5px 5px;
+ font:14px/1.16 Clover,monospace;text-shadow:0 2px #270f12
+}
+#scrollMore svg{color:#ffc246}
+#scrollMore.up svg{transform:rotate(180deg)}
+#scrollMore:hover{background:#67321f}
+#veil.cinema #scrollMore{display:none}
+@media(max-height:510px){
+ #veil:not(.cinema) .panel{max-height:calc(100dvh - 18px);padding-block:6px 9px}
+ #veil:not(.cinema) .head{padding-block:4px 5px}
+ #heading{font-size:21px}
+ #close{width:34px;height:34px}
+ #scrollMore{min-height:32px;padding-block:5px 6px;font-size:13px}
+}
 </style></head>
 <body><main id="burrow">
 <canvas id="heavens" hidden aria-hidden="true"></canvas>
@@ -640,11 +716,15 @@ button:disabled{filter:saturate(.4);cursor:default;opacity:.55}
  <button class="key" id="plus" data-hint="Zoom in" aria-label="Zoom in"><canvas data-i="plus"></canvas></button>
  <button class="key" id="minus" data-hint="Zoom out" aria-label="Zoom out"><canvas data-i="minus"></canvas></button>
 </div>
-<div class="float frame" id="track" hidden><button id="trackName"></button><button id="trackAction" data-hint="" hidden></button><button id="useHere" hidden>Use</button><button id="clearTrack" data-hint="Deselect" aria-label="Deselect">×</button></div>
+<div class="float frame" id="track" hidden><button id="trackName"><span id="trackLabel"></span><span id="trackStatus"></span></button>
+<button id="trackFollow" data-hint="Follow" hidden>Follow</button>
+<button id="trackAction" data-hint="Walk faster" hidden>Walk faster</button>
+<button id="trackStop" aria-label="Stop exploring" data-hint="Stop exploring" hidden>Stop<span> exploring</span></button><button id="useHere" hidden>Use</button><button id="clearTrack" data-hint="Deselect" aria-label="Deselect">×</button></div>
 <div class="float" id="hint" hidden><span id="hintText" role="status"></span><button id="undoFill" class="action" hidden>Undo</button><button class="dismiss" id="closeHint" aria-label="Dismiss hint">×</button></div>
 <button class="float frame" id="paused" hidden><span class="pauseCross" aria-hidden="true">×</span>Paused<small>Tap to resume</small></button>
 <div id="tip" hidden></div>
-<div id="veil" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><div class="sheet"><div class="head"><h1 id="heading"></h1><button id="close" class="key" aria-label="Close">×</button></div><div id="panelNote" hidden><span role="status" id="panelText"></span><button class="dismiss" id="closeNote" aria-label="Dismiss message">×</button></div><div id="body"></div></div></section></div>
+<div id="veil" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><div class="sheet"><div class="head"><h1 id="heading"></h1><button id="close" class="key" aria-label="Close">×</button></div><div id="panelNote" hidden><span role="status" id="panelText"></span><button class="dismiss" id="closeNote" aria-label="Dismiss message">×</button></div><div id="body"></div></div>
+<button id="scrollMore" aria-controls="body" hidden><span>Scroll for more</span><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 1h3v2h2v2h2V3h2V1h3v3h-2v2H9v2H5V6H3V4H1z" fill="currentColor"/></svg></button></section></div>
 <div class="float frame" id="toast" hidden><div id="toastText" role="status"></div><button class="dismiss" id="closeToast" aria-label="Dismiss message">×</button></div>
 </main>
 
@@ -1474,7 +1554,7 @@ function loadGame(reset=false,incoming=null){
  G.song??=0;G.music??=G.audio;G.volume??=.46;
  focusId=G.crew.some(h=>h.id===G.focusId)?G.focusId:-1;
  resetValley();
- G.crew.forEach(h=>{h.outfit??='scarf';unpackOutfit(h);if(h.sit)h.duration??=h.sit;h.out??=h.y===0});
+ G.crew.forEach(h=>{if(h.job?.brisk){h.brisk=true;delete h.job.brisk}h.outfit??='scarf';unpackOutfit(h);if(h.sit)h.duration??=h.sit;h.out??=h.y===0});
  if(G.encore)partyCostume(); // Early party saves predate the wardrobe rewards.
  G.crew.forEach(h=>{if(h.job?.build){h.job.build.kind??='den';h.job.build.paint??='oak'}});
  G.rooms.forEach(r=>{
@@ -1524,12 +1604,28 @@ function nodeAt(x,y){
  }
  return n
 }
+// On phones, keep routine exploration feedback in the existing supply bar.
+function compactScout(h){
+ return !!h?.auto&&(screenW<720||screenH<=510||typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches)
+}
+function pulseSupplies(q){
+ for(let i=0;i<3;i++)if(q[i]>0){
+   const el=$('c'+i).parentElement;
+   el?.animate?.([{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:610,easing:'ease-out'})
+ }
+}
+function mapSound(type,x,y){
+ sfx(type,!view.w||onScreen(x,y,0)?1:.18)
+}
 function acquire(x,y,quiet=false,h=null){
  let key=idx(x,y),n=nodes.get(key);if(!n)return;
+ const small=compactScout(h);
  if(n.t==='safe'){
    changedNodes.add(n);nodes.delete(key);G.safeSpot=null;collectItem('safe');
-   burst(x*TILE,y*TILE-12,26,light);sfx('found');
-   toast('Mysterious Safe found! Place it in a room from Furnish → Finds.',6);return
+   burst(x*TILE,y*TILE-12,26,light);mapSound('found',x*TILE,y*TILE-12);
+   if(small)toast('Mysterious Safe · Furnish → Finds',3);
+   else toast('Mysterious Safe found! Place it in a room from Furnish → Finds.',6);
+   return
  }
  let r=rng(seed(x,y,224)),t=n.t,q={grove:[20,0,3],geode:[0,0,12],fossil:[40,4,3],nuts:[r.n(12,20),0,0],logs:[0,r.n(8,14),0],snacks:[8,0,0],caps:[5,0,1],gem:[0,0,r.n(3,6)],purple:[0,0,7],coral:[0,0,9],chest:[25,10,4]}[t];
  changedNodes.add(n);nodes.delete(key);G.taken.push(key);adjust(q,1);
@@ -1538,18 +1634,32 @@ function acquire(x,y,quiet=false,h=null){
  if(t==='chest'){
    const i=G.found++,find=awards[i];
    if(find)collectItem('find'+i);
+   const bonus=G.found===3&&!G.collect.findCar;
+   if(bonus)collectItem('findCar');
+   if(small&&!bonus){
+     pulseSupplies(q);
+     if(find&&!lock&&$('toast').hidden)toast(names[h.id]+' found '+find[0]+'!',2.4);
+     mapSound('found',x*TILE,y*TILE-8);return
+   }
    const source=h?names[h.id]+' opened a treasure box':'Inside a treasure box';
-   const name=find?find[0]:'Supplies';
+   const name=bonus?find[0]+' + Toy car':find?find[0]:'Supplies';
    toast(source+'! '+name+'. '+(find?find[1]:'25 acorns, 10 wood and 4 gems.'),5);
    if(!lock){
      $('toastText').innerHTML=ic('chest')+'<span><small>'+source+'</small><b>'+name+'</b> · '+(find?find[1]:'25 acorns, 10 wood and 4 gems.')+'</span>'+(find?ic('find'+i):'');
      $('toast').classList.add('treasureNotice');icons($('toastText'));placeMessage()
    }
-   sfx('found')
+   if(bonus&&!lock){
+     $('toastText').innerHTML=ic('findCar')+'<span><small>'+name+' · Furnish → Finds</small><b>Toy car</b> · '+flavors.findCar+'</span>';
+     icons($('toastText'));placeMessage()
+   }
+   mapSound('found',x*TILE,y*TILE-8)
  }else{
-   const goods=q.map((n,j)=>n?'+'+n+' '+['acorns','wood','gems'][j]:'').filter(Boolean).join(' · ');
-   popup(x*TILE,y*TILE-18,(t==='snacks'?'Carrots · ':t==='caps'?'Mushrooms · ':'')+goods);
-   collectItem('sample'+t);sfx('reward')
+   if(small)pulseSupplies(q);
+   else{
+     const goods=q.map((n,j)=>n?'+'+n+' '+['acorns','wood','gems'][j]:'').filter(Boolean).join(' · ');
+     popup(x*TILE,y*TILE-18,(t==='snacks'?'Carrots · ':t==='caps'?'Mushrooms · ':'')+goods)
+   }
+   collectItem('sample'+t);mapSound('reward',x*TILE,y*TILE-8)
  }
 }
 // A route collects exactly what it crosses. Clearing an entire room is
@@ -1679,7 +1789,7 @@ function explore(h){
  order(h,...options,null,true)
 }
 const scenic=h=>!!(h.job?.scenic||h.job?.destination!=null);
-const walkPace=h=>(h.coffee>0?4:1)*(h.job.brisk?2:1);
+const walkPace=h=>(h.coffee>0?4:1)*(h.brisk?2:1);
 function travelCost(h,tile,cut){
  if(cut)return .51;
  if(h.job.fill)return .056;
@@ -1688,7 +1798,9 @@ function travelCost(h,tile,cut){
  // The pace button and coffee apply only to walking, never to a dig.
  if(scenic(h))return speed*(tile[2]?.25:.15)/walkPace(h);
  const boost=h.job.lanterns?12:['music','piano'].includes(h.job.rest)?8:h.coffee>0?4:h.job.rest?3:1;
- return (tile[2]?.155:.125)/boost
+ // Quick activity entrances and timed cues use their own choreography.
+ const brisk=h.brisk&&!h.job.lanterns&&!h.job.rest?2:1;
+ return (tile[2]?.155:.125)/(boost*brisk)
 }
 function step(h,dt){
  h.anim+=dt;
@@ -1733,12 +1845,16 @@ function step(h,dt){
    if(dig){
      G.paths.push([h.x*TILE,h.y*TILE,x*TILE,y*TILE]);
      if(addFloor(x,y)){G.dug++;G.stock[0]++;if(G.dug%2===0)G.stock[1]++;if(G.dug%9===0)G.stock[2]++}
-     burst(x*TILE,y*TILE-10,9,'#ffaf50');sfx('dig')
+     burst(x*TILE,y*TILE-10,9,'#ffaf50');mapSound('dig',x*TILE,y*TILE-10)
    }
    h.x=x;h.y=y;h.out=!!next[2];
    if(h.out){if(y===0)trailStep(h)}else {collectAtFeet(h);discoverNearby(h);discoverCaverns(h)}
    if(y>(G.depth||0)){
-     if(band(y)>band(G.depth||0)){toast(names[h.id]+' found the '+bands[band(y)]+'!',4);sfx('found')}
+     if(band(y)>band(G.depth||0)){
+       const small=compactScout(h);
+       if(!small||(!lock&&$('toast').hidden))toast(names[h.id]+' found the '+bands[band(y)]+'!',small?2.4:4);
+       mapSound('found',x*TILE,y*TILE-8)
+     }
      G.depth=y
    }
    if(job.steps.length||job.build||job.fill){
@@ -1756,7 +1872,7 @@ function step(h,dt){
      if(gains.length)popup(a.x*TILE,a.y*TILE-9,gains.join(' · '))
    }
    burst(h.x*TILE,h.y*TILE-20,36,'#ffd650');
-   const news=!safe&&G.collect.safe?' You found the Mysterious Safe! See Furnish → Finds.':G.found>found&&found<awards.length?' Something new in Furnish → Finds!':'';
+   const news=!safe&&G.collect.safe?' You found the Mysterious Safe! See Furnish → Finds.':G.found>=3&&found<3?' You found a toy car! See Furnish → Finds.':G.found>found&&found<awards.length?' Something new in Furnish → Finds!':'';
    toast((auditorium?'Clover Theater is open! Tap the screen to invite everyone over.':['blank','den'].includes(a.kind)?'Room ready! Choose Furnish to decorate it.':roomName(a)+' ready! Tap the pencil to try it.')+news);
    sfx('found')
  }
@@ -1790,7 +1906,7 @@ function screenHog(h){
  let x=TILE*(h.x+((a?a[0]:h.x)-h.x)*k),y=TILE*(h.y+((a?a[1]:h.y)-h.y)*k);
  let insideHome=whichRoom(x,y-9);if(y<=0)y=onTrail(x);
  let state={x,y:y-1,dig,scale:(h.id===2?.82:1)*(insideHome||y<5?1:.78)};
- if(h.glide){const a=clamp(h.glide.left/.11,0,1);state.x+=(h.glide.x-state.x)*a;state.y+=(h.glide.y-state.y)*a}
+ if(h.glide){const a=clamp(h.glide.left/(h.glide.duration||.11),0,1);state.x+=(h.glide.x-state.x)*a;state.y+=(h.glide.y-state.y)*a}
  return activityPosition(h,state)
 }
 function status(h){return (h.coffee>0&&h.activity!=='mug'?'4× · '+Math.ceil(h.coffee)+'s · ':h.sweat>0?'Relaxed · ':'')+taskName(h)}
@@ -1808,7 +1924,7 @@ let ac,effectBus;
 // Retire the old effects bus so queued chimes cannot leak into a performance
 // or Kiki's flight. The score has its own output and player settings stay intact.
 function effectOutput(){
- if(!fx||!ac||ac.state!=='running'||G.jam||kikiFlight()||concertPlayer)return null;
+ if(!fx||!ac||ac.state!=='running'||G.jam||kikiFlight()||concertPlayer||mountainRide)return null;
  if(!effectBus){effectBus=ac.createGain();effectBus.connect(ac.destination)}
  return effectBus
 }
@@ -1819,13 +1935,13 @@ function hushEffects(){
  effectBus=null
 }
 function audioOn(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();wakeMusic()}catch{}}
-function sfx(type){
+function sfx(type,strength=1){
  const out=effectOutput();if(!out)return;
  let notes={scale:[523,587,659,698,784,880,988,1047],pick:[523,659],dig:[153],reward:[740,988],found:[523,659,784,1047],sell:[392,330],tap:[440],chirp:[1050,880,1050,880]}[type]||[550];
  notes.forEach((hz,i)=>{
    let v=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(type==='scale'?.145:.085);v.type=type==='dig'?'triangle':'sine';v.frequency.value=hz;
    if(type==='dig')v.frequency.exponentialRampToValueAtTime(55,t+.09);
-   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(type==='dig'?.042:.065,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+(type==='dig'?.11:.26));
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime((type==='dig'?.042:.065)*strength,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+(type==='dig'?.11:.26));
    v.connect(g).connect(out);v.start(t);v.stop(t+.33)
  })
 }
@@ -1923,7 +2039,7 @@ function miniMap(big=false){
  if(!big){
   if(lockedMap){sx=lockedMap.sx;sy=lockedMap.sy}
   localMap={sx,sy,sw,sh};
-  const key=[x,y,w,h,sx,sy,terrainStamp,seenCount,G.paths.length,nodes.size,horizon.left,horizon.right,G.sights.length,
+  const key=[x,y,w,h,sx,sy,terrainStamp,seenCount,G.paths.length,nodes.size,horizon.left,horizon.right,roadsideEdge(),G.sights.length,
     ...G.crew.map(a=>idx(a.x,a.y)),...G.sites.map(a=>a.done?2:a.seen?1:0),...G.caverns.map(q=>+q.open)].join('|');
   if(key===mapSnapshot)return;
   mapSnapshot=key
@@ -1964,7 +2080,8 @@ function miniMap(big=false){
    if(sy<=0){
      let y0=max(3,Y(0)-2);
      const left=X(horizon.left/TILE),right=X(horizon.right/TILE);
-     if(left>0)b(0,0,left,Y(0)+2,'#494055');
+     const gap=roadsideEdge()>L?max(0,X(roadsideEdge()/TILE)):0;
+     if(left>gap)b(gap,0,left-gap,Y(0)+2,'#494055');
      if(right<241)b(right,0,241-right,Y(0)+2,'#494055');
      if(!beyondHome(BANK*TILE))b(X(BANK),max(0,y0-6),241-X(BANK),10,'#43c4eb');
      for(let [x] of walks)if(!beyondHome(x*TILE))star(X(x),y0,G.sights.includes(x)?'#ffe440':'#8bf9ff',big?1:2);
@@ -2044,6 +2161,49 @@ function mountain(x0,x1){
   for(let i=0;i<24;i++){
     const u=MONTICELLO_X+r.n(-87,83);e(u,-25+r.n(-5,5),9,6,r.pick(['#558c30','#4b873d','#6fa334']))
   }
+}
+// The flag moves independently of the cached roof and the day/night wash.
+// Keep the pole inside the hilltop's touch bounds and below the top HUD.
+let flagLift=0;
+function toggleMonticello(){
+ G.flagRaised=!G.flagRaised;
+ save()
+}
+function drawMonticelloFlag(dusk){
+ if(!onScreen(MONTICELLO_X+30,-61,32))return;
+ const raised=flagLift*flagLift*(3-2*flagLift);
+ const mast=MONTICELLO_X+22;
+ const reel=-45-30*raised;
+ at(mast,0,()=>{
+   b(-1,-76,3,33,dusk>.55?'#383146':'#635150');
+   b(0,-76,1,33,dusk>.55?'#dfbd86':'#fff4cd');
+   b(-2,-45,5,3,'#53424a');b(-2,-45,5,1,'#dcaa66');
+   e(0,-77,2,2,'#66432d');e(0,-77,1,1,light);p(0,-78,white);
+   if(raised<=0)return;
+   const wind=time*3.1;
+   const unfurl=min(1,raised*1.55);
+   const width=round(25*unfurl);
+   const height=min(13,round(30*raised));
+   if(!width||!height)return;
+   // Each column follows the halyard with a little delay. A second,
+   // faster ripple curls the hem. The hoist stays fixed to the pole.
+   for(let i=0;i<width;i++){
+     const u=i/width,phase=wind-u*5.8;
+     const y=round(reel+u*(1.85*sin(phase)+.78*sin(phase*1.8+.4)+1.4*(1-unfurl)));
+     const x=i+1;
+     const shade=cos(phase-.4)*.75+.25*sin(phase*1.9)-.64*dusk;
+     const red=shade>.38?'#f45146':shade>-.45?'#cc293c':'#98243c';
+     const cream=shade>.38?'#fff9df':shade>-.45?'#ffefd1':'#ddd2cf';
+     b(x,y-1,1,height+2,'#4423389c');
+     for(let j=0;j<height;j++){
+       const row=fl(j*13/height);
+       const canton=i<10&&row<7;
+       const stars=row%2===1&&i%3===(row===3?2:1);
+       p(x,y+j,canton?(stars?'#fffde6':shade>0?'#274e8a':'#1d3269'):row%2?cream:red)
+     }
+   }
+   b(1,reel,1,height,'#fff3c55c')
+ })
 }
 function ridgeWindows(x,w){
  // A few lit rooms up on the hill, aligned to the windowpanes.
@@ -2164,8 +2324,8 @@ function drawVisitors(){
 // Neighbors along the hillside path.
 const BANK=110,VEVERKA=-13;
 const walks=[
- [-117,'To Shenandoah',"This way to the mountains... but it's too far to walk for these fluffy little legs.",shenandoah,54,52],
- [-91,'Crozet depot','The conductor accepts acorns.',depot,68,70],
+ [-117,'To Shenandoah',"This way to the mountains... but it's too far to walk for these fluffy little legs. If only we had a car.",shenandoah,54,52],
+ [-91,'Crozet depot','The conductor accepts acorns, but Pip prefers to drive – to feel the wind in his fur.',depot,68,70],
  [-32,'The Rotunda','Thomas would like a library card.',rotunda,67,85],
  [36,'Apple Stand','Fresh apples from Carter Mountain. Homer counted the apples. Twice.',appleStand,82,89],
  [64,'Michie Tavern','The cornbread is still warm. Pip knows the shortest route to the kitchen.',tavern,87,84],
@@ -2248,12 +2408,12 @@ function walkSights(lo,hi){
  walks.forEach(([u,name,quip,draw])=>{let x=u*TILE;if(u!==BANK&&x>lo-115&&x<hi+115)at(x,-3,draw)})
 }
 
-// Exploration on the ridge is independent of the tunnels. A walk always starts
-// at the ladder, so the visited tiles form one continuous trail.
+// The ridge has its own visibility bounds, independent of the tunnels.
 // The initial clearing includes both full tree crowns.
 const clearing={left:-356,right:416};
 const horizon={...clearing};
 function resetSkyline(){
+  flagLift=G.flagRaised?1:0;
   Object.assign(horizon,clearing);
   for(const x of G.trail)extendSkyline(x)
 }
@@ -2261,7 +2421,10 @@ function extendSkyline(x){
   horizon.left=min(horizon.left,(x-6)*TILE);
   horizon.right=x>=BANK-1?R:max(horizon.right,(x+6)*TILE)
 }
-function beyondHome(x){return x<horizon.left||x>horizon.right}
+// A player can find the parking spot before walking west. Open a small
+// clearing around it without crediting every stop along the route.
+function roadsideEdge(){return G.carParked||placingCar()?carBayX+114:L}
+function beyondHome(x){return (x<horizon.left&&(x<=L||x>roadsideEdge()))||x>horizon.right}
 let ridgeVeil;
 function makeRidgeVeil(){
  // Opaque illustrated mist blocks actual scenery, including the far skyline.
@@ -2299,19 +2462,25 @@ function drawRidgeVeil(x,y,w){
  for(const dir of [-1,1]){
    const edge=dir<0?horizon.left:horizon.right;
    if(dir<0?x>=edge:x+w<=edge)continue;
-   const far=dir<0?L:R;
+   const far=dir<0?roadsideEdge():R;
+   if(dir<0&&(far>=edge||x+w<far))continue;
    for(let j=0;j<5;j++){
-     c.save();c.beginPath();c.moveTo(far,-205);
+     c.save();c.beginPath();
+     const clearing=dir<0&&far>L;
+     c.moveTo(clearing?far+j*8:far,-205);
      for(let row=-205;row<=12;row+=2){
        const drift=9+4*sin(row*.125+dir)+3*cos(row*.197)+sin(row*.32);
        c.lineTo(edge+dir*round(drift+j*13),row);
      }
-     c.lineTo(far,12);c.closePath();c.clip();c.globalAlpha=[.12,.23,.41,.66,1][j];
+     if(clearing){
+       for(let row=12;row>=-205;row-=2)c.lineTo(far+j*8+round(5*sin(row*.13)+3*cos(row*.24)),row)
+     }else c.lineTo(far,12);
+     c.closePath();c.clip();c.globalAlpha=[.12,.23,.41,.66,1][j];
      c.drawImage(ridgeVeil,L,-205);c.restore()
    }
    // A fixed glint at the edge invites the next walk.
    let u=edge+dir*78;
-   if(u>L+17&&u<R-17&&u>=x-15&&u<=x+w+15){
+   if(u>L+17&&u<R-17&&(dir>0||u>far+35)&&u>=x-15&&u<=x+w+15){
      at(u,-38+sin(time*1.3)*1.5,()=>{
        e(0,0,10,10,'#514971ad');e(0,-1,9,9,'#847eaaa6');
        sprite(-4,-7,['..11111..','.1111111.','.11...11.','......11.','.....111.','...1111..','...11....','...11....','.........','...11....','...11....'],{1:'#f4e6c6'})
@@ -2374,6 +2543,7 @@ function route(start,finish,out=start[1]===0){
  trail=underground(start,[0,5]);x=0;y=5;walk(0,0);walk(u,0);return trail
 }
 function trailStep(h){
+ if(h.x===-117&&!G.sights.includes(h.x))G.carRead=true; // First visit displays the sign's message.
  let x=h.x;G.trail??=[];
  if(!G.trail.includes(x)){
    G.trail.push(x);extendSkyline(x);reveal(x,0,4);
@@ -2381,10 +2551,10 @@ function trailStep(h){
  if(x===VEVERKA)dropAcorn(h);
  let stop=walks.find(a=>a[0]===x);
  if(stop&&!G.sights.includes(x)){
-   G.sights.push(x);G.stock[2]+=2;popup(x*TILE,-52,'+2 gems');toast(stop[1]+'! '+stop[2],5);sfx('found');burst(x*TILE,-23,17,light)
+   G.sights.push(x);G.stock[2]+=2;popup(x*TILE,-52,'+2 gems');toast(stop[1]+'! '+stop[2],5);mapSound('found',x*TILE,-23);burst(x*TILE,-23,17,light)
  }
  if((abs(x)%10===5)&&x!==15&&x<=BANK&&x>=-115&&!G.harvested.includes(x)){
-    G.harvested.push(x);G.stock[0]+=7;popup(x*TILE,-50,'Apple! +7');sfx('reward');burst(x*TILE,-9,9,'#fabe35')
+    G.harvested.push(x);G.stock[0]+=7;popup(x*TILE,-50,'Apple! +7');mapSound('reward',x*TILE,-9);burst(x*TILE,-9,9,'#fabe35')
  }
 }
 function surfaceWalk(u){
@@ -3341,10 +3511,11 @@ function visitLandmark(stop,guest){
   const [x,name,story]=stop;
   let h=guest||selectedHog()||G.crew.find(a=>!a.job&&a.out&&a.y===0&&abs(a.x-x)<2)||worker(x,0);
   const here=!h.flight&&!h.job&&h.out&&h.y===0&&abs(h.x-x)<2;
+  if(x===-117&&here&&!G.carRead){G.carRead=true;save()}
   let item=refreshments[x];
   const soaking=here&&item?.[2]==='sauna'&&h.activity==='sauna'&&h.sit>0;
   const cost=item?[item[1],0,0]:null;
-  let html='<div class="item">'+ic('hog'+h.id)+'<div>'+story+'</div></div>';
+  let html='<div class="item">'+ic('hog'+h.id)+'<div>'+(x===-117&&G.carParked?'A little silver car is waiting by the sign.':story)+'</div></div>';
   if(here&&item)html+=wallet()+'<p>For '+names[h.id]+'</p>';
   html+=buttons(here?(item?act(soaking?'Relaxing…':item[0]+pay(cost),'buy',true,soaking||!afford(cost)):''):act('Walk here with '+names[h.id],'go',true),
     act('Scenic walks','walks'),act('Walk home','home'),act('Back','exit'));
@@ -3380,7 +3551,7 @@ function valleyNeighbor(u,v){
 }
 function hilltop(u,v){
  if(abs(u-182)<=33&&v>=-91&&v<-59)return 'Carter Mountain';
- if(abs(u-MONTICELLO_X)<=44&&v>=-78&&v<-44)return 'Monticello';
+ if(u>=MONTICELLO_X-46&&u<=MONTICELLO_X+49&&v>=-81&&v<-40)return 'Monticello';
 }
 function inspectSurface(u,v){
  const who=valleyNeighbor(u,v),stop=landmarkAt(u,v);
@@ -3392,13 +3563,14 @@ function inspectSurface(u,v){
    if(night()>=.2){rememberParty('fireworks');lightOrchard()}
    return true
  }
- if(who==='Monticello')return true;
+ if(who==='Monticello'){toggleMonticello();return true}
  panel(who,'<p>“One acorn for every groundhog that passes my tree. Yes, even on the way back!”</p>'+buttons(act('Back','back')),closePanel);
  return true
 }
 function surfaceHint(x,y){
  if(beyondHome(x))return 'Walk into the mist';
  const hill=hilltop(x,y);
+ if(hill==='Monticello')return 'Monticello · '+(G.flagRaised?'Lower':'Raise')+' the flag';
  if(hill)return hill;
  if(wildWing(x,y))return 'Butterfly · Tap to interact';
  if(selectedHog()&&y>=onTrail(x)-3)return 'Walk here';
@@ -3412,13 +3584,13 @@ function plaque(x,y,msg,width,color='#275157'){
    c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff2bd';c.font='10px Clover,monospace';c.fillText(msg,0,0,width-4)
  })
 }
-function shenandoah(){
- board(-3,-35,7,39);plaque(3,-34,'To Shenandoah',84);
+function shenandoah(extraPost=0){
+ board(-3,-35,7,39+extraPost);plaque(3,-34,'To Shenandoah',84);
  poly([-53,-35,-38,-45,-38,-24],ink);
  poly([-51,-35,-39,-43,-39,-26],'#ffbc43');
  poly([-48,-35,-39,-41,-39,-29],'#275157');
  path([-41,-38,-45,-35,-41,-32],white,2);
- for(let i of [-1,1])leaf(i*3,1,i)
+ for(let i of [-1,1])leaf(i*3,1+extraPost,i)
 }
 function riverSign(){
  board(-31,-28,7,31);plaque(-29,-29,'Rivanna River',80,'#1b536c');
@@ -3652,12 +3824,13 @@ function drawValley(){
  }
 }
 function valleyStep(dt){
+ flagLift=clamp(flagLift+dt*(G.flagRaised ? .78 : -.89),0,1);
  yardStep(dt);
  for(let d of drops){
     const before=d.age;d.age+=dt;
     if(before<.6&&d.age>=.6){
       popup(d.land,-38,'Veverka  +1');burst(d.land,-10,5,'#ffd555');
-      if(onScreen(d.land,-8))sfx('reward')
+      if(onScreen(d.land,-8,0))sfx('reward')
     }
  }
  drops=drops.filter(d=>d.age<.96);
@@ -3821,21 +3994,32 @@ function orchardFireworks(){
 // The fourth record is Drew Estes’ original recording, earned at the piano.
 // The hosted game requests recordings as needed. Only the active mix and the next cue
 // being prepared are decoded, never the whole soundtrack at launch.
-const records=[
- {name:'Peaches on the Porch',style:'Country swing · guitar & piano'},
- {name:'Wiggles’ Wee Jig',style:'Scottish folk · fiddle & pipes'},
- {name:'Waltz at Monticello',style:'Chamber waltz · piano & strings'},
- {name:'Slow My Breathing (Instrumental)',style:'Drew Estes'},
- {name:'Galliard of Gdansk',style:'Briar Hollow · fiddle & pipes'}
-];
-// Record IDs stay fixed even if the theater is unlocked before the first jam.
-const jamCue=19, flightCue=15;
-const radioKeys=()=>[0,1,2,...(G.songUnlocked?[3]:[]),...(G.theaterEarned?[4]:[])];
+// 5–10 are piano cues. Preserve the cue IDs through jam (19) and
+// share the trip's recording instead of adding a second copy to radioTapes.
+const firstPianoCue=5,flightCue=15,jamCue=19,sanctuaryKey=20;
+const records={
+ 0:{name:'Peaches on the Porch',style:'Country swing · guitar & piano'},
+ 1:{name:'Wiggles’ Wee Jig',style:'Scottish folk · fiddle & pipes'},
+ 2:{name:'Waltz at Monticello',style:'Chamber waltz · piano & strings'},
+ 3:{name:'Slow My Breathing (Instrumental)',style:'Drew Estes'},
+ 4:{name:'Galliard of Gdansk',style:'Briar Hollow · fiddle & pipes'},
+ [sanctuaryKey]:{name:'Sanctuary',style:'For all who seek wonder.'}
+};
+const isRecord=key=>Number.isInteger(key)&&!!records[key];
+const radioKeys=()=>[0,1,2,...(G.songUnlocked?[3]:[]),...(G.theaterEarned?[4]:[]),
+ ...(G.sanctuaryUnlocked===true?[sanctuaryKey]:[])];
+function unlockSanctuary(){
+ // Only the first visible frame of the overlook earns this record.
+ // Leave the current record, repeat mode and mute preference alone.
+ if(G.sanctuaryUnlocked===true)return;
+ G.sanctuaryUnlocked=true;
+ save()
+}
 function nextRecord(key){
  const keys=radioKeys();
  return keys[(keys.indexOf(key)+1)%keys.length]
 }
-const recordLevel=k=>G.volume*(k===3?.46:.62);
+const recordLevel=k=>G.volume*(k===3?.46:k===sanctuaryKey?.90:.62);
 const pianoScores=[{"seconds":14.472,"hands":[[[81,65],[357,65],[623,65],[884,65],[1152,65],[1421,65],[1684,64],[1961,64],[2221,64],[2507,64],[2756,64],[3038,64],[3300,62],[3567,62],[3834,62],[4108,62],[4362,62],[4643,62],[4898,60],[5180,60],[5444,60],[5719,60],[5969,62],[6253,64],[6508,43],[6511,65],[6788,65],[7047,65],[7317,65],[7319,43],[7584,65],[7863,65],[8115,64],[8116,48],[8402,64],[8650,64],[8927,48],[8933,64],[9188,64],[9464,64],[9720,62],[9724,43],[10006,62],[10266,62],[10535,43],[10540,62],[10804,62],[11078,62],[11332,48],[11336,60],[11610,60],[11876,60],[12143,48],[12153,60]],[[75,67],[349,67],[642,67],[884,67],[1148,67],[1427,67],[1678,67],[1966,67],[2229,67],[2518,67],[2761,67],[3033,67],[3315,71],[3578,71],[3834,71],[4121,71],[4374,71],[4657,71],[4898,72],[5174,72],[5437,72],[5723,72],[5972,71],[6260,69],[6525,67],[6796,67],[7059,67],[7327,67],[7602,67],[7866,67],[8122,67],[8407,67],[8657,67],[8949,67],[9189,67],[9467,67],[9718,71],[10024,71],[10277,71],[10534,71],[10816,71],[11096,71],[11352,72],[11624,72],[11882,72],[12165,72]]]},{"seconds":18.324,"hands":[[[0,50],[509,57],[1018,62],[1527,57],[2036,45],[2545,52],[3054,61],[3563,52],[4072,47],[4581,54],[5090,43],[5599,59],[6108,50],[6617,57],[7126,45],[7635,61],[8144,50],[8653,57],[9162,62],[9671,54],[10180,42],[10689,57],[11198,47],[11707,52],[12216,43],[12725,59],[13234,50],[13743,57],[14252,45],[14761,52],[15270,50],[15270,54],[15284,57]],[[6,66],[519,66],[1010,67],[1527,69],[2038,69],[2549,67],[3059,66],[3571,64],[4071,62],[4589,62],[5080,64],[5592,66],[6116,66],[6870,64],[7133,64],[8140,66],[8665,66],[9160,67],[9664,69],[10173,69],[10687,67],[11209,66],[11708,64],[12227,62],[12716,62],[13232,64],[13734,66],[14245,64],[15012,62],[15264,62]]]},{"seconds":19.544,"hands":[[[0,52],[382,59],[764,64],[1117,68],[1463,64],[1830,59],[2157,52],[2531,59],[2905,64],[3252,68],[3591,64],[3951,59],[4270,56],[4635,59],[4999,64],[5336,57],[5667,61],[6017,64],[6327,47],[6695,54],[7064,57],[7405,52],[7738,59],[8093,64],[8407,40],[8786,47],[9166,52],[9517,56],[9861,52],[10227,47],[10552,49],[10931,56],[11311,61],[11662,52],[12006,56],[12371,61],[12696,44],[13064,52],[13432,59],[13773,45],[14106,52],[14461,61],[14774,47],[15211,51],[15648,54],[16052,40],[16448,47],[16869,52]],[[-5,83],[378,80],[742,78],[1102,76],[1424,78],[1797,80],[2146,83],[2535,80],[2897,78],[3239,76],[3549,78],[3727,80],[3905,78],[4090,80],[4281,83],[4635,80],[4985,83],[5304,85],[5624,80],[5969,85],[6334,83],[6694,80],[7059,78],[7370,76],[8417,71],[8788,68],[9146,66],[9489,64],[9838,66],[10186,68],[10542,71],[10927,68],[11300,66],[11645,64],[11972,66],[12156,68],[12334,66],[12512,68],[12688,71],[13062,68],[13417,71],[13738,73],[14082,68],[14420,73],[14763,71],[15205,68],[15628,66],[16019,64],[16028,56],[16042,59]]]},{"seconds":16.083,"hands":[[[0,53],[430,57],[444,60],[823,57],[837,60],[1241,50],[1663,53],[1677,57],[2048,53],[2062,57],[2457,43],[2867,58],[2881,62],[3242,58],[3256,62],[3641,53],[4055,57],[4069,60],[4434,57],[4448,60],[4837,53],[5265,57],[5279,60],[5656,57],[5670,60],[6072,48],[6499,52],[6513,55],[6890,52],[6904,55],[7305,46],[7720,53],[7734,62],[8099,53],[8113,62],[8501,48],[8959,55],[8973,58],[9378,55],[9392,58],[9823,53],[10245,57],[10259,60],[10631,57],[10645,60],[11041,46],[11471,50],[11485,53],[11864,50],[11878,53],[12281,48],[12703,55],[12717,58],[13088,55],[13102,58],[13497,41],[13526,53],[13540,57],[13554,60]],[[-3,69],[208,72],[437,77],[626,76],[821,74],[1035,72],[1253,69],[1656,67],[1849,65],[2260,72],[2459,70],[2673,74],[2863,79],[3066,77],[3253,76],[3441,74],[3644,72],[4254,69],[4643,67],[4845,65],[5044,69],[5272,72],[5468,76],[5660,77],[5873,81],[6064,79],[6490,77],[6702,76],[7086,72],[7295,74],[7506,70],[7711,67],[7904,69],[8098,70],[8306,74],[8506,72],[8961,67],[9176,64],[9602,60],[9833,69],[10028,72],[10242,77],[10442,81],[10637,79],[10843,77],[11039,74],[11466,77],[11679,82],[12076,81],[12281,79],[12498,76],[12698,72],[12890,67],[13086,70],[13297,76],[13493,77]]]},{"seconds":21.181,"hands":[[[0,43],[405,50],[810,59],[1184,62],[1550,59],[1940,50],[2337,40],[2734,47],[3132,55],[3498,59],[3857,64],[4239,55],[4628,48],[5015,55],[5401,64],[5758,67],[6107,64],[6478,55],[6857,50],[7248,57],[7638,62],[7999,66],[8352,57],[8728,60],[9111,47],[9514,55],[9917,59],[10289,62],[10653,55],[11041,62],[11436,40],[11839,47],[12241,55],[12613,62],[12977,59],[13364,55],[13759,50],[14150,57],[14540,60],[14901,66],[15254,57],[15629,60],[16012,43],[16477,50],[16942,55],[17371,59],[17792,62],[18239,67]],[[-9,74],[0,67],[1176,71],[1947,69],[2336,67],[2337,64],[3143,71],[3502,76],[4630,74],[5405,69],[5760,72],[6102,71],[6470,67],[6857,62],[6864,66],[8363,62],[8722,64],[9111,67],[9919,69],[10292,71],[10650,74],[11050,79],[11436,71],[11436,78],[12232,76],[12609,74],[13372,71],[13771,69],[14156,72],[14532,76],[14904,74],[15621,66],[16011,67],[16012,62]]]},{"seconds":17.208,"hands":[[[0,48],[478,55],[492,60],[506,64],[956,43],[1434,55],[1448,60],[1462,64],[1912,45],[2390,55],[2404,57],[2418,60],[2868,52],[3346,55],[3360,57],[3374,60],[3824,43],[4302,53],[4316,59],[4330,62],[4780,50],[5258,53],[5272,59],[5286,62],[5736,48],[6214,55],[6228,60],[6242,64],[6692,43],[7170,55],[7184,60],[7198,64],[7648,41],[8126,57],[8140,60],[8154,65],[8604,48],[9082,57],[9096,60],[9110,65],[9560,48],[10038,55],[10052,60],[10066,64],[10516,52],[10994,55],[11008,60],[11022,64],[11472,50],[11950,53],[11964,57],[11978,60],[12428,43],[12906,53],[12920,57],[12934,60],[13384,48],[13384,55],[13398,60],[13412,64],[14340,36],[14340,55],[14354,60],[14368,64]],[[273,76],[472,79],[960,81],[1234,79],[1706,76],[1910,72],[2402,76],[2667,77],[2861,78],[3143,79],[3615,84],[3833,83],[4301,81],[4586,79],[5046,74],[5250,77],[5533,74],[5734,72],[6021,67],[6490,72],[6692,76],[7177,79],[7918,69],[8137,72],[8601,77],[8875,81],[9368,79],[9561,76],[9841,72],[10317,67],[10518,72],[10785,74],[11273,76],[11478,77],[11748,78],[11954,79],[12432,71],[12697,74],[12896,77],[13177,83],[13377,84],[13871,79],[14131,76],[14343,72]]]}];
 const soloTitles=['Chopsticks','Ode to Joy','Morning Mood','Butterfly Waltz','Sap Moon Nocturne','The Trash Can Rag'];
 const soloIndex=h=>[2,1,0,3,4,5][h.id];
@@ -3843,7 +4027,7 @@ const radioTapes=[{"url":"media/porch.mp3"},{"url":"media/jig.mp3"},{"url":"medi
 let jukebox=null,prepared=null,bandUntil=0,recordPosition=0,lastRecord=-1,musicFailure=false;
 function prepareTrack(key){
  if(prepared?.key===key)return prepared;
- const tape=prepared={key,ready:false},recording=radioTapes[key];
+ const tape=prepared={key,ready:false},recording=key===sanctuaryKey?{url:mountainTrack}:radioTapes[key];
  // An earlier request may finish after a track change. Only the current
  // selection is allowed to start playback or display a connection error.
  const failed=()=>{
@@ -3875,7 +4059,7 @@ function stopScore(fade=.09){
  let j=jukebox;if(!j)return;
  jukebox=null;
  const now=ac.currentTime;
- if(j.key<records.length){lastRecord=j.key;recordPosition=max(0,now-j.start)%j.duration}
+ if(isRecord(j.key)){lastRecord=j.key;recordPosition=max(0,now-j.start)%j.duration}
  const vol=j.bus.gain;
  vol.cancelScheduledValues(now);vol.setTargetAtTime(0,now,fade*.22);
  j.source.stop(now+fade+.02)
@@ -3883,7 +4067,8 @@ function stopScore(fade=.09){
 function startScore(tape){
  const key=tape.key,now=ac.currentTime;
  const fade=key===flightCue?.029:jukebox?.key===flightCue?.44:
-   key>=records.length&&key!==jamCue?.045:key===jamCue||jukebox?.key>=records.length?.14:.32;
+   !isRecord(key)&&key!==jamCue?.045:
+   (key===jamCue||(jukebox&&!isRecord(jukebox.key)))?.14:.32;
  stopScore(fade);
  const player=soloist();
  const flight=kikiFlight(),elapsed=flight?.t||0;
@@ -3892,9 +4077,9 @@ function startScore(tape){
  const longNight=key===flightCue&&(flight?.land?.dawn??flight?.end)>tape.sound.duration;
  const cueOffset=longNight&&elapsed>=56?8+(elapsed-8)%48:elapsed;
  // Keep the attack if decoding finished a few frames after lift-off.
- const pos=key===flightCue?(elapsed<.28?0:min(cueOffset,tape.sound.duration-.02)):key===14&&screening?min(screening.elapsed,tape.sound.duration-.01):player?clamp(player.duration-player.sit,0,tape.sound.duration-.01):lastRecord===key&&key<records.length?recordPosition:0;
+ const pos=key===flightCue?(elapsed<.28?0:min(cueOffset,tape.sound.duration-.02)):key===14&&screening?min(screening.elapsed,tape.sound.duration-.01):player?clamp(player.duration-player.sit,0,tape.sound.duration-.01):lastRecord===key&&isRecord(key)?recordPosition:0;
  const source=ac.createBufferSource(),bus=ac.createGain();
- source.buffer=tape.sound;source.loop=key<records.length||key===jamCue||longNight;
+ source.buffer=tape.sound;source.loop=isRecord(key)||key===jamCue||longNight;
  if(longNight){source.loopStart=8;source.loopEnd=56}
  // Peaches has the same 144 ms of overlap on either side of its 72 bars.
  // Both cuts sit inside the recording even if the decoder keeps MP3 padding.
@@ -3909,7 +4094,7 @@ function startScore(tape){
  prepared=null
 }
 function wakeMusic(){
- if(!ac||concertPlayer)return;
+ if(!ac||concertPlayer||mountainRide)return;
  if(screening){
    if(ac.state!=='running'||document.hidden||screening.paused||!G.music||musicFailure){stopScore();return}
    if(jukebox?.key!==14){
@@ -3970,6 +4155,27 @@ function playTogether(seconds){bandUntil=G.t+seconds;wakeMusic()}
 function recordCover(el,k){
  el.width=el.height=44;
  paint(el,()=>{
+   if(k===sanctuaryKey){
+     // A tiny view of the same overlook, just before the turn.
+     b(0,0,44,44,grad(0,24,['#724877','#ed7b6a','#ffcd79','#ffe4a4']));
+     b(0,8,12,1,'#ffbf7e');b(5,9,14,1,'#ffa46d');b(32,5,12,1,'#f78767');
+     e(29,14,7,7,'#ffcd78');e(29,14,5,5,'#fff6bd');
+     for(let i=0;i<3;i++)for(let x=0;x<44;x++){
+       const y=round(20+5*i+sin(.18*x+i*3)*3+sin(.55*x+i));
+       b(x,y,1,44-y,['#bd6874','#754771','#3b345d'][i])
+     }
+     for(const [x,y] of [[2,14],[7,22],[41,18],[37,24]]){
+       b(x,y,1,44-y,'#241f40');
+       for(let i=1;i<16;i++)b(x-fl(i/4),y+i,1+2*fl(i/4),1,'#241f40')
+     }
+     e(21,44,27,8,'#271e39');
+     e(20,36,5,5,'#542439');e(20,36,4,4,'#94402a');
+     b(15,32,11,2,'#88a63b');b(13,34,5,2,'#629432');
+     for(let x of [16,24])e(x,25,2,2,'#733129');
+     e(20,28,6,4,'#672829');e(20,27,5,4,'#bc562e');e(21,26,4,2,'#e18a38');
+     b(20,20,1,4,'#333027');b(17,19,3,2,'#526a33');b(21,18,3,2,'#95bc35');
+     return
+   }
    const bg=[['#d96742','#ffce78'],['#408baa','#ffe8b6'],['#2b305e','#a58bb4'],['#813d66','#ff9761'],['#21365b','#7ac2ab']][k];
    b(0,0,44,44,grad(0,38,bg));
    e(29,12,7,7,k===2?'#ffe9c4':'#ffe896');
@@ -4058,7 +4264,7 @@ function musicMenu(){
  $('volume').onchange=save
 }
 
-const soloCue=h=>h.activity==='guitar'?16:h.activity==='drums'?17:5+soloIndex(h);
+const soloCue=h=>h.activity==='guitar'?16:h.activity==='drums'?17:firstPianoCue+soloIndex(h);
 function soloist(){
  return G.crew.find(h=>h.sit&&(h.activity==='piano'||playedPiece(h.activity))&&!h.quiet)
 }
@@ -4137,6 +4343,7 @@ function drawSurface(){
    b(x,y,w,-y+7,'rgba(19,19,65,'+opacity*.62+')');c.restore();
    c.globalAlpha=opacity;ridgeWindows(x,w);glow(1,-6,35,'#ffbf4852');c.globalAlpha=1
  }
+ drawMonticelloFlag(opacity);
  if(orchardShow)orchardFireworks();
  meadowLights(x,w,opacity)
 }
@@ -4210,7 +4417,7 @@ function drawHog(h){
  if(h.flight){drawFloat(h,x,y);return}
  if(h.sit&&h.activity==='sauna'){saunaGuest(h,x,y);return}
  let go=!!h.job,walk=go&&!dig;
- let phase=h.anim*(go?(dig?2.7:h.job.greet?6/speed:scenic(h)?min(12,2.35*walkPace(h))/speed:h.job.rest==='music'?12:h.coffee>0?8:h.job.rest?6:3.8):.56)+h.id*.27;
+ let phase=h.anim*(go?(dig?2.7:h.job.greet?6/speed:scenic(h)?min(12,2.35*walkPace(h))/speed:h.job.rest==='music'?12:h.job.rest?6:min(12,(h.coffee>0?8:3.8)*(h.brisk?2:1))):.56)+h.id*.27;
  const swimming=h.activity==='pool'&&h.sit;
  if(!swimming)e(x,y,17*scale,2,'#281118a7');
  let selected=focusId===h.id,over=hover&&mode==='dig'&&hogAt(coords(hover.x,hover.y))===h;
@@ -4411,6 +4618,7 @@ function render(){
  bubbleTargets.length=0;
  for(let h of G.crew)activityBubble(h);
  decoratePreview(nearby);
+ if(G.carParked||placingCar())drawRoadsideCar(hover?coords(hover.x,hover.y):null);
  if(tuning()||aerialFlash>time)signalArt(hover?coords(hover.x,hover.y):null);
  for(let a of particles){c.globalAlpha=clamp(a.t*4,0,1);b(a.x,a.y,2,2,a.f)}c.globalAlpha=1;
  for(let q of popups){c.globalAlpha=min(1,q.t*2);overlayText(q.msg,q.x,q.y,light,10)}c.globalAlpha=1;
@@ -4521,14 +4729,23 @@ function stopScout(h){
  cancelJob(h);if(follow===h.id)follow=-1;
  tool();save();toast(names[h.id]+' has stopped exploring.')
 }
-const paceLabel=h=>h.job.brisk?'Slow down':'Walk faster';
-function changeTask(){
+const paceLabel=h=>h.brisk?'Slow down':'Walk faster';
+function changePace(){
+ const h=selectedHog();
+ if(!h||mode!=='dig'||h.flight)return;
+ h.brisk=!h.brisk;
+ syncSelection();save()
+}
+function toggleFollow(){
  const h=selectedHog();
  if(!h||mode!=='dig')return;
- if(h.auto){stopScout(h);return}
- if(scenic(h)){
-   h.job.brisk=!h.job.brisk;syncSelection();save()
+ if(follow===h.id)follow=-1;
+ else{
+   const q=screenHog(h);
+   cam.x=q.x;cam.y=q.y-13;camera();
+   follow=h.id
  }
+ syncSelection()
 }
 function selectHog(h,recenter=false){
  focusId=h.id;follow=-1;G.tips=false;if(recenter){let {x,y}=screenHog(h);cam.x=x;cam.y=y-16;camera()}
@@ -4556,10 +4773,12 @@ function panel(name,html,handler){
  $('panelNote').hidden=true;
  if(!lock)menuReturn=document.activeElement;
  $('heading').textContent=name;$('body').innerHTML=html;icons($('body'));$('body').onclick=e=>{let a=e.target.closest('button[data-go]');if(a){menuPainted=false;audioOn();handler(a.dataset.go)}};
- $('veil').hidden=false;$('veil').querySelector('.sheet').scrollTop=0;lock=true;$('close').focus({preventScroll:true})
+ $('veil').hidden=false;$('veil').querySelector('.sheet').scrollTop=0;lock=true;
+ refreshMenuScroll();$('close').focus({preventScroll:true})
 }
 function closePanel(){
  menuPress=null;if(typeof cancelMapGesture==='function')cancelMapGesture();
+ if(mountainRide)return;
  if(screening)endScreening();
  if(concertPlayer)exitEncore();
  menuPainted=false;lock=false;$('panelNote').hidden=true;$('veil').hidden=true;$('body').onclick=null;
@@ -4683,9 +4902,11 @@ function mapClick(u,v,fromRight=false,pressed=hogAt({x:u,y:v}),pet=petHit(u,v),w
  }
  let a=whichRoom(u,v);
  if(mode==='furnish'&&plan){
+   if(carSlotHit(u,v)){parkToyCar();return}
    if(signalHit(u,v)){tuneTheater();return}
-   if(!a){toast('Tap a glowing + inside a room.');return}
+   if(!a){toast(plan.guided?'The car fits on the + just beside the sign.':'Tap a glowing + inside a room.');return}
    let i=slotPick(a,u);if(i===undefined){toast('This room is full. Try another one.');return}
+   if(plan.k==='findCar'&&!validToyPlan()){tool();return}
    let item=fItem(plan.k);
    if(plan.from){item=plan.from.furn[plan.i];plan.from.furn[plan.i]=null}
    else if(G.attic[plan.k]){G.attic[plan.k]--;G.made++}
@@ -4696,6 +4917,7 @@ function mapClick(u,v,fromRight=false,pressed=hogAt({x:u,y:v}),pet=petHit(u,v),w
    }
    item.until=G.t+1.5;burst(floorX(a,i),a.y*TILE-20,18,'#ffce3a');tool();save();sfx('reward');return
  }
+ if(mode==='dig'&&carAtSign(u,v)){rideQuestion();return}
  // A room is a walking surface. The pencil and secondary gesture own the editor.
  if(a?.kind==='theater'&&(fromRight||v<a.y*TILE-6&&!pressed&&!pet)){cinemaMenu(a);return}
  const discovery=!a&&siteAt(u,v);
@@ -4739,7 +4961,7 @@ function family(ex=false){
  let list=G.crew.map(h=>'<div class="row crewRow" role="group" aria-label="'+names[h.id]+'">'+ic('hog'+h.id)+'<div><h2>'+names[h.id]+'</h2><small>'+status(h)+(isReading(h)?' · '+titleLine(h):'')+'</small></div>'+act(ex?(h.auto?'Stop':'Explore'):'Select','s'+h.id,!h.job)+act('Details','d'+h.id)+'</div>').join('');
  if(!ex)list+=buttons(act('Outfits','wardrobe',true),act('Visit shop','market'))+'<h2>Pets</h2>'+(G.pets.map(p=>'<div class="row petRow">'+ic(p.k)+'<div>'+friends[p.k][0]+'<small>'+p.k+'</small></div>'+(p.k==='butterfly'?act('Pet Steve','greet',true,!!p.band||!steveFriend(p)):'')+act('Details','pet-'+p.k)+'</div>').join('')||'<small>Bramble has a worm and a cicada looking for a home.</small>');
  if(!ex)list=buttons(act(G.crew.length<6?'Add roommates':'Roommates','mates',true))+list;
- if(ex)list='<p>Choose a scout to dig for supplies. Tap <b>×</b> to deselect them while they keep exploring. Tap <b>Stop</b> here or <b>Stop exploring</b> beside their name to end the search.</p>'+list;
+ if(ex)list='<p>Choose a scout to dig for supplies. Tap <b>×</b> to deselect them while they keep exploring. Tap <b>Stop</b> here or beside their name to end the search.</p>'+list;
  else list='<small>Choose a resident to direct them. Your choice sticks until you switch or tap ×.</small>'+list;
  panel(ex?'Explore':'The family',list,key=>{
    if(key==='market'){closePanel();visitShop();return}
@@ -4759,7 +4981,7 @@ function family(ex=false){
 }
 function member(h){
  const room=whichRoom(h.x*TILE,h.y*TILE),slot=room?.furn.findIndex((f,i)=>f&&abs(floorX(room,i)-h.x*TILE)<22);
- panel(names[h.id],'<div class="item">'+ic('hog'+h.id)+'<div><b>'+status(h)+'</b><br>'+(isReading(h)?titleLine(h)+'<br>':'')+['Loves a good novel. Eats the occasional page.','Claims the entire pantry is a single serving.','Collects rocks that look like other rocks.','She can name every butterfly in the meadow. Some of them are called Steve.','She paints the mountains from memory. They rarely sit still.','A little raccoon in a very big hurry. He has never seen the bottom of his pockets.'][h.id]+'</div></div>'+buttons(h.id>=3?act(tricks[h.id].name,'trick',true):'',act('Select','pick',h.id<3),act('Follow','follow'),scenic(h)?act(paceLabel(h),'pace',true):'',h.auto?'':act('Explore','ex'),act('Outfits','wear'),act('Visit shop','visit'),act(h.auto?'Stop exploring':'Stop','stop',h.auto,!h.job&&!h.sit&&!h.auto),h.secondBreakfast?act('Second breakfast?','breakfast'):'' ,slot>=0?act('Use '+GOODS[room.furn[slot].k][0],'item'):''),cmd=>{
+ panel(names[h.id],'<div class="item">'+ic('hog'+h.id)+'<div><b>'+status(h)+'</b><br>'+(isReading(h)?titleLine(h)+'<br>':'')+['Loves a good novel. Eats the occasional page.','Claims the entire pantry is a single serving.','Collects rocks that look like other rocks.','She can name every butterfly in the meadow. Some of them are called Steve.','She paints the mountains from memory. They rarely sit still.','A little raccoon in a very big hurry. He has never seen the bottom of his pockets.'][h.id]+'</div></div>'+buttons(h.id>=3?act(tricks[h.id].name,'trick',true):'',act('Select','pick',h.id<3),h.auto?'':act('Explore','ex'),act('Outfits','wear'),act('Visit shop','visit'),act(h.auto?'Stop exploring':'Stop','stop',h.auto,!h.job&&!h.sit&&!h.auto),h.secondBreakfast?act('Second breakfast?','breakfast'):'' ,slot>=0?act('Use '+GOODS[room.furn[slot].k][0],'item'):''),cmd=>{
    if(cmd==='trick'){performTrick(h);return}
    if(cmd==='breakfast'){
      closePanel();locate(h);h.chatter=8;toast('Pip: “But what about second breakfast?”',5);save();return
@@ -4772,8 +4994,7 @@ function member(h){
      beginLanding(h);tool();if(paused)pauseGame();save();return
    }
    closePanel();selectHog(h,true);
-   if(cmd==='pace'){changeTask();follow=h.id;return}
-   if(cmd==='stop'){if(h.auto){stopScout(h);return}cancelJob(h);tool()}if(cmd==='ex'){explore(h);follow=h.id}if(cmd==='follow')follow=h.id;save()
+   if(cmd==='stop'){if(h.auto){stopScout(h);return}cancelJob(h);tool()}if(cmd==='ex'){explore(h);follow=h.id}save()
  })
 }
 function bigMap(){
@@ -4785,7 +5006,7 @@ function supplies(){
 }
 function help(){
  save();
- panel('How to Play','<p>Help these groundhogs and their friends build their underground home. There’s no time limit.</p><p><b>Dig.</b> Tap soil, supplies or a treasure box marked with a question mark. A box opens when you step on its tile. A shovel means dig, paw prints mean walk. On touchscreens, press the ground to preview your move or drag to pan. Tap a groundhog or choose one in Family. The same one takes every order until you switch or tap ×. With no selection, your first move picks a helper. Tap an open spot to walk there. Tap an object or pet to choose Walk or an activity.</p><p><b>Fill.</b> Tap Dig to swap your shovel for a dump truck. Press and hold a tunnel, then release to fill one section or drag along it to fill several. A quick tap still walks and a quick swipe pans. Start at a dead end and leave a path home. Tap Undo to reopen the last stretch, or tap Fill to switch back to digging.</p><p><b>Room.</b> Choose a size, a room type and a finish, then tap clear soil. Tap a room’s pencil, hold in the room or right-click for activities, Jam Sesh and renovations. Build a Blank room for a clean slate. You can also find rooms under Room → Renovate.</p><p><b>Furnish.</b> Browse by room, then tap a glowing + in any room or discovered cavern. Caverns keep their natural walls. Finds holds things you dig up. Entrance has decorations for outdoors. Tap a piece to use it or rearrange the room. The piano offers a solo or a Jam Sesh. Each player has a favorite tune.</p><p><b>Above ground.</b> Tap grass or mist to walk. The mist lifts as you explore and stays gone on future visits. Tap a landmark to reread its story or order a snack. Hold on the surface to walk past an object. Tap the C’ville sign or open the journal for scenic walks or Shop to visit Bramble under the oak. Trade supplies for new furniture, pets or outfits. Watch for butterflies. Tap one to interact. You can adopt one for free and find it under Family.</p><p><b>Explore.</b> Pick a scout to search for supplies automatically. The × clears your selection while the scout keeps digging. Choose Stop in Explore or Stop exploring beside the scout’s name. Open Family and choose Add roommates to meet Kiki, Maple and Jimothy. Each needs one extra room.</p><p><b>Journal.</b> Follow the clues under Deep discoveries, then tap what you uncover. Each region has a little cavern to explore. Tap its sign to furnish it. Complete the journal to unlock more.</p><p><b>Look around.</b> Drag the ground or minimap. Pinch or scroll to zoom. The house takes you home.</p><small>WASD or arrow keys pan · 1–6 tools · N music · Space pauses · Esc cancels · Home centers · J journal · M map · H help</small><p><b>Saving.</b> Use the gear to export a dated save file, import it on another device, or start a new game. Keep a copy outside your browser before clearing site data.</p>'+buttons(act('Settings','settings'),act('Back to the burrow','back',true)),k=>k==='settings'?settingsMenu():closePanel())
+ panel('How to Play','<p>Help these groundhogs and their friends build their underground home. There’s no time limit.</p><p><b>Choose a groundhog.</b> Tap Follow to keep them in view, or drag the map to look elsewhere. Walk faster doubles that resident’s walking speed until you tap Slow down. Digging takes the same time.</p><p><b>Dig.</b> Tap soil, supplies or a treasure box marked with a question mark. A box opens when you step on its tile. A shovel means dig, paw prints mean walk. On touchscreens, press the ground to preview your move or drag to pan. Tap a groundhog or choose one in Family. The same one takes every order until you switch or tap ×. With no selection, your first move picks a helper. Tap an open spot to walk there. Tap an object or pet to choose Walk or an activity.</p><p><b>Fill.</b> Tap Dig to swap your shovel for a dump truck. Press and hold a tunnel, then release to fill one section or drag along it to fill several. A quick tap still walks and a quick swipe pans. Start at a dead end and leave a path home. Tap Undo to reopen the last stretch, or tap Fill to switch back to digging.</p><p><b>Room.</b> Choose a size, a room type and a finish, then tap clear soil. Tap a room’s pencil, hold in the room or right-click for activities, Jam Sesh and renovations. Build a Blank room for a clean slate. You can also find rooms under Room → Renovate.</p><p><b>Furnish.</b> Browse by room, then tap a glowing + in any room or discovered cavern. Caverns keep their natural walls. Finds holds things you dig up. Entrance has decorations for outdoors. Tap a piece to use it or rearrange the room. The piano offers a solo or a Jam Sesh. Each player has a favorite tune.</p><p><b>Above ground.</b> Tap grass or mist to walk. The mist lifts as you explore and stays gone on future visits. Tap a landmark to reread its story or order a snack. Hold on the surface to walk past an object. Tap the C’ville sign or open the journal for scenic walks or Shop to visit Bramble under the oak. Trade supplies for new furniture, pets or outfits. Watch for butterflies. Tap one to interact. You can adopt one for free and find it under Family.</p><p><b>Explore.</b> Pick a scout to search for supplies automatically. The × clears your selection while the scout keeps digging. Choose Stop in Explore or Stop exploring beside the scout’s name. Open Family and choose Add roommates to meet Kiki, Maple and Jimothy. Each needs one extra room.</p><p><b>Journal.</b> Follow the clues under Deep discoveries, then tap what you uncover. Each region has a little cavern to explore. Tap its sign to furnish it. Complete the journal to unlock more.</p><p><b>Look around.</b> Drag the ground or minimap. Pinch or scroll to zoom. The house takes you home.</p><small>WASD or arrow keys pan · 1–6 tools · N music · Space pauses · Esc cancels · Home centers · J journal · M map · H help</small><p><b>Saving.</b> Use the gear to export a dated save file, import it on another device, or start a new game. Keep a copy outside your browser before clearing site data.</p>'+buttons(act('Settings','settings'),act('Back to the burrow','back',true)),k=>k==='settings'?settingsMenu():closePanel())
 }
 function pieceAt(a,u,v){
  return a.furn.findIndex((f,i)=>{
@@ -4811,20 +5032,28 @@ function useAtFeet(){
 function syncSelection(){
  skyControls();
  const h=selectedHog();
- const label=mode==='room'?roomName(plan)+' · Cancel':mode==='furnish'?GOODS[plan.k][0]+' · Cancel':h?names[h.id]+' · '+status(h):'';
+ const active=mode==='dig'&&h,scout=active&&h.auto;
+ const label=mode==='room'?roomName(plan)+' · Cancel':mode==='furnish'?GOODS[plan.k][0]+' · Cancel':h?names[h.id]:'';
+ const detail=active?status(h):'';
  $('track').hidden=!label;
- if($('trackName').textContent!==label)$('trackName').textContent=label;
- $('useHere').hidden=!atFeet();
- const active=mode==='dig'&&h,scout=active&&h.auto,outing=active&&scenic(h);
- const task=$('trackAction'),clear=$('clearTrack');
- const action=scout?'Stop exploring':outing?paceLabel(h):'';
- const hint=!active?'Cancel placement':scout?'Deselect · keep exploring':outing?'Deselect · keep walking':'Deselect';
+ if($('trackLabel').textContent!==label)$('trackLabel').textContent=label;
+ if($('trackStatus').textContent!==detail)$('trackStatus').textContent=detail;
+ $('trackStatus').hidden=!detail;
+ $('useHere').hidden=!!scout||!atFeet();
+ $('trackStop').hidden=!scout;
+ const task=$('trackAction'),clear=$('clearTrack'),camButton=$('trackFollow');
+ const hint=!active?'Cancel placement':scout?'Deselect · keep exploring':h.job?'Deselect · keep walking':'Deselect';
  if(clear.dataset.hint!==hint){clear.dataset.hint=hint;clear.setAttribute('aria-label',hint)}
- task.hidden=!action;
- if(action&&task.textContent!==action){
-   task.textContent=action;task.classList.toggle('scout',!!scout);
-   task.dataset.hint=scout?'End this scout’s search':h.job.brisk?'Return to a stroll':'Pick up the pace for this walk'
- }
+ task.hidden=!active||!!h.flight;
+ camButton.hidden=!active;
+ if(!active)return;
+ const following=follow===h.id,verb=following?'Following':'Follow';
+ if(camButton.textContent!==verb)camButton.textContent=verb;
+ camButton.setAttribute('aria-pressed',String(following));
+ camButton.dataset.hint=(following?'Stop following ':'Follow ')+names[h.id];
+ if(task.textContent!==paceLabel(h))task.textContent=paceLabel(h);
+ task.setAttribute('aria-pressed',String(!!h.brisk));
+ task.dataset.hint=h.brisk?'Return to a stroll':'Double walking speed for '+names[h.id]
 }
 function pencilAt(r){if(r.kind==='cavern')return [r.x*TILE+75,r.y*TILE-81];return [r.x*TILE+half(r)-13,r.y*TILE-ht(r)+9]}
 function pencilHit(r,u,v){
@@ -4934,7 +5163,7 @@ function pianoPlayers(r){
 }
 function endPianoSolo(){
  for(const h of G.crew)if(h.activity==='piano'||h.job?.rest==='piano')cancelJob(h);
- if(jukebox?.key>=records.length&&jukebox.key<11){stopScore();wakeMusic()}
+ if(jukebox?.key>=firstPianoCue&&jukebox.key<11){stopScore();wakeMusic()}
 }
 function endJam(){
  if(!G.jam)return;
@@ -5555,7 +5784,10 @@ for(let [i,k] of findKeys.entries()){
  GOODS[k]=[awards[i]?.[0]||specimens[type],0,0,0,i<12?4:2,'Admire'];
  flavors[k]=awards[i]?.[1]||'A little piece of the underground, saved for the mantel.'
 }
-findKeys.unshift('safe','diary');
+// A companion find in the third box keeps all existing journal IDs stable.
+findKeys.unshift('findCar','safe','diary');
+GOODS.findCar=['Toy car',0,0,0,4,'Admire'];
+flavors.findCar="Where we're going, we don't need roads.";
 GOODS.safe=[ndName.safe,0,0,0,4,'Open'];
 GOODS.diary=['Little red journal',0,0,0,5,'Read'];
 flavors.safe='A tiny dial, four numbers, and a door that weighs more than Homer.';
@@ -5574,6 +5806,7 @@ function collectItem(k){
 }
 function restoreCollection(){
  G.collect??={};
+ restoreToyCar();
  if(G.safeOpen){collectItem("safe");collectItem("diary")}
  for(let i=0;i<min(G.found,awards.length);i++)collectItem('find'+i);
  for(let n of G.taken){const t=nodes.get(n)?.t;if(specimens[t])collectItem('sample'+t)}
@@ -5581,6 +5814,7 @@ function restoreCollection(){
 function findsMenu(preferred){
  const items=collection(),grid=items.map(k=>{
    const placed=!!locateItem(k);
+   if(k==='findCar')return '<button class="tile" data-go="findCar">'+ic(k)+'<span>Toy car</span><small class="ok">'+(G.carParked?'Parked':placed?'On display':'Place')+'</small></button>';
    return '<button class="tile" data-go="'+k+'">'+ic(k)+'<span>'+GOODS[k][0]+'</span><small class="ok">'+(placed?'On display':'Place')+'</small></button>'
  }).join('');
  panel('Finds',buttons(act('Furnish','home'),act('Lost and found','lost'))+
@@ -5596,10 +5830,11 @@ function lostAndFound(){
    const k='find'+i;
    return i<G.found?'<div class="row">'+ic(k)+'<div><h2>'+n+'</h2><small>'+d+'</small></div>'+act(locateItem(k)?'Visit':'Place',k,true)+'</div>':'<div class="row muted">'+ic('chest')+'<div>Treasure '+(i+1)+'</div><small>Still buried</small></div>'
  }).join('');
- panel('Lost and found','<p>'+min(G.found,awards.length)+' of '+awards.length+' treasures found. Each one has a place in the burrow.</p>'+buttons(act('Journal','log'),act('All finds','finds'))+safeEntry()+list,k=>k==='log'?journal():k==='finds'?findsMenu():k==='seek'?seekSafe():placeFind(k))
+ panel('Lost and found','<p>'+min(G.found,awards.length)+' of '+awards.length+' treasures found. Each one has a place in the burrow.</p>'+buttons(act('Journal','log'),act('All finds','finds'))+safeEntry()+(G.collect.findCar?'<div class="row">'+ic('findCar')+'<div><h2>Toy car</h2><small>'+flavors.findCar+'</small></div>'+act(G.carParked||locateItem('findCar')?'Visit':'Place','findCar',true)+'</div>':'')+list,k=>k==='log'?journal():k==='finds'?findsMenu():k==='seek'?seekSafe():placeFind(k))
 }
 function placeFind(k,preferred){
  if(!G.collect[k])return;
+ if(k==='findCar'){selectToyCar(preferred);return}
  const placed=locateItem(k);
  if(placed){gotoRoom(placed.r);inspectFind(placed.r,placed.i);return}
  const r=spaceForPiece(preferred);
@@ -5614,6 +5849,7 @@ function inspectFind(r,i,h){
    if(a==='admire'&&k==='diary'){redJournal(()=>inspectFind(r,i,h));return}
    if(a==='who'){chooseOccupant(h);return}
    if(a==='walk'){walkTo(floorX(r,i)/TILE,r.y);return}
+   if(a==='move'&&k==='findCar'){offerDrive({r,i},r,true);return}
    closePanel();follow=-1;gotoRoom(r);
    if(a==='move'){tool('furnish',{k,from:r,i});return}
    if(a==='store'){r.furn[i]=null;G.attic[k]=1;tool();save();toast('Back in Furnish under Finds.');return}
@@ -5625,6 +5861,7 @@ function displayFind(k,t,use){
  if(k==='diary'){bookStand(t);return}
  board(-12,-6,25,7);box(-8,-6,17,5,'#ffcc6c');b(-5,-4,11,1,'#975026');board(-16,-10,33,5);
  at(0,-12-(use?abs(sin(t*4))*4:0),()=>{
+  if(k==='findCar'){c.scale(.49,.49);toyCoupe(t,0,false,!!use);return}
   if(k.startsWith('find'))relic(+k.slice(4),t,use);
   else{
     const what=k.slice(6);
@@ -5713,9 +5950,11 @@ function prepareSites(){
 }
 function discoverNearby(h){
  for(let a of G.sites)if(!a.seen&&nearSite(a,h.x,h.y)){
-    a.seen=true;reveal(a.x,a.y,10);sfx('found');
+    a.seen=true;reveal(a.x,a.y,10);mapSound('found',h.x*TILE,h.y*TILE-9);
     burst(h.x*TILE,h.y*TILE-25,15,legends[a.id].color);
-    toast('New discovery! '+investigationHint(a),7)
+    if(compactScout(h)){
+      if(!lock&&$('toast').hidden)toast(names[h.id]+' discovered '+a.label+'!',3)
+    }else toast('New discovery! '+investigationHint(a),7)
  }
 }
 function siteAt(x,y){return G.sites?.find(a=>a.seen&&abs(x-a.x*TILE)<145&&y>=a.y*TILE-82&&y<=a.y*TILE+73)}
@@ -5751,7 +5990,7 @@ function finishStudy(h,id){
  const debut=!a.done;a.done=true;a.seen=true;
  if(!G.wardrobe.includes(info.key))G.wardrobe.push(info.key);
  if(debut)h.wordTime=0;
- sfx('found');burst(h.x*TILE,h.y*TILE-24,20,info.color);save();
+ mapSound('found',h.x*TILE,h.y*TILE-24);burst(h.x*TILE,h.y*TILE-24,20,info.color);save();
  if(lock||h!==selectedHog()){
    h.words=info.quote;h.wordTime=7;toast(names[h.id]+': “'+info.quote+'”  '+clothing[info.key][0]+' unlocked!',6);return
  }
@@ -8061,11 +8300,14 @@ function discoverCaverns(h){
    q.open=true;registerCavern(q);
    // Credit any ordinary caches exposed by the opening only once.
    const before=G.stock.slice();
-   for(const n of nodes.values())if(abs(n.x-q.x)<=5&&n.y>=q.y-5&&n.y<=q.y)acquire(n.x,n.y,true);
+   for(const n of nodes.values())if(abs(n.x-q.x)<=5&&n.y>=q.y-5&&n.y<=q.y)acquire(n.x,n.y,true,h);
    const gains=G.stock.map((v,j)=>v>before[j]?'+'+(v-before[j])+' '+['acorns','wood','gems'][j]:'').filter(Boolean);
-   if(gains.length)popup(q.x*TILE,q.y*TILE+33,gains.join(' · '));
+   const small=compactScout(h);
+   if(small)pulseSupplies(G.stock.map((v,j)=>v-before[j]));
+   else if(gains.length)popup(q.x*TILE,q.y*TILE+33,gains.join(' · '));
    burst(h.x*TILE,h.y*TILE-9,22,caveDetails[q.i].color);
-   toast(names[h.id]+' found a cavern in '+bands[q.i]+'!',4);sfx('found');save()
+   if(!small||(!lock&&$('toast').hidden))toast(names[h.id]+' found a cavern in '+bands[q.i]+'!',small?2.6:4);
+   mapSound('found',h.x*TILE,h.y*TILE-9);save()
  }
 }
 function cavernAt(x,y){
@@ -8698,7 +8940,7 @@ function directRoute(h,x,y){
  const line=[];
  for(let i=1;i<=n;i++)line.push([h.x+round(dx*i/n),h.y+round(dy*i/n)]);
  if(n===1||line.every(q=>floor.has(idx(...q))))return line;
- const normal=regular(),walk=h.coffee>0?.125/4:.125;
+ const normal=regular(),walk=.125/walkPace(h);
  const cost=path=>path.reduce((acc,q)=>acc+(floor.has(idx(...q))?walk:.51),0);
  return cost(line)+.12<cost(normal)?line:normal
 }
@@ -8713,7 +8955,7 @@ let lastAim,aimCursor={},touchNote;
 function needsDig(h,x,y){
  if(!floor.has(idx(x,y)))return true;
  if(h.out||max(abs(h.x-x),abs(h.y-y))>4)return false;
- const code=[h.x,h.y,x,y,!!h.coffee,floor.size,terrainStamp].join('.');
+ const code=[h.x,h.y,x,y,walkPace(h),floor.size,terrainStamp].join('.');
  if(lastAim?.code===code)return lastAim.cut;
  const cut=directRoute(h,x,y).some(q=>!floor.has(idx(...q)));
  lastAim={code,cut};return cut
@@ -8721,7 +8963,7 @@ function needsDig(h,x,y){
 function intentAt(q){
  if(mode!=='dig'||lock||bubbleHit(q))return;
  const {x:u,y:v}=q,r=whichRoom(u,v);
- if(hogAt(q)||petHit(u,v))return;
+ if(hogAt(q)||petHit(u,v)||carAtSign(u,v))return;
  if(v<14){
    if(hilltop(u,v))return;
    if(inFlightSky(v))return canSteer(v)?{action:'glide',label:''}:undefined;
@@ -9646,6 +9888,7 @@ function portableWorld(g,exporting=false){
    return {id,x:xPos(h.x),y:out?0:yPos(h.y),out,dir:saveChoice(h.dir,[-1,1]),
      outfit:saveChoice(h.outfit,Object.keys(clothing)),hat:saveChoice(h.hat??'',['',...Object.keys(caps)]),
      separates:saveChoice(h.separates??'scarf',['scarf','fig']),spicy:flag(h.spicy??false),
+     ...('brisk' in h?{brisk:flag(h.brisk)}:{}),
      ...('ruby' in h?{ruby:flag(h.ruby)}:{}),
      ateApple:flag(h.ateApple??false),secondBreakfast:flag(h.secondBreakfast??false),
      coffee:numberIn(h.coffee??0,0,60,false),sweat:numberIn(h.sweat??0,0,15,false),auto:flag(h.auto??false)}
@@ -9671,13 +9914,20 @@ function portableWorld(g,exporting=false){
    recipes:distinct(saveArray(g.recipes,64).map(k=>saveChoice(k,Object.keys(blueprints)))),
    collect:saveDict(g.collect,findKeys,flag),attic:saveDict(g.attic,goods,integer),
    yard:saveDict(g.yard,Object.keys(yardGoods),a=>({owned:flag(a.owned),placed:flag(a.placed??false),v:numberIn(a.v??0,0,2)})),
-   song:numberIn(g.song,0,records.length-1),volume:numberIn(g.volume,0,1,false),radioModeSaved:true,widerValley:true
+   song:saveChoice(g.song,Object.keys(records).map(Number)),volume:numberIn(g.volume,0,1,false),radioModeSaved:true,widerValley:true
  };
  for(const k of ['dug','made','added','found'])data[k]=integer(g[k]);
  for(const k of ['tips','audio','music','repeatOne','songUnlocked','safeOpen','primaryCompleted','theaterEarned','devTheater','theaterNew'])data[k]=flag(g[k]??false);
  // Older exports omit these optional fields. Keep that shape on validation.
  if('moments' in g)data.moments=distinct(saveArray(g.moments,Object.keys(partyMoments).length).map(id=>saveChoice(id,Object.keys(partyMoments))));
  if('encore' in g)data.encore=flag(g.encore);
+ if('flagRaised' in g)data.flagRaised=flag(g.flagRaised);
+ if('carRead' in g)data.carRead=flag(g.carRead);
+ if('sanctuaryUnlocked' in g)data.sanctuaryUnlocked=flag(g.sanctuaryUnlocked);
+ if('carParked' in g)data.carParked=flag(g.carParked);
+ const shownCars=[...rooms,...caverns.filter(q=>q.open)].reduce((n,r)=>n+r.furn.filter(f=>f?.k==='findCar').length,0);
+ const cars=shownCars+Number(!!data.carParked)+(data.attic.findCar||0);
+ requireSave(cars<=1&&(!cars||data.collect.findCar===true));
  // Check actor positions and filled tiles against the canonical map, before swapping worlds.
  const ground=new Set();
  for(const [a,b,u,v] of paths){ground.add(idx(a/TILE,b/TILE));ground.add(idx(u/TILE,v/TILE))}
@@ -9892,7 +10142,7 @@ function earthHint(){
  const undo=!!fillUndo&&mode==='dig';
  $('undoFill').hidden=!undo;
  const s=mode==='room'?(plan?.kind==='theater'?'Tap clear soil to place the theater.':'Tap open soil to build and connect.'):
-   mode==='furnish'?'Tap a glowing + to place it.':
+   mode==='furnish'?(plan?.guided?'Tap the glowing + beside the sign.':'Tap a glowing + to place it.'):
    undo?(fillUndo.keys.length===1?'Tunnel filled':fillUndo.keys.length+' sections filled'):
    fillMode?(fillHint?(screenH<511?'Hold to fill · Tap to walk':'Tap to walk · Hold and drag to fill'):''):
    G.tips&&!lock?(screenH<511?'Tap to dig · Drag to pan':screenW<720?'Tap soil to dig. Drag to look around.':'Click soil to dig  ·  Drag to look around'):'';
@@ -10338,18 +10588,878 @@ function showEncore(){
  start()
 }
 
+// The toy is a single reusable find. The parking spot is a location, not a second item.
+const carStop=-117,carBayX=(carStop+3.97)*TILE;
+const carBayY=()=>onTrail(carBayX)-3;
+let carStartTime=-9,mountainRide=null;
+const toyNoise=/*TOY_MOTOR*/null||'media/toy-motor.mp3';
+const mountainTrack=/*MOUNTAIN_MUSIC*/null||'media/mountain-breeze.mp3';
+const mountainDocument=/*SCENERY_PAGE*/null;
+let motorSound=null;
+function restoreToyCar(){
+ carStartTime=-9;
+ // Existing burrows can already have a recorded visit to this sign.
+ G.carRead??=G.sights?.includes(carStop)??false;
+ const shown=locateItem('findCar');
+ if(G.found>=3||shown||G.carParked||G.collect.findCar){
+   G.collect.findCar=true;
+   if(shown)G.carParked=false;
+   G.attic.findCar=shown||G.carParked?0:1
+ }
+}
+function carView(){
+ follow=-1;hover=null;
+ if(cam.zoom>1.3||cam.zoom<.94||view.w<207){cam.zoom=min(1.14,screenW/(208*baseScale));sizing(false)}
+ cam.x=carBayX-min(36,max(0,view.w/2-82));
+ cam.y=view.h/2+min(originTop,-70-65/S);camera()
+}
+function selectToyCar(preferred){
+ if(G.carParked){
+   panel('Toy car','<div class="item">'+ic('findCar')+'<div>'+flavors.findCar+'<br><small>Parked at the Shenandoah sign</small></div></div>'+
+    buttons(act('Visit car','visit',true),act('Put away','store'),act('Back','back')),a=>{
+     if(a==='back'){findsMenu(preferred);return}
+     closePanel();tool();
+     if(a==='store'){
+       G.carParked=false;G.attic.findCar=1;carStartTime=-9;save();
+       toast('Toy car returned to Furnish → Finds.');return
+     }
+     carView()
+   });
+   return
+ }
+ const held=locateItem('findCar');
+ offerDrive(held,preferred,false)
+}
+function offerDrive(held,preferred,moving){
+ function place(road){
+   if(!G.collect.findCar||G.carParked)return;
+   if(!road&&held&&!moving){gotoRoom(held.r);inspectFind(held.r,held.i);return}
+   const room=held?.r||spaceForPiece(preferred);
+   const local=view.y<0&&onScreen(carBayX,carBayY(),29);
+   closePanel();follow=-1;G.tips=false;
+   if(road)carView();
+   else if(room&&(!local||G.carRead))gotoRoom(room);
+   tool('furnish',held?{k:'findCar',from:held.r,i:held.i,guided:road}:{k:'findCar',guided:road});
+   sfx('pick');
+   if(!road&&!room)toast('The rooms are full. Look for another place to park.',4)
+ }
+ if(!G.carRead){place(false);return}
+ panel('Toy car','<div class="item">'+ic('findCar')+'<div>Nice day for a drive, don’t you think?</div></div>'+
+  buttons(act('Yes','yes',true),act('No','no')),a=>place(a==='yes'))
+}
+function placingCar(){return mode==='furnish'&&plan?.k==='findCar'&&!G.carParked}
+function validToyPlan(){
+ if(!placingCar()||!G.collect.findCar)return false;
+ const held=locateItem('findCar');
+ return plan.from?held?.r===plan.from&&held.i===plan.i:!held&&G.attic.findCar===1
+}
+function carSlotHit(u,v){
+ const d=max(16,26/S);
+ return placingCar()&&abs(u-carBayX)<d&&abs(v-carBayY()+16)<d
+}
+function carAtSign(u,v){
+ return G.carParked&&abs(u-carBayX)<max(34,27/S)&&abs(v-carBayY()+13)<max(17,22/S)
+}
+function carMotor(gain=.72,seek=0){
+ if(!G.audio||!fx||G.jam||kikiFlight()||concertPlayer||document.hidden)return;
+ if(motorSound)motorSound.pause();
+ const a=motorSound=new Audio(toyNoise);
+ a.volume=gain;
+ if(seek)a.currentTime=seek;
+ a.play().catch(()=>{})
+}
+function parkToyCar(){
+ if(!validToyPlan()){tool();return}
+ if(plan.from)plan.from.furn[plan.i]=null;
+ else G.made++;
+ G.carParked=true;G.attic.findCar=0;carStartTime=time;follow=-1;
+ tool();save();carMotor();
+ burst(carBayX,carBayY()-11,23,'#a5fffc');toast('The little engine just turned over…',3)
+}
+// Leave the previous driver and all other residents where they were.
+// Use the normal interruption path so a reserved build is refunded once.
+function callPip(){
+ const pip=resident(2);
+ if(!pip||!G.carParked||mountainRide)return;
+ cancelJob(pip);
+ const x=round(carBayX/TILE)+3;
+ Object.assign(pip,{x,y:0,out:true,dir:-1,glide:{x:x*TILE+33,y:onTrail(x*TILE)-1,left:.48,duration:.48}});
+ if(!G.trail.includes(x)){G.trail.push(x);extendSkyline(x);reveal(x,0,4)}
+ focusId=pip.id;G.tips=false;
+ closePanel();tool();carView();
+ burst(x*TILE,onTrail(x*TILE)-8,12,light);
+ save()
+}
+function rideQuestion(){
+ if(!G.carParked||mountainRide)return;
+ const who=selectedHog();
+ if(who&&who.id!==2){
+   const pip=resident(2);
+   const aside=pip.job?.build?'His unfinished room will be canceled and the supplies returned.':
+     pip.job||pip.sit||pip.auto?'He’ll stop what he’s doing and come to the car.':'';
+   panel('Toy car','<div class="item">'+ic('hog2')+'<div>Pip has the keys...'+
+     (aside?'<small>'+aside+'</small>':'')+'</div></div>'+
+     buttons(act('Call Pip','call',true),act('Not yet','later')),a=>{
+       if(a==='call')callPip();else closePanel()
+     });
+   return
+ }
+ panel('Shenandoah','<div class="item">'+ic('findCar')+'<div>The mountains are calling and Pip must go.</div></div>'+
+  buttons(act('Let’s ride','ride',true),act('Not yet','later')),a=>{
+    if(a==='ride'&&G.carParked)startDrive();
+    else closePanel()
+  })
+}
+function drawRoadsideCar(pos){
+ const x=carBayX,y=carBayY();
+ if(!onScreen(x,y,95))return;
+ if(G.carParked){
+   const age=max(0,time-carStartTime),hot=pos&&carAtSign(pos.x,pos.y);
+   at(x,y,()=>{
+     e(0,1,33,4,'#43263078');
+     if(age<2.5||hot)glow(-22,-8,25,'#ffdf72a6');
+     const ignition=age<2.25?round(sin(age*54)*(1.5-age*.5)):0;
+     if(age<2.5)for(let i=0;i<8;i++){
+      let t=(age*1.22+i/8)%1;
+      c.save();c.globalAlpha=(1-t)*min(1,2.5-age);
+      e(31+t*22,-6-t*18,1+t*5,1+t*4,'#f8e5c1');c.restore()
+     }
+     at(0,ignition,()=>toyCoupe(time,hot?.22:0,false,age<2.5||hot));
+     if(age<4||hot||sin(time*2)>.65)star(-11,-29-2*sin(time*4),white,2)
+   });return
+ }
+ if(!placingCar())return;
+ const hot=pos&&carSlotHit(pos.x,pos.y),guided=plan.guided,q=sin(time*5.3);
+ at(x,y-16,()=>{
+  const s=clamp(1.61/S,1,2.1)*(guided?1.12+.094*q:1);
+  c.scale(s,s);glow(0,0,19+q*3,guided?'#fff478b6':'#ffe38c78');
+  for(let u of [-1,1])for(let v of [-1,1]){
+    l(13*u,12*v,8*u,12*v,white,2);l(13*u,12*v,13*u,7*v,white,2)
+  }
+  e(0,0,10,10,ink);e(0,0,8,8,hot?'#69c383':guided?'#fda622':'#cf9135');
+  b(-1,-5,3,11,white);b(-5,-1,11,3,white);
+  if(guided){star(14,-16+q*2,light,2);star(-16,9-q*2,white,1)}
+ })
+}
+// Brushed steel, rear louvers, a thin black rub strip and a gullwing door.
+function toyCoupe(t,door=0,driver=false,lit=false,velocity=0){
+ const steel='#acbcca',rim='#f0f4e6',metal='#64758e',jet='#212033',glass='#315373';
+ poly([-33,-7,-31,-12,-20,-15,-7,-25,11,-25,25,-18,31,-18,33,-6,30,-3,-30,-3],ink);
+ poly([-31,-7,-29,-11,-19,-14,-6,-23,11,-23,24,-16,29,-16,31,-8,30,-6,-30,-6],steel);
+ poly([-18,-14,-6,-22,9,-22,14,-14],jet);poly([-14,-15,-5,-21,7,-21,10,-15],glass);
+ path([-15,-15,-6,-22,7,-22],rim,1);l(-12,-15,-5,-20,'#80c9d5',2);
+ for(let i=0;i<4;i++)l(11+i*3,-22+i*2,14+i*3,-15,jet,2);
+ if(driver)at(-2,-12,()=>{c.scale(-.42,.42);face(2,false,false)});
+ b(-30,-11,60,6,metal);b(-29,-13,58,5,steel);b(-29,-13,58,1,rim);
+ b(-31,-10,63,2,jet);b(-32,-7,64,3,jet);
+ b(29,-15,3,5,'#ff4328');b(-32,-11,7,3,lit?'#fffb9d':'#f1dfb6');
+ if(lit){
+   glow(-33,-10,12,'#fff4869e');b(-33,-11,7,2,'#fffdea');p(29,-14,'#ffe5a0');
+   l(4,-7,12,-7,'#55f7ff');l(26,-7,29,-7,'#6cffff')
+ }
+ for(let h of [-21,20]){
+   e(h,-5,7,7,ink);e(h,-5,5,5,jet);e(h,-5,4,4,steel);e(h,-5,3,3,metal);
+   for(let j=0;j<5;j++){
+    let q=j*TAU/5+t*velocity;l(h,-5,h+cos(q)*3,-5+sin(q)*3,rim)
+   }
+   e(h,-5,1,1,jet)
+ }
+ if(door>.012){
+  c.save();c.translate(1,-22);c.scale(1.05,1-1.86*door);
+  poly([-7,0,9,0,13,9,12,16,-14,16,-14,9],jet);
+  poly([-6,1,7,1,10,8,-11,8],glass);
+  b(-13,9,25,6,steel);b(-13,10,25,2,rim);b(5,12,4,1,metal);
+  b(-10,15,21,1,'#42f4fe');c.restore()
+ }else{l(12,-13,12,-7,metal);b(6,-12,4,1,jet)}
+}
+
+// A Friday drive in the foothills. Everything before the blink is painted at
+// the same pixel scale as the burrow, using its groundhog, scarf and sign art.
+function paintDrive(){
+ const W=400,H=240;
+ const ease=q=>{q=clamp(q,0,1);return q*q*(3-2*q)};
+ const range=(a,b,t)=>ease((t-a)/(b-a));
+ const maple=[
+  ['#722638','#a1332e','#d65025','#ff8327','#ffbd46'],
+  ['#71312a','#ae471d','#df731b','#ffa325','#ffdc56'],
+  ['#561f36','#98263e','#c33728','#f0572c','#ff9039'],
+  ['#1d3442','#1d5146','#377152','#709040','#b1ad3c']
+ ];
+ const plate=(w,h,fn)=>{const img=canvas(w,h);img.getContext('2d',{willReadFrequently:true});return paint(img,fn)};
+ function leafBall(x,y,d,pal,r){
+   e(x+1,y+1,d,d*.86,pal[0]);
+   e(x-1,y-1,d*.93,d*.74,pal[2]);e(x-d*.18,y-d*.32,d*.72,d*.52,pal[3]);
+   for(let i=0;i<2*d;i++){
+     let a=r()*TAU,u=r()**.5,f=cos(a)*u,g=sin(a)*u;
+     let v=y+d*g*.78,w=x+d*f;
+     const n=clamp(round(2.1-g*2.22-f*.81+1.5*(r()-.5)),0,4);
+     e(w,v,max(1,d*.207*r()),d*.133,pal[n]);b(w-2,v-2,r.n(1,3),1,pal[min(4,n+1)])
+   }
+ }
+ function fir(x,y,h,shade){
+   b(x-1,y-h*.64,2,h*.64,shade);
+   for(let j=0;j<5;j++){
+     let t=y-h+j*.126*h,r=h*(.075+.027*j);
+     poly([x,t,x-r,t+h*.31,x,t+h*.26,x+r,t+h*.31],shade)
+   }
+ }
+ function treeSide(x,y,s,pal,r){
+  at(x,y,()=>{
+   c.scale(s,s);
+   let trunk='#432436';
+   for(let v of [-1,1]){
+     path([0,0,0,-61,v*37,-78,v*49,-94],trunk,10);
+     path([2,-62,17*v,-92,36*v,-112],trunk,6);
+     l(0,-24,v*9,0,trunk,7)
+   }
+   l(-4,-63,-4,-4,'#804137',3);
+   for(let i=0;i<14;i++)leafBall(r.n(-69,69),r.n(-130,-88),r.n(18,35),pal,r)
+  })
+ }
+ function vista(noSign=false){
+  return plate(W,H,()=>{
+   const r=rng(94523),sunX=267,sy=57;
+   b(0,0,W,H,grad(0,128,['#739ede','#ffd2a0','#ffcf82','#f59866']));
+   glow(sunX,sy,117,'#fff7a5ef');
+   for(let i=0;i<72;i++){
+    let x=r.n(-23,425),y=r.n(0,64),w=r.n(7,68);
+    if(abs(x-sunX)<43)continue;
+    b(x,y,w,1,'#fff4a68e');b(x+6,y-1,w*.67,1,'#ffda968c');
+    if(i%4===0)b(x-23,y-3,w,2,'#a8547652')
+   }
+   c.save();c.globalAlpha=.62;cloud(73,41,.67);cloud(354,31,.55);c.restore()
+   e(sunX,sy,18,18,'#ffe381');e(sunX,sy,16,16,'#ffffd1');
+   b(sunX-33,sy+9,75,1,'#fff8b9');b(sunX-57,sy+13,70,1,'#fff6b6');
+   const ridges=['#e78173','#bb6571','#995875','#744e70','#514266','#35375a','#282a48'];
+   for(let j=0;j<7;j++){
+    let amp=10+j*1.9;
+    for(let x=0;x<W;x++){
+     let h=69+j*14+amp*(.64*sin(x*.043+j*2)+.22*cos(x*.12-j)+.32*sin(x*.021+j*.83))+.9*sin(x*.39)+r()*2;
+     h+=18*Math.exp(-((x-sunX)**2)/925);
+     const color=ridges[j];
+     b(x,h,1,240-h,color);
+     if(j>1&&x%3===0)fir(x,h+4,r.n(4,j*2.16+3),color)
+    }
+    if(j!==6)b(0,78+j*14,400,44,grad(78+j*14,44,['#ffb49600','#f7a1879b','#ffdf9e42']))
+   }
+   glow(sunX,sy+24,87,'#ffb76585');
+   const y=172;
+   for(let i=0;i<35;i++){let x=r.n(0,400);if(abs(x-206)>128)fir(x,y+9,r.n(27,101),'#23273e')}
+   for(let x=0;x<400;x++){
+    let v=y-8+sin(x*.047)*4+r.n(0,3);
+    b(x,v,1,240-v,'#596439');b(x,v,1,r.n(2,7),'#bda137');b(x,y+16,1,90,'#362337')
+   }
+   for(let j=0;j<57;j++)if(j<17||j>43)leafBall(j*7,y-13+r.n(0,9),r.n(7,15),r.pick(maple),r);
+   b(0,y-3,400,39,grad(y-3,38,['#a05b31','#e4994f','#ffd16c','#b37739']));
+   for(let i=0;i<330;i++)b(r.n(0,399),r.n(169,205),r.n(1,8),r.n(1,3),r.pick(['#be7443','#f9bc65','#ffcd77']));
+   treeSide(5,170,1.18,maple[1],r);treeSide(385,167,1.2,maple[2],r);
+   if(!noSign)at(90,170,()=>{c.scale(1.44,1.44);shenandoah()})
+   for(let i=0;i<132;i++){
+     let x=r.n(0,399),y=r.n(201,246),h=r.n(5,19);
+     l(x,y,x+r.n(-7,6),y-h,r.pick(['#45532c','#7d772a','#c2941f','#fdb832']),r.n(1,3));
+     if(i%4===1){e(x,y-h,3,2,r.pick(['#ffce3d','#fff7cd','#f98883']));p(x,y-h,honey)}
+   }
+   for(let i=0;i<24;i++)leafBall(i*18,244+r.n(2,9),r.n(10,22),r.pick(maple),r)
+   if(noSign){
+    c.globalCompositeOperation='destination-in';
+    b(0,0,W,H,grad(0,64,['#fff0','#ffffff54','#ffffffff']))
+   }
+  })
+ }
+ const meadow=vista();let clearing;
+ function air(t){
+  for(let i=0;i<23;i++){
+   let x=(i*83+9*t+9*sin(i+t))%404,y=(i*109+17*t)%241;
+   if(i%3)e(x,y,1.8*cos(i+t*5)+1,1,i%2?'#ffb62f':'#ee682b');
+   else if(sin(i*82+t*3)>.4)star(x,y,'#fff997',1)
+  }
+ }
+ function launch(t,portrait=false){
+  if(!portrait)c.drawImage(meadow,0,0);
+  else{
+   c.drawImage(clearing||(clearing=vista(true)),0,0,400,208,0,0,400,208);
+   // Raised on a post so the gullwing clears the arrow even on a narrow phone.
+   at(211,113,()=>{c.scale(.95,.95);shenandoah(61)});
+   b(0,202,400,7,grad(202,7,['#5c223100','#5b222c']))
+  }
+  let jump=clamp((t-.61)/.979,0,1),fly=clamp((t-2.12)/1.152,0,1);
+  let x=226-367*(fly**2.1),y=181+sin(t*42)*range(1.57,1.96,t);
+  let door=range(.04,.63,t)*range(2,1.51,t);
+  if(fly>.01)for(let j=0;j<2;j++){
+    let len=213-x;
+    b(x,j*6+173,len,6,'#ee472a');
+    b(x,j*6+173,len,4,'#ff9814');b(x,j*6+176,len,2,'#fffda2');
+    for(let i=0;i<42;i++){
+     let f=i/42,a=x+f*len;
+     let h=abs(sin(i+t*15))*12*(1-f)+3;
+     b(a,173-h+j*5,len/34+1,h,i%2?'#ffab13':'#ffdf42');
+     if(i%6===1)star(a,165-h*1.5+j*5,'#ffeb8f',1)
+    }
+  }
+  if(t>1.68)for(let i=0;i<26;i++){
+   let u=(i*.183+t*1.08)%1;
+   c.save();c.globalAlpha=(1-u)*.83*range(3.9,3.02,t);
+   e(276+u*60,176-u*(22+i%8*3),3+u*9,3+u*9,'#ffe6c9');c.restore()
+  }
+  e(x,184,59,6,'#5121348c');
+  at(x,y,()=>{c.scale(1.814,1.814);toyCoupe(t,door,jump>=.95,t>1.67||t<.36,fly*19)});
+  if(jump<.95){
+   let px=340-29*range(.07,.61,t)-85*jump,py=182-82*sin(3.14*jump)-14*jump+5*range(.32,.54,t)*(1-jump);
+   e(px,185,21-9*sin(3.14*jump),3,'#60273083');
+   at(px,py,()=>{c.scale(-1.29+range(.69,1,jump)*.48,1.29-range(.69,1,jump)*.48);hog(2,t<.56?'walk':'hover',t*2.4,false,false,{body:'scarf'})})
+  }
+  if(t>1.83&&t<2.41){
+    let q=range(1.83,2.41,t);
+    for(let i=0;i<15;i++){let a=i*2.399;star(x+cos(a)*(45+55*q),162+sin(a)*(12+45*q),i%2?'#abfaff':white,1+fl(3*(1-q)))}
+    glow(x-48,165,68,'#dcffffbe')
+  }
+  air(t)
+ }
+ function curve(y){return 200+74*sin(y*.0164+.47)+25*cos(y*.0258+1.74)}
+ const bridgeY=564;
+ function riverY(x){return bridgeY+10*sin((x-curve(bridgeY))*.031)}
+ const overhead=plate(400,1130,()=>{
+   const r=rng(98746);
+   b(0,0,400,1130,'#878031');
+   for(let j=0;j<6100;j++)b(r.n(0,400),r.n(0,1130),r.n(1,9),r.n(1,4),r.pick(['#967029','#b6902b','#715827','#506133']));
+   for(let x=0;x<400;x++){
+    let y=riverY(x),w=r.n(21,26);
+    b(x,y-w-8,1,2*w+16,'#554743');b(x,y-w,1,w*2,'#5ba49b');b(x,y-w+4,1,2*w-10,'#367e87');
+    if(r()<.4)b(x,y+r.n(-16,18),r.n(1,6),1,'#e5f6c3')
+   }
+   function row(y,w,col,offset=0){
+    const x=curve(y),v=(curve(y+1)-curve(y-1))/2;
+    let d=Math.sqrt(1+v*v);
+    b(x+(offset-w)*d,y,2*w*d+1,1,col)
+   }
+   for(let y=0;y<1130;y++){
+    const bridge=abs(y-bridgeY)<54;
+    row(y,32,bridge?'#4a342d':'#b0743b');row(y,30,bridge?'#b37e54':'#e5aa5b');
+    row(y,26,bridge?'#785146':'#5d4740');row(y,24,'#534955');
+    row(y,18,'#60565a');
+    for(let s of [-1,1]){
+     row(y,.79,'#e1cdaa',s*21);row(y,.56,'#f0ba60',s*1.5);
+     if(bridge&&y%7<3)row(y,2,'#ffdaa9',s*28)
+    }
+   }
+   for(let i=0;i<2630;i++){
+    let x=r.n(0,400),y=r.n(0,1130),d=r.n(2,17);
+    if(abs(x-curve(y))<46+d||abs(y-riverY(x))<19)continue;
+    e(x+5,y+7,d+4,d+5,'#4338338a')
+   }
+   for(let j=0;j<3;j++){
+    for(let y=0;y<1148;y+=12){
+     for(let x=-12;x<430;x+=r.n(13,29)){
+      let u=x+r.n(-9,9),v=y+r.n(-5,7),d=r.n(6+j*3,15+j*4);
+      if(abs(u-curve(v))<Math.sqrt(1+(curve(v+1)-curve(v))**2)*28+d*.71||abs(v-riverY(u))<21+d*.47)continue;
+      e(u+4,v+6,d*1.12,d*1.03,'#43273470');
+      leafBall(u,v,d,r.pick(maple),r)
+     }
+    }
+   }
+   for(let i=0;i<2250;i++){
+    let y=r.n(0,1128),v=r.n(22,54)*(r()<.5?-1:1),x=curve(y)+v;
+    if(abs(y-bridgeY)<50)continue;
+    b(x,y,r.n(1,3),r.n(1,2),r.pick(['#ffbc47','#f58536','#98432e','#632935']))
+   }
+   for(let y=80;y<1114;y+=171){
+    let x=curve(y)+(curve(y)>200?-1:1)*70;
+    e(x,y+3,8,6,ink);e(x,y,6,5,'#ffe592');star(x,y,white,2)
+   }
+   b(0,0,W,1130,grad(0,1130,['#ffbf5847','#8940600d','#310e3341']))
+ });
+ function drive(t){
+   const ratio=max(1,w/400,h/491),slice=w/ratio,fh=h/ratio;
+   const yTop=fh*.567;
+   const s=clamp(t/5.8,0,1),v=lerp(1123-fh+yTop,7+yTop,s),u=curve(v),d=(curve(v+1)-curve(v-1))/2;
+   const left=clamp(lerp(200,u,.83)-slice*.5,0,400-slice);
+   c.save();c.scale(ratio,ratio);c.translate(-round(left),round(yTop)-136);
+   const a=-Math.atan(d),cx=u+8*cos(a),cy=v+8*sin(a);
+   c.drawImage(overhead,0,round(136-v));
+   at(cx,136+cy-v,()=>{
+     c.rotate(a);
+     for(let side of [-1,1])poly([6*side,-12,15*side,-61,-4*side,-61],'#ffffa646');
+     box(-10,-17,22,39,'#2c1d2977',4);
+     for(let s of [-1,1])for(let h of [-11,10])box(8*s-2,h-4,5,10,'#26182a',1);
+     box(-9,-19,19,38,'#21192a',3);box(-8,-18,17,35,'#ced6d9',2);
+     b(-8,-16,3,30,'#93a2b5');b(6,-16,2,30,'#f9e4b7');
+     box(-7,-12,15,8,'#1c3552',1);b(-5,-11,2,5,'#76a6b7');l(0,-10,3,-7,'#fae4cc');
+     b(-6,-4,13,9,'#f4e5d2');l(-6,1,6,1,'#7686a7');
+     for(let i=0;i<4;i++)b(-6,6+i*2,13,1,'#24334d');
+     b(-8,14,17,3,'#29243b');b(-2,15,5,2,light);
+     for(let j of [-1,1]){b(6*j-2,14,5,2,'#ff4926');b(6*j-1,-18,3,2,white);glow(j*6,-19,9,'#ffefa87b')}
+   });
+   for(let i=0;i<3;i++){
+     let x=(t*84+i*188)%576-114,y=210-t*40+38*i;
+     path([x-9,y-2,x-5,y-3,x,y,x+4,y-4,x+8,y-5],'#31263a',1)
+   }
+   c.restore();
+   c.save();c.translate(round(tall*(w/2-75)),round(38*tall));
+   c.globalAlpha=range(.14,.61,t)*range(4.21,3.51,t);
+   box(15,14,119,30,'#2e201e',3);box(16,15,117,28,'#fcd47e',3);box(18,17,113,24,'#215753',2);
+   path([24,34,31,23,35,29,38,25,44,34],light,2);
+   c.fillStyle=white;c.font='11px Clover,monospace';c.textBaseline='middle';c.textAlign='left';c.fillText('Skyline Drive',50,29,75);c.restore();
+   glow(w-40,7,134,'#fff3794c')
+ }
+ // A different composition for each screen. The sun and Pip's eye line
+ // are measured from the same frame as the opening camera in trek.js.
+ let w=0,h=0,tall=0,lookout,orchard,fieldX=0,fieldY=0,fieldScale=1;
+ const lerp=(a,d,m)=>a+(d-a)*m;
+ function skyPlate(){
+  return plate(w,h,()=>{
+   const r=rng(1938),sx=w*.5+h*lerp(.153,.146,tall),sy=h*lerp(.264,.272,tall);
+   const disk=h*lerp(.046,.032,tall);
+   b(0,0,w,h,grad(0,h*.52,['#7c5487','#d06e88','#ff9a77','#ffcc78','#fda967','#e0776c']));
+   glow(sx,sy,.57*h,'#ffcd77de');
+   for(let i=0;i<w*.72;i++){
+    let x=r.n(-42,w+7),y=r.n(0,h*.317),len=r.n(12,78);
+    let color=r.pick(['#ffed9a7a','#ffb96e','#ac516457','#9c375831','#ffdf8b76']);
+    b(x,y,len,1,color);b(x+len*.34,y-2,len*.55,1,color);
+    if(r()<.33){b(x+4,y-1,len*.53,1,color);b(x-14,y+1,len*.48,2,color)}
+   }
+   glow(sx,sy,disk*5.5,'#ffff8ee3');glow(sx,sy,disk*2.2,'#fff993f9');
+   e(sx,sy,disk+1,disk+1,'#fff5ac');e(sx,sy,disk,disk,'#ffffe3');
+   b(sx-39,sy+disk*.72,71,1,'#fff3ab99');b(sx-19,sy+disk*.91,67,1,'#ffe8a2bb');
+   const ridges=['#eb8c73','#d57474','#b45c76','#945673','#73466a','#554365','#383757','#222740'];
+   const horizon=lerp(.362,.327,tall);
+   for(let j=0;j<8;j++){
+    let base=h*(horizon+j*lerp(.049,.033,tall));
+    const amp=h*(.032+j*.003)*(1-.24*tall);
+    for(let x=0;x<=w;x++){
+     let z=x*240/h,alt=.62*sin(.056*z+3*j)+.26*sin(.114*z+j*1.31)+.16*sin(.193*z+j)+.20*cos(.037*z+j*1.49);
+     let valley=Math.exp(-(((x-sx)/(.116*h))**2));
+     let y=base+amp*(alt*(1-valley*.86)+valley*.28)+r()*1.8;
+     b(x,y,1,h-y+2,ridges[j]);
+     if(j>3&&x%3===0)fir(x,y+4,r.n(3,j*1.38),ridges[j])
+    }
+    if(j===5){
+     for(let k=0;k<h*.1;k++){
+      let x=w*.31-k*.76+sin(k*.244)*11;
+      b(x,base+k,9+sin(k*.45)*3,1,r.pick(['#ffe39b','#ffad6c','#e49978']))
+     }
+    }
+    if(j<7)b(0,base-amp,w,h*.108,grad(base-amp,h*.108,['#f3937600','#ffa27b70','#ffe29370']))
+   }
+   glow(sx,sy+24,h*.4,'#ffb05591');
+   const ground=h*lerp(.675,.603,tall);
+   for(let j=0;j<w/6;j++){
+    const x=r.n(0,w);
+    if(abs(x-w*.5)>w*.30)fir(x,ground+12,r.n(14,48),'#29243f')
+   }
+   b(0,ground,w,h-ground+2,grad(ground,h-ground,['#ffca72','#de8554','#a95d4c','#4c2944']));
+   // Warm light on the rocks, a path and a ribbon of mountain laurel.
+   for(let i=0;i<w*3;i++){
+    let x=r.n(0,w),y=r.n(ground,h),length=r.n(1,6);
+    b(x,y,length,1,r.pick(['#59293f8d','#ffb667b0','#ffdb858e','#c54d4854']));
+    if(i%17===2)l(x,y,x+length*.6,y+4,'#54224361')
+   }
+   for(let j of [-1,1]){
+    let a=j<0?0:w;
+    if(!tall)treeSide(a+j*23,ground+11,.98,maple[j>0?2:1],r);
+    else{
+     for(let m=0;m<7;m++)leafBall(a-j*r.n(-14,17),r.n(-16,46),r.n(17,34),maple[j>0?2:1],r)
+    }
+    for(let i=0;i<w/9;i++){
+     let x=a-j*r.n(0,w*.42);
+     leafBall(x,ground+r.n(-4,6),r.n(7,16),r.pick([maple[0],maple[2],maple[3]]),r)
+    }
+    for(let i=0;i<260;i++){
+     let y=r.n(ground-4,h+30),t=(y-ground)/(h-ground),x=a-j*r()*(.44-.30*t)*w;
+     let d=r.n(3,22)*(1+.8*t);
+     l(x,y,x+r.n(-5,7),y-d,r.pick(['#4e412e','#80712a','#b0a332','#f1d04c','#ff9641']),r.n(1,3));
+     if(i%5===1){
+      let size=t>.4?2:1;
+      const petal=r.pick(['#fff2ab','#ff8470','#ffd456','#ffccde']);
+      for(let k=0;k<5;k++)e(x+cos(k*1.257)*2.2*size,y-d+sin(k*1.257)*2.2*size,size,size,petal);
+      e(x,y-d,size,size,'#ffd422')
+     }
+    }
+   }
+   b(0,h*.8,w,h*.2+2,grad(.8*h,.2*h,['#42112b00','#40223b72']))
+  })
+ }
+ function portraitLaunch(){
+  const r=rng(10892);
+  return plate(w,h,()=>{
+   const soil=fieldY+199*fieldScale;
+   b(0,0,w,h,grad(min(fieldY*.35,0),max(65,fieldY+62*fieldScale),['#4c3a67','#a65078','#ed7c69','#ffce86']));
+   for(let i=0;i<108;i++){
+    let x=r.n(-15,w),y=r.n(0,fieldY+40);
+    b(x,y,r.n(3,55),1,r.pick(['#ffcb935f','#fdefb476','#ffb18176']));b(x+13,y+2,r.n(6,25),1,'#ffc3734b')
+   }
+   b(0,soil,w,h-soil+2,grad(soil,h-soil,['#81472c','#432233','#26182b','#130f23']));
+   for(let i=0;i<29;i++){
+    let x=r.n(0,w),y=soil;
+    for(let m=0;m<r.n(2,8);m++){
+     let a=x+r.n(-10,9),v=y+r.n(5,20);
+     l(x,y,a,v,'#371627',4);l(x,y,a,v,r.pick(['#72372d','#934031','#81422d']),1);
+     x=a;y=v
+    }
+   }
+   for(let i=0;i<530;i++)b(r.n(0,w),r.n(soil,h),r.n(2,7),r.n(1,4),r.pick(['#e48e3c27','#170e2226','#ffb75420']));
+   for(let j of [-1,1]){
+    const x=j===-1?0:w;
+    for(let i=0;i<9;i++)leafBall(x-j*r.n(-5,19),fieldY+r.n(-45,58),r.n(16,27),maple[j<0?1:0],r);
+    for(let i=0;i<6;i++)leafBall(x-j*r.n(-18,18),r.n(0,57),r.n(17,35),maple[1],r)
+   }
+   if(h-soil>63){
+    at(.28*w,soil+47,()=>{glow(0,0,37,'#86d1fc3d');shard(0,3,1.19,-.19);shard(-10,4,.91,.21);shard(9,5,.75,-.1)});
+    at(.73*w,soil+68,()=>{glow(0,0,40,'#fba73251');itemAcorn()})
+   }
+  })
+ }
+ function compose(el){
+  w=el.width;h=el.height;
+  tall=range(1.2,.46,w/h);
+  fieldScale=max(min(.89,w/220),w/400);
+  fieldX=clamp(w*.5-lerp(200,258,range(1.5,.56,w/h))*fieldScale,w-400*fieldScale,0);
+  fieldY=(h*.58-134*fieldScale);
+  fieldY=min(h-201*fieldScale,fieldY);
+  lookout=skyPlate();
+  if(w<355&&h>=240)orchard=portraitLaunch();else orchard=null
+ }
+ function takeoff(t){
+  if(!orchard){
+   let scale=max(w/400,h/240);
+   c.save();c.translate(round(clamp(w/2-(200+43*range(1.67,1.04,w/h))*scale,w-400*scale,0)),round((h-240*scale)*.56));c.scale(scale,scale);
+   launch(t);c.restore();return
+  }
+  c.drawImage(orchard,0,0);
+  c.save();c.translate(round(fieldX),round(fieldY));c.scale(fieldScale,fieldScale);
+  launch(t,true);c.restore()
+ }
+ function birds(t){
+   for(let i=0;i<5;i++){
+    let x=w*(.05+t*.054+i*.047),y=h*(.239+.035*sin(i*1.72+t*.7)),f=sin(t*3.5+i);
+    path([x-5,y-2+f,x-3,y-2,x,y,x+2,y-2,x+5,y-2+f],'#59304c')
+   }
+ }
+ // The same Pip.glb as the overlook, rendered as a small pixel sprite sheet.
+ // Read it on confirmation only. Sampling by time keeps paw, bite and blink
+ // together if a frame takes longer on a phone.
+ const actor=new Image();
+ actor.src=/*PIP_TURN*/null||'media/pip-turn.png';
+ function overlook(t){
+   c.drawImage(lookout,0,0);birds(t);
+   const zoom=range(.29,6.86,t);
+   const size=h*lerp(lerp(.396,.318,tall),lerp(.851,.597,tall),zoom);
+   const px=w*.5-h*lerp(.044,.018,tall)+h*lerp(-.005,-.003,tall)*zoom;
+   const py=h*lerp(lerp(.836,.718,tall),lerp(.953,.828,tall),zoom);
+   const s=size/91;
+   e(px-2*s,py-1,23*s,4*s,'#46202c52');e(px-3*s,py-1,17*s,3*s,'#3918336c');
+   const k=clamp(round(t*30),0,287),d=round(112*s);
+   const x0=round(px-d*.5),y0=round(py-d*102/112);
+   c.drawImage(actor,k%18*112,fl(k/18)*112,112,112,x0,y0,d,d);
+   // Crumbs start where the two paws meet, well before the first step.
+   for(let j=0;j<5;j++){
+     const f=(t-2.144-j*.041)/.53;
+     if(f<=0||f>=1)continue;
+     const x=x0+s*(85+(4+3*(j%3))*f),y=y0+s*(53-12*sin(f*2.54+j*.17)+26*f*f);
+     b(x,y,2*s,2*s,'#a54b29');b(x,y,1.4*s,1.4*s,'#ffe083')
+   }
+   for(let j=0;j<19;j++){
+    let x=(19*j*j+7*t+8*sin(j+t*.81))%w,y=(j*57+t*9+sin(j*8+t)*5)%h;
+    if(y<h*.32||abs(x-px)<.24*size)continue;
+    if(j%4===0)star(x,y,'#fff9a3',2);
+    else e(x,y,1+sin(t*1.9+j),1,j%2?'#ffb457':'#ffe994')
+   }
+ }
+ function renderCut(el,t){
+   if(w!==el.width||h!==el.height)compose(el);
+   paint(el,()=>{
+    c.imageSmoothingEnabled=false;
+    if(t<3.69)takeoff(t);
+    else if(t<9.49)drive(t-3.69);
+    else overlook(t-9.49);
+    for(let cut of [3.69,9.49]){
+     let fade=range(.385,0,abs(cut-t));
+     if(fade>0){c.save();c.globalAlpha=fade;b(0,0,w,h,cut<5?'#ffeaab':'#ffdf89');c.restore()}
+    }
+    if(t>18.23){
+     let z=range(18.23,18.80,t);
+     for(let x=0;x<w;x++){
+      let fall=round(h*(z*.51+.181*z*(1-z)*(x/w*2-1)**2));
+      b(x,0,1,fall,'#190f21');b(x,h-fall,1,fall+1,'#190f21')
+     }
+    }
+   })
+ }
+ renderCut.actor=actor;return renderCut
+}
+// Mount the destination only on confirmation. The normal landmark lock keeps
+// the burrow paused for the entire drive, and no game state crosses the frame.
+function startDrive(){
+ if(mountainRide||!lock||!G.carParked||(selectedHog()&&focusId!==2))return;
+ const box=document.createElement('dialog'),frame=document.createElement('iframe');
+ const road=canvas(400,240),scene=document.createElement('div'),skip=document.createElement('button');
+ const back=document.createElement('button'),status=document.createElement('p'),speaker=document.createElement('button');
+ // Local file URLs can serialize as file:// in the parent and null in srcdoc.
+ const own=/^https?:$/.test(location.protocol)?location.origin:'*';
+ const soundtrack=new Audio(mountainTrack);
+ // Unlock playback on the ride tap, before the first cue. The music, bite and
+ // breath remain separate so a quiet moment also works on phones with fixed volume.
+ const sounds={motor:toyNoise,bite:/*PIP_BITE*/null||'media/pip-bite.mp3',sigh:/*PIP_SIGH*/null||'media/pip-sigh.mp3'};
+ const samples={},playingCues=new Set();
+ let musicGain=null,musicNode=null;
+ function audioSetup(){
+   try{
+    if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state!=='running')ac.resume().catch(()=>{});
+    if(location.protocol!=='file:'||mountainTrack.startsWith('data:')){
+      musicGain=ac.createGain();musicGain.connect(ac.destination);
+      musicNode=ac.createMediaElementSource(soundtrack);musicNode.connect(musicGain)
+    }
+    if(!skipped&&G.audio&&fx)for(const [name,url] of Object.entries(sounds)){
+      fetch(url).then(r=>r.arrayBuffer()).then(bytes=>ac.decodeAudioData(bytes))
+       .then(sample=>{if(!closed&&!skipped)samples[name]=sample}).catch(()=>{})
+    }
+   }catch{musicGain=null}
+ }
+ function cue(name,gain,offset=0){
+   if(!G.audio||!fx||document.hidden)return;
+   if(samples[name]&&ac.state==='running'){
+     const source=ac.createBufferSource(),level=ac.createGain();
+     source.buffer=samples[name];level.gain.value=gain;
+     source.connect(level);level.connect(ac.destination);playingCues.add(source);
+     source.onended=()=>{playingCues.delete(source);source.disconnect();level.disconnect()};
+     source.start(0,offset)
+   }else{
+     const clip=new Audio(sounds[name]);clip.volume=gain;clip.currentTime=offset;
+     playingCues.add(clip);clip.onended=()=>playingCues.delete(clip);
+     clip.play().catch(()=>playingCues.delete(clip))
+   }
+ }
+ function quiet(){
+   for(const cue of playingCues){if(cue.pause)cue.pause();else cue.stop()}
+   playingCues.clear()
+ }
+ let closed=false,ready=false,asked=false,inWorld=false,failed=false,skipped=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let elapsed=0,prev=0,raf=0,timeout,scoreActive=!!G.music&&G.volume>0,draw=null;
+ let wanted=scoreActive,pausedByTab=false;
+ mountainRide={exit};
+ save();keys.clear();stopScore(.13);hushEffects();
+ box.setAttribute('aria-label','Pip’s drive to Shenandoah');
+ box.style.cssText='width:100%;height:100%;position:fixed;inset:0;max-width:none;max-height:none;border:0;padding:0;margin:0;overflow:hidden;color:#fff4d3;background:#1b1121';
+ frame.title='Pip in Shenandoah';frame.name='clover-shenandoah';frame.allow='autoplay';
+ frame.style.cssText='position:absolute;inset:0;border:0;height:100%;width:100%;display:block;background:#1b1121';
+ scene.style.cssText='position:absolute;inset:0;display:grid;place-items:center;z-index:2;overflow:hidden;background:linear-gradient(#713a4f,#f7a766 36%,#49344c 62%,#241627);';
+ road.setAttribute('aria-label','Pip jumps into the little silver car and follows Skyline Drive to a sunset overlook.');
+ road.getContext('2d',{willReadFrequently:true});
+ road.style.cssText='position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none';
+ function fit(){
+   const ratio=box.clientWidth/Math.max(1,box.clientHeight);
+   if(!Number.isFinite(ratio)||ratio<.15||ratio>7)return;
+   const h=max(240,round(192/ratio)),w=round(h*ratio);
+   if(road.width!==w||road.height!==h){road.width=w;road.height=h}
+ }
+ let button='position:absolute;display:flex;align-items:center;justify-content:center;z-index:4;border-radius:25px;padding:10px 16px;background:#180e22a6;color:#fff4e5;border:1px solid #ffefc878;font:700 14px Rounded,system-ui;cursor:pointer;min-height:44px;transition:opacity .45s';
+ skip.style.cssText=button+';right:max(14px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))';
+ back.style.cssText=button+';left:max(14px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom))';
+ speaker.style.cssText=button+';right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top))';
+ status.style.cssText='position:absolute;left:8%;right:8%;text-align:center;top:49%;font:700 18px Rounded,system-ui;color:#fff3cd;text-shadow:0 1px 4px #160c19;margin:0';
+ status.setAttribute('role','status');status.hidden=true;
+ skip.textContent='Skip drive  ›';back.textContent='Back';speaker.textContent=scoreActive?'Mute ♫':'Music off';
+ box.append(frame,scene);scene.append(road,skip,back,status,speaker);
+ document.body.appendChild(box);
+ try{box.showModal()}catch{exit();toast('The mountain trail couldn’t open in this browser.');return}
+ let quietView=false;
+ function tripUI(dim){
+   quietView=dim;
+   for(const el of [back,skip,speaker]){
+     el.style.opacity=dim?'0':'1';el.style.pointerEvents=dim?'none':'auto'
+   }
+ }
+ scene.onpointerdown=e=>{if(e.target===scene&&quietView)tripUI(false)};
+ scene.onfocusin=()=>tripUI(false);
+ function post(action){if(ready&&!closed)frame.contentWindow.postMessage({type:'clover-shenandoah',action,music:scoreActive,skip:skipped},own)}
+ function refresh(){
+   scoreActive=!soundtrack.paused&&!soundtrack.error&&!closed;
+   speaker.textContent=scoreActive?'Mute ♫':'Play ♫';speaker.setAttribute('aria-pressed',String(scoreActive));post('sound')
+ }
+ function adjustMusic(){
+   const p=clamp((elapsed-.15)/4.4,0,1);
+   const swell=(a,b)=>clamp((elapsed-a)/(b-a),0,1);
+   const duck=skipped||inWorld||!G.audio||!fx?1:
+    1-.4*swell(11.09,11.51)*swell(12.6,11.94)-.16*swell(14.47,15.05)*swell(16.92,16.14);
+   const level=clamp((G.volume||.46)*(.39+.67*(skipped||inWorld?1:p))*duck,.02,1);
+   if(musicGain)musicGain.gain.setTargetAtTime(level,ac.currentTime,.025);
+   else soundtrack.volume=level
+ }
+ function play(){
+   if(ac&&ac.state!=='running')ac.resume().catch(()=>{});
+   adjustMusic();
+   soundtrack.play().then(()=>{if(closed)soundtrack.pause();else refresh()}).catch(refresh)
+ }
+ function toggleMusic(){
+   if(closed)return;
+   wanted=!scoreActive;
+   if(wanted)play();else{soundtrack.pause();refresh()}
+ }
+ function tab(){
+   prev=performance.now();
+   if(document.hidden){
+     clearTimeout(timeout);
+     quiet();pausedByTab=wanted;if(!soundtrack.paused)soundtrack.pause();if(motorSound)motorSound.pause()
+   }else{
+     if(!ready||asked&&!inWorld){clearTimeout(timeout);timeout=setTimeout(fail,105000)}
+     if(pausedByTab&&wanted){pausedByTab=false;play()}
+   }
+ }
+ function exit(){
+   if(closed)return;
+   closed=true;cancelAnimationFrame(raf);clearTimeout(timeout);
+   document.removeEventListener('visibilitychange',tab);
+   window.removeEventListener('keydown',key,true);window.removeEventListener('message',receive);
+   soundtrack.onpause=soundtrack.onplaying=soundtrack.onerror=null;
+   quiet();musicNode?.disconnect();musicGain?.disconnect();
+   soundtrack.pause();soundtrack.removeAttribute('src');soundtrack.load();
+   if(motorSound)motorSound.pause();
+   if(box.open)box.close();box.remove();mountainRide=null;keys.clear();
+   closePanel();then=performance.now();wakeMusic()
+ }
+ function fail(){
+   if(closed||failed)return;
+   if(inWorld){exit();toast('The mountain view closed. Your burrow is safe.');return}
+   clearTimeout(timeout);failed=true;cancelAnimationFrame(raf);
+   quiet();tripUI(false);status.style.top='49%';status.hidden=false;skip.hidden=true;road.style.opacity='.31';
+   status.textContent='The mountain view couldn’t load. Try again in a browser with WebGL 2.';
+   back.textContent='Back to the sign';back.focus()
+ }
+ function reveal(){
+   if(asked||closed||failed)return;
+   if(!ready){status.hidden=false;status.textContent='Just over the ridge…';return}
+   asked=true;status.hidden=true;skip.hidden=true;frame.focus();
+   timeout=setTimeout(fail,45000);post('reveal')
+ }
+ // Re-open the same eyelids onto the first rendered frame, keeping the
+ // mountain view and Pip's head fixed until the blink has finished.
+ function openEyes(){
+   frame.focus();scene.style.pointerEvents='none';scene.style.background='transparent';
+   status.hidden=back.hidden=skip.hidden=speaker.hidden=true;
+   const ctx=road.getContext('2d'),begin=performance.now();
+   function lift(now){
+     if(closed)return;
+     let u=skipped?1:clamp((now-begin-105)/675,0,1);
+     if(u===1){scene.remove();draw=null;frame.contentWindow.focus();return}
+     const z=1-u*u*(3-2*u),w=road.width,h=road.height;
+     ctx.clearRect(0,0,w,h);ctx.fillStyle='#190f21';
+     for(let x=0;x<w;x++){
+       const fall=round(h*(z*.51+.181*z*(1-z)*(x/w*2-1)**2));
+       ctx.fillRect(x,0,1,fall);ctx.fillRect(x,h-fall,1,fall)
+     }
+     raf=requestAnimationFrame(lift)
+   }
+   lift(begin)
+ }
+ function receive(e){
+   if(closed||failed||e.source!==frame.contentWindow||e.data?.type!=='clover-shenandoah')return;
+   if(own!=='*'&&e.origin!==own)return;
+   switch(e.data.action){
+    case 'ready':clearTimeout(timeout);ready=true;if(skipped||elapsed>=18.95)reveal();break;
+    case 'visible':
+     if(!asked||inWorld)return;
+     clearTimeout(timeout);inWorld=true;cancelAnimationFrame(raf);
+     unlockSanctuary();openEyes();
+     break;
+    case 'music':toggleMusic();break;
+    case 'home':exit();break;
+    case 'error':fail();break
+   }
+ }
+ function quick(){
+  if(failed||inWorld||skipped)return;
+  skipped=true;cancelAnimationFrame(raf);road.style.opacity='.14';scene.style.background='#190f21';skip.hidden=true;
+  quiet();adjustMusic();if(motorSound)motorSound.pause();reveal()
+ }
+ function key(e){
+   if(closed)return;
+   e.stopPropagation();
+   if(e.key==='Escape'){e.preventDefault();exit()}
+   if(!inWorld&&!failed&&e.key===' '&&e.target===box){e.preventDefault();quick()}
+ }
+ function animate(now){
+   if(closed||failed||inWorld||skipped)return;
+   let dt=prev?(now-prev)/1000:0;prev=now;
+   if(!document.hidden){
+    const last=elapsed;elapsed+=clamp(dt,0,.34);
+    if(elapsed>=9.46&&!draw.actor.naturalWidth){
+      // If the sprite file fails, the trip itself can still finish.
+      if(draw.actor.complete){quick();return}
+      elapsed=9.46
+    }
+    if(last<1.77&&elapsed>=1.77)cue('motor',.57,.27);
+    if(last<11.52&&elapsed>=11.52)cue('bite',.54);
+    if(last<15.04&&elapsed>=15.04)cue('sigh',.155);
+    if(last<9.48&&elapsed>=9.48&&!quietView)tripUI(true);
+    if(last<17.1)adjustMusic();fit();
+    if(!ready&&elapsed>18.135){
+      elapsed=18.135;
+      if(status.hidden){
+        tripUI(false);status.hidden=false;status.style.top='72%';
+        status.textContent='Just over the ridge…'
+      }
+    }
+    if(ready&&elapsed>=18.135)status.hidden=true;
+    draw(road,elapsed);
+    if(elapsed>=18.95){reveal();return}
+   }
+   raf=requestAnimationFrame(animate)
+ }
+ window.addEventListener('message',receive);window.addEventListener('keydown',key,true);
+ document.addEventListener('visibilitychange',tab);
+ back.onclick=exit;skip.onclick=quick;speaker.onclick=toggleMusic;
+ box.oncancel=e=>{e.preventDefault();exit()};frame.onerror=fail;
+ soundtrack.loop=true;soundtrack.onplaying=soundtrack.onpause=soundtrack.onerror=refresh;
+ try{
+   audioSetup();fit();if(motorSound)motorSound.pause();
+   if(!skipped){draw=paintDrive();draw(road,0);raf=requestAnimationFrame(animate)}
+   else{skip.hidden=true;road.style.opacity='0';reveal()}
+   if(wanted)play();
+   timeout=setTimeout(fail,105000);
+   if(mountainDocument)frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(mountainDocument),q=>q.charCodeAt(0)));
+   else frame.src='./shenandoah.html'
+ }catch(error){fail();console.warn(error)}
+}
+
 function pauseUI(){
  icon($('pause').querySelector('canvas'),paused?'play':'pause');$('pause').setAttribute('aria-label',paused?'Resume':'Pause');$('paused').hidden=!paused;
  const pace=$('speed');pace.textContent=speed+'×';pace.disabled=!!kikiFlight();
  pace.dataset.hint=pace.disabled?'1× during Kiki’s flight':'Game speed'
 }
 function pauseGame(){paused=!paused;pauseUI();wakeMusic()}
+// Keep the paging control outside the scroll area so it never covers a
+// choice. Count its height only when it is already taking up space.
+const sheet=$('veil').querySelector('.sheet'),more=$('scrollMore');
+function refreshMenuScroll(){
+ if(!lock||$('veil').classList.contains('cinema')){more.hidden=true;return}
+ const limit=sheet.scrollHeight-sheet.clientHeight;
+ const need=limit>more.offsetHeight+2;
+ if(more.hidden===need)more.hidden=!need;
+ if(!need)return;
+ const end=sheet.scrollHeight-sheet.clientHeight-sheet.scrollTop<=3;
+ if(more.classList.contains('up')!==end){
+   more.classList.toggle('up',end);
+   more.firstElementChild.textContent=end?'Back to top':'Scroll for more'
+ }
+ const header=sheet.querySelector('.head').offsetHeight+'px';
+ if(sheet.style.getPropertyValue('--heading-height')!==header)sheet.style.setProperty('--heading-height',header)
+}
+sheet.addEventListener('scroll',refreshMenuScroll,{passive:true});
+if(typeof ResizeObserver!=='undefined'){
+ const watcher=new ResizeObserver(refreshMenuScroll);
+ for(const node of [sheet,$('body'),$('panelNote'),$('heading')])watcher.observe(node)
+}
+more.onclick=()=>{
+ const room=sheet.clientHeight-sheet.querySelector('.head').offsetHeight-$('panelNote').offsetHeight;
+ const top=more.classList.contains('up')?0:sheet.scrollTop+max(45,room-30);
+ sheet.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+};
 const clicks={
  restoreHud:()=>{const f=kikiFlight();if(f)f.controls=true;setFlightHud(false);placeMessage()},
  undoFill,closeToast:dismissNotice,closeNote:dismissNotice,closeHint:dismissHint,
  market:()=>visitShop(),music:musicMenu,close:closePanel,dig:toggleFill,room:buildMode,furnish:shop,explore:()=>family(true),family:()=>family(),settings:settingsMenu,home,plus:()=>zoom(1.25),minus:()=>zoom(.8),
  pause:pauseGame,paused:pauseGame,speed:()=>{if(kikiFlight())return;speed=speed===4?1:speed*2;paused=false;pauseUI()},
- log:journal,expand:bigMap,trackName:()=>mode==='dig'?member(selectedHog()):tool(),clearTrack:clearSelection,trackAction:changeTask,useHere:useAtFeet,nuts:supplies,logs:supplies,gems:supplies,comfort:supplies
+ log:journal,expand:bigMap,trackName:()=>mode==='dig'?member(selectedHog()):tool(),clearTrack:clearSelection,trackFollow:toggleFollow,trackAction:changePace,trackStop:()=>{const h=selectedHog();if(h?.auto)stopScout(h)},useHere:useAtFeet,nuts:supplies,logs:supplies,gems:supplies,comfort:supplies
 };
 for(let [id,fn] of Object.entries(clicks))$(id).onclick=()=>{audioOn();clearTimeout(tipTimer);tip();fn()};
 $('veil').onclick=e=>{if(e.target===$('veil'))closePanel()};
@@ -10370,6 +11480,7 @@ function cancelMapGesture(){
 // Keyboard and accessibility activation have no pointer press.
 const menuTarget=el=>el.closest('button')||el;
 document.addEventListener('pointerdown',e=>{
+ if(mountainRide)return;
  menuPress=lock&&$('veil').contains(e.target)?menuTarget(e.target):null;
  skipControl=null;
  if(!lock&&e.target!==game&&lastControlPress?.dialog&&repeatsControlPress(e)){
@@ -10380,6 +11491,7 @@ document.addEventListener('pointerdown',e=>{
 },true);
 document.addEventListener('pointercancel',()=>{menuPress=skipControl=null},true);
 document.addEventListener('click',e=>{
+ if(mountainRide)return;
  const started=menuPress;menuPress=null;
  if(!e.detail&&!e.pointerType)return;
  if(skipControl===menuTarget(e.target)||lock&&(!started||started!==menuTarget(e.target))){
@@ -10429,6 +11541,7 @@ function mapHint(x,y){
    let pet=petHit(q.x,q.y);
    let msg=bubbleHit(q)?'Dismiss':mode!=='dig'?'':pet?friends[pet.k][0]:r?.kind==='theater'&&q.y<r.y*TILE-6?'Clover Theater':r?.kind==='cavern'&&cavernLabel(r,q.x,q.y)?roomName(r):r?(pencilHit(r,q.x,q.y)?'Room options':drumHit(q.x,q.y)?'Veverka':i!==-1?GOODS[r.furn[i].k][0]:fixtureHit(r,q.x,q.y)?fixtureName[r.kind]:h?'':'Walk here'):h?'':
      outside?surfaceHint(q.x,q.y):siteAt(q.x,q.y)?.label||cavernHint(q.x,q.y)||(n?ndName[n.t]:'');
+   if(carSlotHit(q.x,q.y)||mode==='dig'&&carAtSign(q.x,q.y)){tip('Toy car',x,y);game.style.cursor='pointer';return}
    if(signalHit(q.x,q.y))msg=GOODS.tv[0];
    const choice=intentAt(q);
    if(choice)msg=choice.label;
@@ -10472,6 +11585,7 @@ $('mini').onlostpointercapture=()=>lockedMap=null;
 $('mini').onpointerdown=e=>{lockedMap=localMap;$('mini').setPointerCapture(e.pointerId);moveMap($('mini'),e)};
 $('mini').onpointermove=e=>{if($('mini').hasPointerCapture(e.pointerId))moveMap($('mini'),e)};
 document.addEventListener('keydown',e=>{
+ if(mountainRide)return;
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  let k=e.key.length===1?e.key.toLowerCase():e.key;
  if(lock){
@@ -10503,6 +11617,7 @@ window.addEventListener('storage',e=>{
 });
 window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();concertPlayer?.pause()}if(screening)screening.stamp=performance.now();wakeMusic();then=performance.now()});
 window.addEventListener('resize',()=>{
+ if(lock)refreshMenuScroll();
  let start=!screenW||!kikiFlight()&&abs(view.y-originTop)<3,ox=cam.x;
  sizing(start);if(screenW&&Number.isFinite(ox)){cam.x=ox;camera()}
  if(fillMode)earthHint();else placeMessage()

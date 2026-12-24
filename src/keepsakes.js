@@ -6,7 +6,10 @@ for(let [i,k] of findKeys.entries()){
  GOODS[k]=[awards[i]?.[0]||specimens[type],0,0,0,i<12?4:2,'Admire'];
  flavors[k]=awards[i]?.[1]||'A little piece of the underground, saved for the mantel.'
 }
-findKeys.unshift('safe','diary');
+// A companion find in the third box keeps all existing journal IDs stable.
+findKeys.unshift('findCar','safe','diary');
+GOODS.findCar=['Toy car',0,0,0,4,'Admire'];
+flavors.findCar="Where we're going, we don't need roads.";
 GOODS.safe=[ndName.safe,0,0,0,4,'Open'];
 GOODS.diary=['Little red journal',0,0,0,5,'Read'];
 flavors.safe='A tiny dial, four numbers, and a door that weighs more than Homer.';
@@ -25,6 +28,7 @@ function collectItem(k){
 }
 function restoreCollection(){
  G.collect??={};
+ restoreToyCar();
  if(G.safeOpen){collectItem("safe");collectItem("diary")}
  for(let i=0;i<min(G.found,awards.length);i++)collectItem('find'+i);
  for(let n of G.taken){const t=nodes.get(n)?.t;if(specimens[t])collectItem('sample'+t)}
@@ -32,6 +36,7 @@ function restoreCollection(){
 function findsMenu(preferred){
  const items=collection(),grid=items.map(k=>{
    const placed=!!locateItem(k);
+   if(k==='findCar')return '<button class="tile" data-go="findCar">'+ic(k)+'<span>Toy car</span><small class="ok">'+(G.carParked?'Parked':placed?'On display':'Place')+'</small></button>';
    return '<button class="tile" data-go="'+k+'">'+ic(k)+'<span>'+GOODS[k][0]+'</span><small class="ok">'+(placed?'On display':'Place')+'</small></button>'
  }).join('');
  panel('Finds',buttons(act('Furnish','home'),act('Lost and found','lost'))+
@@ -47,10 +52,11 @@ function lostAndFound(){
    const k='find'+i;
    return i<G.found?'<div class="row">'+ic(k)+'<div><h2>'+n+'</h2><small>'+d+'</small></div>'+act(locateItem(k)?'Visit':'Place',k,true)+'</div>':'<div class="row muted">'+ic('chest')+'<div>Treasure '+(i+1)+'</div><small>Still buried</small></div>'
  }).join('');
- panel('Lost and found','<p>'+min(G.found,awards.length)+' of '+awards.length+' treasures found. Each one has a place in the burrow.</p>'+buttons(act('Journal','log'),act('All finds','finds'))+safeEntry()+list,k=>k==='log'?journal():k==='finds'?findsMenu():k==='seek'?seekSafe():placeFind(k))
+ panel('Lost and found','<p>'+min(G.found,awards.length)+' of '+awards.length+' treasures found. Each one has a place in the burrow.</p>'+buttons(act('Journal','log'),act('All finds','finds'))+safeEntry()+(G.collect.findCar?'<div class="row">'+ic('findCar')+'<div><h2>Toy car</h2><small>'+flavors.findCar+'</small></div>'+act(G.carParked||locateItem('findCar')?'Visit':'Place','findCar',true)+'</div>':'')+list,k=>k==='log'?journal():k==='finds'?findsMenu():k==='seek'?seekSafe():placeFind(k))
 }
 function placeFind(k,preferred){
  if(!G.collect[k])return;
+ if(k==='findCar'){selectToyCar(preferred);return}
  const placed=locateItem(k);
  if(placed){gotoRoom(placed.r);inspectFind(placed.r,placed.i);return}
  const r=spaceForPiece(preferred);
@@ -65,6 +71,7 @@ function inspectFind(r,i,h){
    if(a==='admire'&&k==='diary'){redJournal(()=>inspectFind(r,i,h));return}
    if(a==='who'){chooseOccupant(h);return}
    if(a==='walk'){walkTo(floorX(r,i)/TILE,r.y);return}
+   if(a==='move'&&k==='findCar'){offerDrive({r,i},r,true);return}
    closePanel();follow=-1;gotoRoom(r);
    if(a==='move'){tool('furnish',{k,from:r,i});return}
    if(a==='store'){r.furn[i]=null;G.attic[k]=1;tool();save();toast('Back in Furnish under Finds.');return}
@@ -76,6 +83,7 @@ function displayFind(k,t,use){
  if(k==='diary'){bookStand(t);return}
  board(-12,-6,25,7);box(-8,-6,17,5,'#ffcc6c');b(-5,-4,11,1,'#975026');board(-16,-10,33,5);
  at(0,-12-(use?abs(sin(t*4))*4:0),()=>{
+  if(k==='findCar'){c.scale(.49,.49);toyCoupe(t,0,false,!!use);return}
   if(k.startsWith('find'))relic(+k.slice(4),t,use);
   else{
     const what=k.slice(6);
@@ -164,9 +172,11 @@ function prepareSites(){
 }
 function discoverNearby(h){
  for(let a of G.sites)if(!a.seen&&nearSite(a,h.x,h.y)){
-    a.seen=true;reveal(a.x,a.y,10);sfx('found');
+    a.seen=true;reveal(a.x,a.y,10);mapSound('found',h.x*TILE,h.y*TILE-9);
     burst(h.x*TILE,h.y*TILE-25,15,legends[a.id].color);
-    toast('New discovery! '+investigationHint(a),7)
+    if(compactScout(h)){
+      if(!lock&&$('toast').hidden)toast(names[h.id]+' discovered '+a.label+'!',3)
+    }else toast('New discovery! '+investigationHint(a),7)
  }
 }
 function siteAt(x,y){return G.sites?.find(a=>a.seen&&abs(x-a.x*TILE)<145&&y>=a.y*TILE-82&&y<=a.y*TILE+73)}
@@ -202,7 +212,7 @@ function finishStudy(h,id){
  const debut=!a.done;a.done=true;a.seen=true;
  if(!G.wardrobe.includes(info.key))G.wardrobe.push(info.key);
  if(debut)h.wordTime=0;
- sfx('found');burst(h.x*TILE,h.y*TILE-24,20,info.color);save();
+ mapSound('found',h.x*TILE,h.y*TILE-24);burst(h.x*TILE,h.y*TILE-24,20,info.color);save();
  if(lock||h!==selectedHog()){
    h.words=info.quote;h.wordTime=7;toast(names[h.id]+': “'+info.quote+'”  '+clothing[info.key][0]+' unlocked!',6);return
  }

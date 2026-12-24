@@ -4,12 +4,39 @@ function pauseUI(){
  pace.dataset.hint=pace.disabled?'1× during Kiki’s flight':'Game speed'
 }
 function pauseGame(){paused=!paused;pauseUI();wakeMusic()}
+// Keep the paging control outside the scroll area so it never covers a
+// choice. Count its height only when it is already taking up space.
+const sheet=$('veil').querySelector('.sheet'),more=$('scrollMore');
+function refreshMenuScroll(){
+ if(!lock||$('veil').classList.contains('cinema')){more.hidden=true;return}
+ const limit=sheet.scrollHeight-sheet.clientHeight;
+ const need=limit>more.offsetHeight+2;
+ if(more.hidden===need)more.hidden=!need;
+ if(!need)return;
+ const end=sheet.scrollHeight-sheet.clientHeight-sheet.scrollTop<=3;
+ if(more.classList.contains('up')!==end){
+   more.classList.toggle('up',end);
+   more.firstElementChild.textContent=end?'Back to top':'Scroll for more'
+ }
+ const header=sheet.querySelector('.head').offsetHeight+'px';
+ if(sheet.style.getPropertyValue('--heading-height')!==header)sheet.style.setProperty('--heading-height',header)
+}
+sheet.addEventListener('scroll',refreshMenuScroll,{passive:true});
+if(typeof ResizeObserver!=='undefined'){
+ const watcher=new ResizeObserver(refreshMenuScroll);
+ for(const node of [sheet,$('body'),$('panelNote'),$('heading')])watcher.observe(node)
+}
+more.onclick=()=>{
+ const room=sheet.clientHeight-sheet.querySelector('.head').offsetHeight-$('panelNote').offsetHeight;
+ const top=more.classList.contains('up')?0:sheet.scrollTop+max(45,room-30);
+ sheet.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+};
 const clicks={
  restoreHud:()=>{const f=kikiFlight();if(f)f.controls=true;setFlightHud(false);placeMessage()},
  undoFill,closeToast:dismissNotice,closeNote:dismissNotice,closeHint:dismissHint,
  market:()=>visitShop(),music:musicMenu,close:closePanel,dig:toggleFill,room:buildMode,furnish:shop,explore:()=>family(true),family:()=>family(),settings:settingsMenu,home,plus:()=>zoom(1.25),minus:()=>zoom(.8),
  pause:pauseGame,paused:pauseGame,speed:()=>{if(kikiFlight())return;speed=speed===4?1:speed*2;paused=false;pauseUI()},
- log:journal,expand:bigMap,trackName:()=>mode==='dig'?member(selectedHog()):tool(),clearTrack:clearSelection,trackAction:changeTask,useHere:useAtFeet,nuts:supplies,logs:supplies,gems:supplies,comfort:supplies
+ log:journal,expand:bigMap,trackName:()=>mode==='dig'?member(selectedHog()):tool(),clearTrack:clearSelection,trackFollow:toggleFollow,trackAction:changePace,trackStop:()=>{const h=selectedHog();if(h?.auto)stopScout(h)},useHere:useAtFeet,nuts:supplies,logs:supplies,gems:supplies,comfort:supplies
 };
 for(let [id,fn] of Object.entries(clicks))$(id).onclick=()=>{audioOn();clearTimeout(tipTimer);tip();fn()};
 $('veil').onclick=e=>{if(e.target===$('veil'))closePanel()};
@@ -30,6 +57,7 @@ function cancelMapGesture(){
 // Keyboard and accessibility activation have no pointer press.
 const menuTarget=el=>el.closest('button')||el;
 document.addEventListener('pointerdown',e=>{
+ if(mountainRide)return;
  menuPress=lock&&$('veil').contains(e.target)?menuTarget(e.target):null;
  skipControl=null;
  if(!lock&&e.target!==game&&lastControlPress?.dialog&&repeatsControlPress(e)){
@@ -40,6 +68,7 @@ document.addEventListener('pointerdown',e=>{
 },true);
 document.addEventListener('pointercancel',()=>{menuPress=skipControl=null},true);
 document.addEventListener('click',e=>{
+ if(mountainRide)return;
  const started=menuPress;menuPress=null;
  if(!e.detail&&!e.pointerType)return;
  if(skipControl===menuTarget(e.target)||lock&&(!started||started!==menuTarget(e.target))){
@@ -89,6 +118,7 @@ function mapHint(x,y){
    let pet=petHit(q.x,q.y);
    let msg=bubbleHit(q)?'Dismiss':mode!=='dig'?'':pet?friends[pet.k][0]:r?.kind==='theater'&&q.y<r.y*TILE-6?'Clover Theater':r?.kind==='cavern'&&cavernLabel(r,q.x,q.y)?roomName(r):r?(pencilHit(r,q.x,q.y)?'Room options':drumHit(q.x,q.y)?'Veverka':i!==-1?GOODS[r.furn[i].k][0]:fixtureHit(r,q.x,q.y)?fixtureName[r.kind]:h?'':'Walk here'):h?'':
      outside?surfaceHint(q.x,q.y):siteAt(q.x,q.y)?.label||cavernHint(q.x,q.y)||(n?ndName[n.t]:'');
+   if(carSlotHit(q.x,q.y)||mode==='dig'&&carAtSign(q.x,q.y)){tip('Toy car',x,y);game.style.cursor='pointer';return}
    if(signalHit(q.x,q.y))msg=GOODS.tv[0];
    const choice=intentAt(q);
    if(choice)msg=choice.label;
@@ -132,6 +162,7 @@ $('mini').onlostpointercapture=()=>lockedMap=null;
 $('mini').onpointerdown=e=>{lockedMap=localMap;$('mini').setPointerCapture(e.pointerId);moveMap($('mini'),e)};
 $('mini').onpointermove=e=>{if($('mini').hasPointerCapture(e.pointerId))moveMap($('mini'),e)};
 document.addEventListener('keydown',e=>{
+ if(mountainRide)return;
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  let k=e.key.length===1?e.key.toLowerCase():e.key;
  if(lock){
@@ -163,6 +194,7 @@ window.addEventListener('storage',e=>{
 });
 window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();concertPlayer?.pause()}if(screening)screening.stamp=performance.now();wakeMusic();then=performance.now()});
 window.addEventListener('resize',()=>{
+ if(lock)refreshMenuScroll();
  let start=!screenW||!kikiFlight()&&abs(view.y-originTop)<3,ox=cam.x;
  sizing(start);if(screenW&&Number.isFinite(ox)){cam.x=ox;camera()}
  if(fillMode)earthHint();else placeMessage()

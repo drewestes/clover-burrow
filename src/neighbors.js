@@ -17,6 +17,7 @@ function route(start,finish,out=start[1]===0){
  trail=underground(start,[0,5]);x=0;y=5;walk(0,0);walk(u,0);return trail
 }
 function trailStep(h){
+ if(h.x===-117&&!G.sights.includes(h.x))G.carRead=true; // First visit displays the sign's message.
  let x=h.x;G.trail??=[];
  if(!G.trail.includes(x)){
    G.trail.push(x);extendSkyline(x);reveal(x,0,4);
@@ -24,10 +25,10 @@ function trailStep(h){
  if(x===VEVERKA)dropAcorn(h);
  let stop=walks.find(a=>a[0]===x);
  if(stop&&!G.sights.includes(x)){
-   G.sights.push(x);G.stock[2]+=2;popup(x*TILE,-52,'+2 gems');toast(stop[1]+'! '+stop[2],5);sfx('found');burst(x*TILE,-23,17,light)
+   G.sights.push(x);G.stock[2]+=2;popup(x*TILE,-52,'+2 gems');toast(stop[1]+'! '+stop[2],5);mapSound('found',x*TILE,-23);burst(x*TILE,-23,17,light)
  }
  if((abs(x)%10===5)&&x!==15&&x<=BANK&&x>=-115&&!G.harvested.includes(x)){
-    G.harvested.push(x);G.stock[0]+=7;popup(x*TILE,-50,'Apple! +7');sfx('reward');burst(x*TILE,-9,9,'#fabe35')
+    G.harvested.push(x);G.stock[0]+=7;popup(x*TILE,-50,'Apple! +7');mapSound('reward',x*TILE,-9);burst(x*TILE,-9,9,'#fabe35')
  }
 }
 function surfaceWalk(u){

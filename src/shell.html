@@ -273,16 +273,67 @@ button:disabled{filter:saturate(.4);cursor:default;opacity:.55}
 #trackAction,#useHere{min-height:33px;padding:6px 9px 8px;border-radius:4px;background:#6c361f;color:#fff2b9}
 #clearTrack{font-size:21px;width:34px;min-height:33px}
 #trackAction{background:#20533f;color:#fff7c4;text-shadow:0 1px #17372e}
-#trackAction.scout{background:#8c3521}
+#trackName{flex-direction:column;align-items:flex-start;text-align:left;line-height:1.1;overflow-wrap:anywhere}
+#trackStatus{font:14px/1.12 Rounded,sans-serif;color:#683b29;margin-top:2px}
+#trackLabel,#trackStatus{max-width:100%}
+#track :is(#trackFollow,#trackAction,#trackStop,#useHere){
+ min-height:38px;flex:none;justify-content:center;margin-left:3px;padding:6px 9px 8px;
+ border-radius:5px;box-shadow:inset 0 2px #fff3be38,inset 0 -3px #2b101845;
+ color:#fff6c7;text-shadow:0 1px #291516
+}
+#trackFollow{background:#594031}
+#trackFollow[aria-pressed=true]{background:#275371}
+#trackAction[aria-pressed=true]{background:#265448}
+#trackStop{background:#90331d}
+#trackStop span{white-space:pre}
+#clearTrack{flex:none}
+@media(max-width:1380px){#track:has(#trackFollow:not([hidden])){top:calc(var(--top) + var(--bar) + 8px)}}
+@media(max-width:715px),(max-height:510px){
+ #track{padding:2px 3px 4px}
+ #trackName{min-width:52px;padding:4px 5px 6px}
+ #trackStatus{font-size:12px}
+ #track :is(#trackFollow,#trackAction,#trackStop,#useHere){font-size:12px;padding-inline:7px}
+ #trackStop span{display:none}
+ #clearTrack{width:30px}
+}
+@media(max-width:589px) and (min-height:511px){
+ #track:has(#trackFollow:not([hidden])){
+   top:auto;left:calc(50% - var(--bar)*.5 - 3px);transform:translateX(-50%);
+   width:max-content;max-width:calc(100% - var(--left) - var(--right) - var(--bar) - 5px)
+ }
+ #track:has(#trackFollow:not([hidden])) #trackName{min-width:67px}
+ #trackLabel{overflow-wrap:normal}
+ body:has(#hint:not([hidden])) #track:has(#trackFollow:not([hidden])){top:calc(var(--top) + var(--bar) + 8px);left:var(--left);transform:none;bottom:auto;max-width:calc(100% - 62px)}
+}
+@media(max-width:389px){
+ #track :is(#trackFollow,#trackAction,#trackStop,#useHere){font-size:11px;padding-inline:5px}
+ #clearTrack{width:26px}
+}
+@media(max-width:400px){
+ #track :is(#trackFollow,#trackAction,#trackStop,#useHere){padding-inline:4px}
+}
+@media(max-width:359px){
+ #track:has(:is(#trackStop,#useHere):not([hidden])) #trackStatus{display:none}
+ #track:has(#trackFollow:not([hidden])) #trackName{min-width:54px;padding-inline:2px}
+ #track:has(:is(#trackStop,#useHere):not([hidden])) #trackAction{width:51px;white-space:normal}
+}
+@media(max-height:510px) and (min-width:561px) and (max-width:589px){
+ #nav{bottom:var(--bot)}
+}
+@media(max-height:510px) and (min-width:561px){
+ #track:has(#trackFollow:not([hidden])){
+   top:auto;bottom:calc(var(--bot) + 90px);left:max(55%,315px);transform:translateX(-50%);width:max-content
+ }
+ body:has(#hint:not([hidden])) #track:has(#trackFollow:not([hidden])){top:calc(var(--top) + var(--bar) + 8px);left:var(--left);transform:none;bottom:auto}
+}
+
 /* Leave a column clear for the map controls and the radio. */
 @media(max-width:589px){
  #track{max-width:calc(100% - var(--left) - var(--right) - var(--bar) - 5px)}
  #trackName{text-wrap:balance}
 }
 @media(max-width:350px){#trackName{font-size:12px;padding-inline:3px}}
-@media(min-width:1120px) and (max-width:1380px){
- #track:has(#trackAction:not([hidden])){top:calc(var(--top) + var(--bar) + 8px)}
-}
+
 @media(max-width:400px){#trackAction{font-size:12px;padding-inline:6px}}
 #game{-webkit-touch-callout:none;touch-action:none}
 #body .choices.furnishPages{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:3px 0 9px;gap:5px}
@@ -510,6 +561,31 @@ button:disabled{filter:saturate(.4);cursor:default;opacity:.55}
  @keyframes stepHome{from{opacity:0;transform:translateY(8px)}}
 }
 @media(max-width:360px){#body .record:has(.encoreButton){gap:5px}#body .record:has(.encoreButton) .cover{display:none}}
+/* The signboard belongs to the menu. Amber controls remain distinct from the title. */
+#veil:not(.cinema) .head{
+ background:linear-gradient(180deg,#743c26,#50241c);
+ color:#fff5c9;box-shadow:inset 0 3px #ae6740,inset 0 -3px #3b1d1b;
+ border-bottom:3px solid #e59842;padding:8px 10px 9px 15px
+}
+#heading{font:clamp(22px,5.6vw,29px)/1.17 Clover,monospace;text-shadow:0 3px #351616;overflow-wrap:anywhere}
+#close{color:#412014;flex:none;width:39px;height:39px}
+#panelNote{top:var(--heading-height,59px)}
+#scrollMore{
+ flex:none;align-self:stretch;justify-content:center;gap:10px;padding:7px 6px 8px;min-height:36px;
+ color:#fff1b0;background:#58291d;border:2px solid #39191a;border-top:0;border-radius:0 0 5px 5px;
+ font:14px/1.16 Clover,monospace;text-shadow:0 2px #270f12
+}
+#scrollMore svg{color:#ffc246}
+#scrollMore.up svg{transform:rotate(180deg)}
+#scrollMore:hover{background:#67321f}
+#veil.cinema #scrollMore{display:none}
+@media(max-height:510px){
+ #veil:not(.cinema) .panel{max-height:calc(100dvh - 18px);padding-block:6px 9px}
+ #veil:not(.cinema) .head{padding-block:4px 5px}
+ #heading{font-size:21px}
+ #close{width:34px;height:34px}
+ #scrollMore{min-height:32px;padding-block:5px 6px;font-size:13px}
+}
 </style></head>
 <body><main id="burrow">
 <canvas id="heavens" hidden aria-hidden="true"></canvas>
@@ -547,11 +623,15 @@ button:disabled{filter:saturate(.4);cursor:default;opacity:.55}
  <button class="key" id="plus" data-hint="Zoom in" aria-label="Zoom in"><canvas data-i="plus"></canvas></button>
  <button class="key" id="minus" data-hint="Zoom out" aria-label="Zoom out"><canvas data-i="minus"></canvas></button>
 </div>
-<div class="float frame" id="track" hidden><button id="trackName"></button><button id="trackAction" data-hint="" hidden></button><button id="useHere" hidden>Use</button><button id="clearTrack" data-hint="Deselect" aria-label="Deselect">×</button></div>
+<div class="float frame" id="track" hidden><button id="trackName"><span id="trackLabel"></span><span id="trackStatus"></span></button>
+<button id="trackFollow" data-hint="Follow" hidden>Follow</button>
+<button id="trackAction" data-hint="Walk faster" hidden>Walk faster</button>
+<button id="trackStop" aria-label="Stop exploring" data-hint="Stop exploring" hidden>Stop<span> exploring</span></button><button id="useHere" hidden>Use</button><button id="clearTrack" data-hint="Deselect" aria-label="Deselect">×</button></div>
 <div class="float" id="hint" hidden><span id="hintText" role="status"></span><button id="undoFill" class="action" hidden>Undo</button><button class="dismiss" id="closeHint" aria-label="Dismiss hint">×</button></div>
 <button class="float frame" id="paused" hidden><span class="pauseCross" aria-hidden="true">×</span>Paused<small>Tap to resume</small></button>
 <div id="tip" hidden></div>
-<div id="veil" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><div class="sheet"><div class="head"><h1 id="heading"></h1><button id="close" class="key" aria-label="Close">×</button></div><div id="panelNote" hidden><span role="status" id="panelText"></span><button class="dismiss" id="closeNote" aria-label="Dismiss message">×</button></div><div id="body"></div></div></section></div>
+<div id="veil" hidden><section class="panel" role="dialog" aria-modal="true" aria-labelledby="heading"><div class="sheet"><div class="head"><h1 id="heading"></h1><button id="close" class="key" aria-label="Close">×</button></div><div id="panelNote" hidden><span role="status" id="panelText"></span><button class="dismiss" id="closeNote" aria-label="Dismiss message">×</button></div><div id="body"></div></div>
+<button id="scrollMore" aria-controls="body" hidden><span>Scroll for more</span><svg width="14" height="10" viewBox="0 0 14 10" aria-hidden="true"><path d="M1 1h3v2h2v2h2V3h2V1h3v3h-2v2H9v2H5V6H3V4H1z" fill="currentColor"/></svg></button></section></div>
 <div class="float frame" id="toast" hidden><div id="toastText" role="status"></div><button class="dismiss" id="closeToast" aria-label="Dismiss message">×</button></div>
 </main>
 

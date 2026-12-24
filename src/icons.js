@@ -91,7 +91,7 @@ function miniMap(big=false){
  if(!big){
   if(lockedMap){sx=lockedMap.sx;sy=lockedMap.sy}
   localMap={sx,sy,sw,sh};
-  const key=[x,y,w,h,sx,sy,terrainStamp,seenCount,G.paths.length,nodes.size,horizon.left,horizon.right,G.sights.length,
+  const key=[x,y,w,h,sx,sy,terrainStamp,seenCount,G.paths.length,nodes.size,horizon.left,horizon.right,roadsideEdge(),G.sights.length,
     ...G.crew.map(a=>idx(a.x,a.y)),...G.sites.map(a=>a.done?2:a.seen?1:0),...G.caverns.map(q=>+q.open)].join('|');
   if(key===mapSnapshot)return;
   mapSnapshot=key
@@ -132,7 +132,8 @@ function miniMap(big=false){
    if(sy<=0){
      let y0=max(3,Y(0)-2);
      const left=X(horizon.left/TILE),right=X(horizon.right/TILE);
-     if(left>0)b(0,0,left,Y(0)+2,'#494055');
+     const gap=roadsideEdge()>L?max(0,X(roadsideEdge()/TILE)):0;
+     if(left>gap)b(gap,0,left-gap,Y(0)+2,'#494055');
      if(right<241)b(right,0,241-right,Y(0)+2,'#494055');
      if(!beyondHome(BANK*TILE))b(X(BANK),max(0,y0-6),241-X(BANK),10,'#43c4eb');
      for(let [x] of walks)if(!beyondHome(x*TILE))star(X(x),y0,G.sights.includes(x)?'#ffe440':'#8bf9ff',big?1:2);

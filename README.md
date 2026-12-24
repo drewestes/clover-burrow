@@ -11,6 +11,8 @@ Help a family of groundhogs make a home beneath the Blue Ridge foothills. Dig a 
 - Choose a groundhog in **Family** or tap one on the map. Tap soil to dig, open ground to walk, or a furnishing to use it.
 - Tap **Dig** or press **1** to switch to **Fill**. Hold on a tunnel and release to fill it, or keep holding and drag along a branch. A quick tap still walks. Leave a route home and use **Undo** within 10 seconds to reopen the last stretch.
 - Drag to look around. Pinch or use the mouse wheel to zoom. On a keyboard, use the arrow keys or WASD to pan.
+- **Follow** keeps a selected resident in view. **Walk faster** doubles their walking pace. Drag the map to stop following.
+- One of the treasures doubles as a ticket to the mountains. Look for the Shenandoah sign on the western edge of the map.
 - **Room** adds space and **Furnish** makes it yours. The pencil on a room opens renovation options.
 - Tap the journal or press **J** for milestones. Press **H** for help. There’s no time limit.
 
@@ -37,10 +39,15 @@ Open [localhost:8000](http://localhost:8000/). The hosted build loads music and 
 Edit the game in `src/`. The art and audio generation scripts are in `art/` and `audio/`. The rendered media is included. Rebuilding the game only requires Python 3 and Node.js.
 
 ```sh
+python3 mountains/build.py
 python3 build.py
 python3 -m unittest -v
 node test_progress.cjs
+node test_skyline.cjs
+node mountains/tests/waterfall.cjs
 ```
+
+The optional 3D outing uses WebGL 2. The game loads the mountain scene only when a player confirms the drive. The scene source is in `mountains/`. The rendered turn and trip audio in `docs/media/` are source assets for both builds. To regenerate the turn from `mountains/Pip.glb`, run `python3 mountains/bake_turn.py` with NumPy, ModernGL, EGL and FFmpeg installed.
 
 Check the local game, then commit the source and updated `docs/` together. GitHub Pages serves `docs/` on the `main` branch. Keep asset links relative so the game runs at a project path.
 
@@ -51,3 +58,4 @@ To make a single HTML file that works offline, run `python3 build.py --offline` 
 - Game by Drew Estes. “Slow My Breathing (Instrumental)” by Drew Estes.
 - “Peaches on the Porch” uses guitar and piano samples adapted from [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) by Nicholaus Brosowsky (Iowa, Karoryfer, VSO2), under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Samples were retuned, filtered and mixed into the performance.
 - Nunito by the Nunito Project Authors, distributed under the [SIL Open Font License](src/OFL.txt).
+- Fraunces and Nunito in the mountain scene are distributed under the [Fraunces](mountains/fraunces-OFL.txt) and [Nunito](mountains/nunito-OFL.txt) SIL Open Font Licenses.

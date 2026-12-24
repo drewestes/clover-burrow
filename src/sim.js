@@ -85,7 +85,7 @@ function loadGame(reset=false,incoming=null){
  G.song??=0;G.music??=G.audio;G.volume??=.46;
  focusId=G.crew.some(h=>h.id===G.focusId)?G.focusId:-1;
  resetValley();
- G.crew.forEach(h=>{h.outfit??='scarf';unpackOutfit(h);if(h.sit)h.duration??=h.sit;h.out??=h.y===0});
+ G.crew.forEach(h=>{if(h.job?.brisk){h.brisk=true;delete h.job.brisk}h.outfit??='scarf';unpackOutfit(h);if(h.sit)h.duration??=h.sit;h.out??=h.y===0});
  if(G.encore)partyCostume(); // Early party saves predate the wardrobe rewards.
  G.crew.forEach(h=>{if(h.job?.build){h.job.build.kind??='den';h.job.build.paint??='oak'}});
  G.rooms.forEach(r=>{
@@ -135,12 +135,28 @@ function nodeAt(x,y){
  }
  return n
 }
+// On phones, keep routine exploration feedback in the existing supply bar.
+function compactScout(h){
+ return !!h?.auto&&(screenW<720||screenH<=510||typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches)
+}
+function pulseSupplies(q){
+ for(let i=0;i<3;i++)if(q[i]>0){
+   const el=$('c'+i).parentElement;
+   el?.animate?.([{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:610,easing:'ease-out'})
+ }
+}
+function mapSound(type,x,y){
+ sfx(type,!view.w||onScreen(x,y,0)?1:.18)
+}
 function acquire(x,y,quiet=false,h=null){
  let key=idx(x,y),n=nodes.get(key);if(!n)return;
+ const small=compactScout(h);
  if(n.t==='safe'){
    changedNodes.add(n);nodes.delete(key);G.safeSpot=null;collectItem('safe');
-   burst(x*TILE,y*TILE-12,26,light);sfx('found');
-   toast('Mysterious Safe found! Place it in a room from Furnish → Finds.',6);return
+   burst(x*TILE,y*TILE-12,26,light);mapSound('found',x*TILE,y*TILE-12);
+   if(small)toast('Mysterious Safe · Furnish → Finds',3);
+   else toast('Mysterious Safe found! Place it in a room from Furnish → Finds.',6);
+   return
  }
  let r=rng(seed(x,y,224)),t=n.t,q={grove:[20,0,3],geode:[0,0,12],fossil:[40,4,3],nuts:[r.n(12,20),0,0],logs:[0,r.n(8,14),0],snacks:[8,0,0],caps:[5,0,1],gem:[0,0,r.n(3,6)],purple:[0,0,7],coral:[0,0,9],chest:[25,10,4]}[t];
  changedNodes.add(n);nodes.delete(key);G.taken.push(key);adjust(q,1);
@@ -149,18 +165,32 @@ function acquire(x,y,quiet=false,h=null){
  if(t==='chest'){
    const i=G.found++,find=awards[i];
    if(find)collectItem('find'+i);
+   const bonus=G.found===3&&!G.collect.findCar;
+   if(bonus)collectItem('findCar');
+   if(small&&!bonus){
+     pulseSupplies(q);
+     if(find&&!lock&&$('toast').hidden)toast(names[h.id]+' found '+find[0]+'!',2.4);
+     mapSound('found',x*TILE,y*TILE-8);return
+   }
    const source=h?names[h.id]+' opened a treasure box':'Inside a treasure box';
-   const name=find?find[0]:'Supplies';
+   const name=bonus?find[0]+' + Toy car':find?find[0]:'Supplies';
    toast(source+'! '+name+'. '+(find?find[1]:'25 acorns, 10 wood and 4 gems.'),5);
    if(!lock){
      $('toastText').innerHTML=ic('chest')+'<span><small>'+source+'</small><b>'+name+'</b> · '+(find?find[1]:'25 acorns, 10 wood and 4 gems.')+'</span>'+(find?ic('find'+i):'');
      $('toast').classList.add('treasureNotice');icons($('toastText'));placeMessage()
    }
-   sfx('found')
+   if(bonus&&!lock){
+     $('toastText').innerHTML=ic('findCar')+'<span><small>'+name+' · Furnish → Finds</small><b>Toy car</b> · '+flavors.findCar+'</span>';
+     icons($('toastText'));placeMessage()
+   }
+   mapSound('found',x*TILE,y*TILE-8)
  }else{
-   const goods=q.map((n,j)=>n?'+'+n+' '+['acorns','wood','gems'][j]:'').filter(Boolean).join(' · ');
-   popup(x*TILE,y*TILE-18,(t==='snacks'?'Carrots · ':t==='caps'?'Mushrooms · ':'')+goods);
-   collectItem('sample'+t);sfx('reward')
+   if(small)pulseSupplies(q);
+   else{
+     const goods=q.map((n,j)=>n?'+'+n+' '+['acorns','wood','gems'][j]:'').filter(Boolean).join(' · ');
+     popup(x*TILE,y*TILE-18,(t==='snacks'?'Carrots · ':t==='caps'?'Mushrooms · ':'')+goods)
+   }
+   collectItem('sample'+t);mapSound('reward',x*TILE,y*TILE-8)
  }
 }
 // A route collects exactly what it crosses. Clearing an entire room is
@@ -290,7 +320,7 @@ function explore(h){
  order(h,...options,null,true)
 }
 const scenic=h=>!!(h.job?.scenic||h.job?.destination!=null);
-const walkPace=h=>(h.coffee>0?4:1)*(h.job.brisk?2:1);
+const walkPace=h=>(h.coffee>0?4:1)*(h.brisk?2:1);
 function travelCost(h,tile,cut){
  if(cut)return .51;
  if(h.job.fill)return .056;
@@ -299,7 +329,9 @@ function travelCost(h,tile,cut){
  // The pace button and coffee apply only to walking, never to a dig.
  if(scenic(h))return speed*(tile[2]?.25:.15)/walkPace(h);
  const boost=h.job.lanterns?12:['music','piano'].includes(h.job.rest)?8:h.coffee>0?4:h.job.rest?3:1;
- return (tile[2]?.155:.125)/boost
+ // Quick activity entrances and timed cues use their own choreography.
+ const brisk=h.brisk&&!h.job.lanterns&&!h.job.rest?2:1;
+ return (tile[2]?.155:.125)/(boost*brisk)
 }
 function step(h,dt){
  h.anim+=dt;
@@ -344,12 +376,16 @@ function step(h,dt){
    if(dig){
      G.paths.push([h.x*TILE,h.y*TILE,x*TILE,y*TILE]);
      if(addFloor(x,y)){G.dug++;G.stock[0]++;if(G.dug%2===0)G.stock[1]++;if(G.dug%9===0)G.stock[2]++}
-     burst(x*TILE,y*TILE-10,9,'#ffaf50');sfx('dig')
+     burst(x*TILE,y*TILE-10,9,'#ffaf50');mapSound('dig',x*TILE,y*TILE-10)
    }
    h.x=x;h.y=y;h.out=!!next[2];
    if(h.out){if(y===0)trailStep(h)}else {collectAtFeet(h);discoverNearby(h);discoverCaverns(h)}
    if(y>(G.depth||0)){
-     if(band(y)>band(G.depth||0)){toast(names[h.id]+' found the '+bands[band(y)]+'!',4);sfx('found')}
+     if(band(y)>band(G.depth||0)){
+       const small=compactScout(h);
+       if(!small||(!lock&&$('toast').hidden))toast(names[h.id]+' found the '+bands[band(y)]+'!',small?2.4:4);
+       mapSound('found',x*TILE,y*TILE-8)
+     }
      G.depth=y
    }
    if(job.steps.length||job.build||job.fill){
@@ -367,7 +403,7 @@ function step(h,dt){
      if(gains.length)popup(a.x*TILE,a.y*TILE-9,gains.join(' · '))
    }
    burst(h.x*TILE,h.y*TILE-20,36,'#ffd650');
-   const news=!safe&&G.collect.safe?' You found the Mysterious Safe! See Furnish → Finds.':G.found>found&&found<awards.length?' Something new in Furnish → Finds!':'';
+   const news=!safe&&G.collect.safe?' You found the Mysterious Safe! See Furnish → Finds.':G.found>=3&&found<3?' You found a toy car! See Furnish → Finds.':G.found>found&&found<awards.length?' Something new in Furnish → Finds!':'';
    toast((auditorium?'Clover Theater is open! Tap the screen to invite everyone over.':['blank','den'].includes(a.kind)?'Room ready! Choose Furnish to decorate it.':roomName(a)+' ready! Tap the pencil to try it.')+news);
    sfx('found')
  }
@@ -401,7 +437,7 @@ function screenHog(h){
  let x=TILE*(h.x+((a?a[0]:h.x)-h.x)*k),y=TILE*(h.y+((a?a[1]:h.y)-h.y)*k);
  let insideHome=whichRoom(x,y-9);if(y<=0)y=onTrail(x);
  let state={x,y:y-1,dig,scale:(h.id===2?.82:1)*(insideHome||y<5?1:.78)};
- if(h.glide){const a=clamp(h.glide.left/.11,0,1);state.x+=(h.glide.x-state.x)*a;state.y+=(h.glide.y-state.y)*a}
+ if(h.glide){const a=clamp(h.glide.left/(h.glide.duration||.11),0,1);state.x+=(h.glide.x-state.x)*a;state.y+=(h.glide.y-state.y)*a}
  return activityPosition(h,state)
 }
 function status(h){return (h.coffee>0&&h.activity!=='mug'?'4× · '+Math.ceil(h.coffee)+'s · ':h.sweat>0?'Relaxed · ':'')+taskName(h)}
@@ -419,7 +455,7 @@ let ac,effectBus;
 // Retire the old effects bus so queued chimes cannot leak into a performance
 // or Kiki's flight. The score has its own output and player settings stay intact.
 function effectOutput(){
- if(!fx||!ac||ac.state!=='running'||G.jam||kikiFlight()||concertPlayer)return null;
+ if(!fx||!ac||ac.state!=='running'||G.jam||kikiFlight()||concertPlayer||mountainRide)return null;
  if(!effectBus){effectBus=ac.createGain();effectBus.connect(ac.destination)}
  return effectBus
 }
@@ -430,13 +466,13 @@ function hushEffects(){
  effectBus=null
 }
 function audioOn(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();wakeMusic()}catch{}}
-function sfx(type){
+function sfx(type,strength=1){
  const out=effectOutput();if(!out)return;
  let notes={scale:[523,587,659,698,784,880,988,1047],pick:[523,659],dig:[153],reward:[740,988],found:[523,659,784,1047],sell:[392,330],tap:[440],chirp:[1050,880,1050,880]}[type]||[550];
  notes.forEach((hz,i)=>{
    let v=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(type==='scale'?.145:.085);v.type=type==='dig'?'triangle':'sine';v.frequency.value=hz;
    if(type==='dig')v.frequency.exponentialRampToValueAtTime(55,t+.09);
-   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(type==='dig'?.042:.065,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+(type==='dig'?.11:.26));
+   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime((type==='dig'?.042:.065)*strength,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+(type==='dig'?.11:.26));
    v.connect(g).connect(out);v.start(t);v.stop(t+.33)
  })
 }
