@@ -75,7 +75,7 @@ def build(offline=False):
         code = code.replace(f"/*{tag}*/[]", (SRC / "radio" / (name + ".json")).read_text(encoding="utf-8"))
     # Companion files stay out of the initial download on Pages. The offline game
     # carries the exact same trip, music and sound effects inside its single file.
-    for tag, filename in [("MOUNTAIN_MUSIC","media/mountain-breeze.mp3"), ("TOY_MOTOR","media/toy-motor.mp3"), ("PIP_BITE","media/pip-bite.mp3"), ("PIP_SIGH","media/pip-sigh.mp3"), ("PIP_TURN","media/pip-turn.png"), ("SCENERY_PAGE","shenandoah.html")]:
+    for tag, filename in [("MOUNTAIN_MUSIC","media/mountain-breeze.mp3"), ("HEARTH_MUSIC","media/homers-hearth.mp3"), ("TOY_MOTOR","media/toy-motor.mp3"), ("PIP_BITE","media/pip-bite.mp3"), ("PIP_SIGH","media/pip-sigh.mp3"), ("PIP_TURN","media/pip-turn.png"), ("SCENERY_PAGE","shenandoah.html")]:
         asset = BASE / "docs" / filename
         if not asset.is_file():
             raise FileNotFoundError(asset)

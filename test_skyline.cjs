@@ -18,6 +18,16 @@ function tests(){
  audioOn=burst=icons=placeMessage=carMotor=sfx=()=>{};
  screenW=1100;screenH=700;game.width=600;game.height=375;cam.zoom=1;originTop=-105;
  loadGame(true);camera();
+ assert.deepEqual(supperParty(),{guests:[6,0,7,2,1]});
+ // A raccoon-only unlock must not implicitly invite Maple or Kiki.
+ G.crew.push(newHog(5,0,5,1));G.pets.push({k:'worm'});
+ assert.deepEqual(supperParty(),{guests:[6,0,7,2,1,5,8]});
+ G.crew.push(newHog(4,0,5,1),newHog(3,0,5,1));
+ G.pets.push({k:'cicada'},{k:'butterfly',hue:2});
+ assert.deepEqual(supperParty(),{guests:[9,4,6,0,7,2,1,3,5,8,10],wing:2});
+ assert.deepEqual(gathering(),[9,4,6,0,7,2,1,3,5,8]);
+ loadGame(true);camera();
+ console.log('PASS • Shared guest list, out-of-order unlocks, pets and butterfly colors')
  const validate=()=>parseSave(serializeSave(datedSave())).world;
  assert.equal(G.collect.findCar,undefined);
  const chests=[...nodes.values()].filter(n=>n.t==='chest');
@@ -106,14 +116,27 @@ function tests(){
    assert.equal(records[sanctuaryKey].name,'Sanctuary');
    assert.equal(records[sanctuaryKey].style,'For all who seek wonder.');
    G.song=sanctuaryKey;
-   const pack=validate();loadGame(false,pack);
+   const pack=validate();loadGame(false,{...pack});
    assert.ok(G.sanctuaryUnlocked);assert.equal(G.song,sanctuaryKey);
    assert.throws(()=>portableWorld({...pack,song:5}));
    assert.throws(()=>portableWorld({...pack,sanctuaryUnlocked:'true'}));
+   assert.equal(unlockHearth(),true);assert.equal(unlockHearth(),false);
+   assert.equal(G.song,sanctuaryKey);assert.equal(G.music,false);
+   assert.equal(JSON.parse(store.get(SAVE)).hearthUnlocked,true);
+   assert.deepEqual(radioKeys(),[...previous,sanctuaryKey,hearthKey]);
+   assert.equal(records[hearthKey].name,'Homer’s Hearth');
+   assert.equal(nextRecord(sanctuaryKey),hearthKey);
+   assert.equal(nextRecord(hearthKey),0);
+   G.song=hearthKey;
+   const hearthSave=validate();loadGame(false,hearthSave);
+   assert.ok(G.hearthUnlocked);assert.equal(G.song,hearthKey);
+   assert.throws(()=>portableWorld({...hearthSave,hearthUnlocked:'yes'}));
+   loadGame(false,{...pack,song:hearthKey});
+   assert.ok(!G.hearthUnlocked);assert.equal(G.song,0);
    delete pack.sanctuaryUnlocked;loadGame(false,pack);
    assert.ok(!G.sanctuaryUnlocked);assert.equal(G.song,0)
  }
- unlockSanctuary();loadGame(true);assert.ok(!G.sanctuaryUnlocked);
+ unlockSanctuary();unlockHearth();loadGame(true);assert.ok(!G.sanctuaryUnlocked&&!G.hearthUnlocked);
  // Monticello works both in sunlight and at night, and the saved state is portable.
  for(const t of [30,210]){
    G.t=t;assert.ok(!G.flagRaised);
@@ -151,7 +174,7 @@ function tests(){
  screenW=1100;screenH=700;scout.auto=true;acquire(7,2,false,scout);
  assert.equal(popups.length,2);
  console.log('PASS • Call Pip, refunds, flag, walking pace, mobile scouting and offscreen volume')
- console.log('PASS • Sanctuary unlock, selection, prior music IDs, muted arrival, rotation and save round trip')
+ console.log('PASS • Sanctuary and Homer’s Hearth unlocks, selection, prior music IDs, muted arrival, rotation and save round trip')
  console.log('PASS • treasure, clue, furniture, cancellation, traveling, uniqueness, old saves, reset')
 }
 vm.runInNewContext(code+'\n('+tests.toString()+')()',{document,assert,console,setTimeout,clearTimeout,innerWidth:1100,innerHeight:700})

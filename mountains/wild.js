@@ -25,14 +25,21 @@ function hut(){
   log([x,y,z-.24],[x,y,z+.603],1.385,1.385,0x5d2d21,5,44);
   hoop(x,y,z+.61,1.184,.15,0xa45f2f,5,false,44);
   hoop(x,y,z+.705,1.116,.045,0xe19a45);
+  for(let i=0;i<16;i++){
+   let a=TAU*i/16;
+   ball([x+1.248*cos(a),y+1.248*sin(a),z+.76],[.035,.035,.026],0x713c21,0,8,5)
+  }
+  // A live view of the hall sits just behind the moving oak leaf.
+  const portal=B.v.length;
+  log([x,y,z+.604],[x,y,z+.621],1.084,1.084,0xffde8b,22,56);
+  for(let j=portal;j<B.v.length;j+=10){
+   B.v[j+6]=.5+(B.v[j]-x)*.256;B.v[j+7]=.50+(B.v[j+1]-y)*.452
+  }
+  const casing=B;B=new Batch();
   log([x,y,z+.58],[x,y,z+.668],1.095,1.095,0x164448,5,44);
   for(let i=-6;i<=6;i++){
    let dx=i*.163,h=sqrt(1.069**2-dx*dx);
    box(x+dx,y,z+.695,.155,h*2,.058,tint(0x176557,0x328c70,rnd()))
-  }
-  for(let i=0;i<16;i++){
-   let a=TAU*i/16;
-   ball([x+1.248*cos(a),y+1.248*sin(a),z+.76],[.035,.035,.026],0x713c21,0,8,5)
   }
   let p=z+.783;
   log([x,1.57,p-.08],[x,1.57,p],.349,.349,0xffcb53,7,32);
@@ -45,6 +52,10 @@ function hut(){
   }
   ball([x+.63,.927,p],[.145,.145,.069],0x4d311e,0,12,8);
   ball([x+.63,.927,p+.074],[.102,.102,.122],0xfda522,6,14,8);
+  const board=B.done();B=casing;
+  const pinX=x-1.062,pinZ=z+.703;
+  const place=trans(door[0]-3.96,groundY(door[0],door[1]-2.65),door[1]-.91,PI);
+  doorLeaf=()=>draw(board,mul(place,mul(trans(pinX,0,pinZ,-1.57*openingAngle()),trans(-pinX,0,-pinZ))));
   for(let s of [-1,1]){
    let xx=x+s*1.86;
    log([xx,1.066,.92],[xx,1.066,1.397],.431,.431,0x70361c,5,28);

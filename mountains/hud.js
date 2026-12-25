@@ -8,29 +8,56 @@ document.body.classList.toggle('touch',touch);
 let page='',previous='',lensAt=0;
 const musicButton=$('musicBtn');
 let breeze=null,playing=false,waitingForRide=hosted,guideSet=false;
+const outsideRecording='__AMBIENCE__',roomRecording='media/homers-hearth.mp3';
+let musicWanted=true,roomScore=false,trailPosition=0;
 function soundIcon(on){
  playing=!!on;musicButton.classList.toggle('off',!playing);
+ musicButton.hidden=!hosted&&!outsideRecording&&!roomScore;
  musicButton.setAttribute('aria-pressed',String(playing));
- musicButton.title=(playing?'Mute':'Play')+' Sanctuary';musicButton.setAttribute('aria-label',musicButton.title)
+ musicButton.title=(playing?'Mute ':'Play ')+(roomScore?houseName:'Sanctuary');
+ musicButton.setAttribute('aria-label',musicButton.title)
 }
 function playBreeze(){
+ const url=roomScore?roomRecording:outsideRecording;
+ if(!url)return;
  if(!breeze){
-  breeze=new Audio('__AMBIENCE__');breeze.loop=true;breeze.volume=.52;
-  breeze.onplaying=()=>soundIcon(true);breeze.onpause=()=>soundIcon(false)
+  breeze=new Audio(url);breeze.loop=true;breeze.volume=.52;
+  breeze.onplaying=breeze.onpause=breeze.onerror=()=>soundIcon(!breeze.paused&&!breeze.error)
  }
- breeze.play().catch(()=>soundIcon(false))
+ breeze.play().catch(()=>soundIcon(!breeze.paused&&!breeze.error))
+}
+function sceneMusic(inside){
+ if(roomScore===inside)return;
+ roomScore=inside;
+ if(hosted){
+  sendToBurrow(inside?'hearth':'trail');soundIcon(playing);return
+ }
+ const url=inside?roomRecording:outsideRecording;
+ if(breeze){
+  if(inside)trailPosition=breeze.currentTime||0;
+  breeze.pause();
+  if(!url){breeze.removeAttribute('src');breeze.load();breeze=null}
+  else{
+   breeze.src=url;
+   if(!inside&&trailPosition>0)try{breeze.currentTime=trailPosition}catch{}
+  }
+ }
+ soundIcon(false);
+ if(musicWanted)playBreeze()
 }
 soundIcon(false);
 musicButton.onclick=()=>{
  if(hosted)sendToBurrow('music');
- else if(breeze&&!breeze.paused)breeze.pause();
- else playBreeze();
+ else{
+  musicWanted=!breeze||breeze.paused;
+  if(musicWanted)playBreeze();else breeze.pause()
+ }
  canvas.focus({preventScroll:true})
 };
 function startAudio(e){
  if(!ready||e.target.closest?.('#musicBtn'))return;
  for(let n of ['pointerdown','keydown'])removeEventListener(n,startAudio,true);
- if(!hosted&&!breeze)playBreeze()
+ if(!hosted&&!breeze&&musicWanted)playBreeze()
 }
 if(!hosted)for(let n of ['pointerdown','keydown'])addEventListener(n,startAudio,true);
 function guide(on){
@@ -47,7 +74,9 @@ if(hosted){
   if(ev.source!==parent||ev.data?.type!=='clover-shenandoah'||(burrowOrigin!=='*'&&ev.origin!==burrowOrigin))return;
   const {action,music,skip}=ev.data;
   if(action==='sound')soundIcon(music);
+  if(action==='earned'&&indoors)tell('Burrow radio unlocked “Homer’s Hearth”',3.2);
   if(action!=='reveal'||!waitingForRide||!ready)return;
+  setParty(ev.data.guests,ev.data.wing);
   soundIcon(music);waitingForRide=false;last=performance.now();
   if(skip){arrivalStart=-100;freeView()}else arrivalStart=clock;
   render();canvas.focus({preventScroll:true});sendToBurrow('visible');requestAnimationFrame(tick)
@@ -77,7 +106,7 @@ function adapt(dt){
 }
 function size(){
  clearInput();
- if(!guideSet)guide(!touch&&innerWidth>=905&&innerHeight>=598);
+ if(!guideSet)guide(!indoors&&!touch&&innerWidth>=905&&innerHeight>=598);
  width=max(1,innerWidth);heightPx=max(1,innerHeight);aspect=width/heightPx;
  fov=.86+clamp((1.13-aspect)*.609,0,.488);
  measuredTime=frameCount=0;skipSamples=15;density();
@@ -102,27 +131,104 @@ function resume(){
 function goHome(){
  if(hosted)sendToBurrow('home');else window.location.assign(homePage)
 }
+const interactions={knock:openHearth,dine:takeSeat,stand:leaveSeat,outside:goOut,moon:()=>useRoom(0),clover:()=>useRoom(1),write:()=>useRoom(2),rise:leaveSeat};
 function menu(option){
- if(!ready||viewOnly)return;
+ if(!ready||waitingForRide||viewOnly||crossing)return;
+ if(interactions[option]){
+  if(!paused){
+   clearInput();guide(false);$('message').classList.add('away');
+   interactions[option]();
+   if(crossing){
+    if(hosted)sendToBurrow(crossing.enter?'opening':'leaving');
+    else if(crossing.enter)sceneMusic(true) // Keep the initial play in the door tap.
+   }
+   canvas.focus({preventScroll:true})
+  }
+  return
+ }
  if(paused&&page===option){resume();return}
  previous=page;page=option;if(touch)guide(false);$('message').classList.add('away');
  paused=true;clearInput();panel.hidden=false;
- const map=option==='map',help=option==='help',home=option==='home';
+ const map=option==='map'||option==='trail',plan=indoors&&option==='map',help=option==='help',home=option==='home';
  $('badge').hidden=map;$('mapSheet').hidden=!map;$('help').hidden=!help;
  $('summary').classList.toggle('mapOpen',map);
- $('kicker').textContent=option==='knock'?'A note on the door':'Clover Burrow';
- $('dialogTitle').textContent=map?'Trail map':help?'Take a breather':home?'Head back to Clover Burrow?':'Out for a bit';
- $('detail').textContent=map?'Pick a stop to take a shortcut.':help?'Follow the trails or make your own.':home?(hosted?'You’ll be back at the Shenandoah sign.':'This opens the main game at drewestes.com. You can return to the mountains with your browser’s Back button.'):'“Went down to Riversong for one small coffee. If you see a blur on the way home, that’s me.”  — Homer';
- $('secondary').hidden=option==='knock';
- $('secondary').textContent=home?'Stay here':map?'Back':'Go home';
- $('primary').textContent=home?'Go home':map?'Keep walking':help?'Resume':'Fold the note';
+ $('kicker').textContent=indoors?houseName:'Clover Burrow';
+ $('dialogTitle').textContent=plan?'Around the hearth':map?'Trail map':help?'Take a breather':'Head back to Clover Burrow?';
+ const tip=indoors?'Tap the table to join supper. Follow the green runner through the right arch to the bedrooms and writing desk.':'Follow the trails or make your own.';
+ $('detail').textContent=map?'Pick a stop to take a shortcut.':help?tip:hosted?'You’ll be back at the Shenandoah sign.':'This opens the main game at drewestes.com. You can return to the mountains with your browser’s Back button.';
+ $('secondary').textContent=home?'Stay here':plan?'Trail map':map?'Back':'Go home';
+ $('primary').textContent=home?'Go home':map?'Keep walking':'Resume';
  $('primary').onclick=home?goHome:resume;
- $('secondary').onclick=help?()=>menu('home'):resume;
- if(map)chart();
+ $('secondary').onclick=help?()=>menu('home'):plan?()=>menu('trail'):map&&indoors?()=>menu('map'):resume;
+ if(map){
+  $('chart').setAttribute('aria-label',plan?'Map of the hearth, bedrooms and study':'Map of Shenandoah');
+  if(plan)floorPlan();else chart()
+ }
  if(home)$('secondary').focus({preventScroll:true});else $('primary').focus({preventScroll:true})
 }
 function ride(i){
- resume();landAt(i);$('legend').classList.add('away');tell(stops[i][0]);render()
+ resume();
+ if(indoors){
+  indoors=atSupper=false;resting=-1;resetStride();roomTitle();sceneMusic(false);fadeStart=-1;
+ }
+ landAt(i);$('legend').classList.add('away');tell(stops[i][0]);render()
+}
+// Each shortcut lands on clear floor, never inside a prop. Walking to
+// the same spot traverses the full hallway without another loading screen.
+const houseStops=[['Feast',183,221],['Front door',183,407],
+ ['Moonflower',483,79],['Clover',483,344],['Study',719,218]];
+function visit(i){
+ resume();
+ if(!indoors||crossing)return;
+ if(restingHere())leaveSeat();
+ resetStride();
+ if(i<2){
+  x=0;z=i===0?5.694:8.729+foyer;
+  yaw=i===0?0:PI
+ }else{
+  const j=i-2;
+  [x,,z]=roomPoint(j,0,0,-1.765);yaw=chambers[j].a
+ }
+ targetYaw=yaw;angle=yaw+PI;camX=x;camZ=z;camY=1.681+stairHeight(x,z);
+ zoom=4.91;pitch=.195;fadeStart=clock;
+ stepHome(0,x,z,0);roomTitle();render()
+}
+function floorPlan(){
+ const b=$('chart'),q=b.getContext('2d'),loc=$('locations');
+ q.fillStyle='#f9dc9a';q.fillRect(0,0,840,486);
+ q.lineCap=q.lineJoin='round';
+ const stroke=(a,b,c,d,w,color)=>{
+  q.strokeStyle=color;q.lineWidth=w;q.beginPath();q.moveTo(a,b);q.lineTo(c,d);q.stroke()
+ };
+ for(let [size,hue] of [[22,'#71452d'],[12,'#d6984d'],[0,'#ce8647']]){
+  stroke(183,217,720,217,81+size,hue);stroke(483,87,483,339,73+size,hue);
+  stroke(183,183,183,401,94+size,hue);
+  stroke(183,170,183,245,257+size,hue);stroke(717,185,717,250,154+size,hue);
+  for(const y of [82,348])stroke(445,y,521,y,115+size,hue)
+ }
+ stroke(185,219,713,219,23,'#466451');
+ stroke(183,153,183,286,100,'#a54132');
+ for(let i=0;i<6;i++)stroke(133,351+7*i,233,351+7*i,4,'#8a4d31');
+ for(let i=0;i<3;i++)for(let s of [-1,1])circle(q,183+s*60,168+i*50,15,'#80512c','#f6c069',4);
+ for(let y of [82,348])stroke(448,y,517,y,67,y===82?'#406983':'#af4636');
+ for(let i=0;i<2;i++)stroke(658,163+110*i,772,163+110*i,17,'#6a3022');
+ q.font='bold 33px Nunito';q.textAlign='center';q.textBaseline='middle';
+ loc.replaceChildren();
+ const room=chamberAt(x,z);
+ const marker=room>=0?room+2:x>8?-1:z>8?1:0;
+ if(marker===-1)circle(q,309+(x-8)*23,217,11,'#e95535','#fff3cb',4);
+ houseStops.forEach(([name,a,c],i)=>{
+  circle(q,a,c,28,'#294937','#fff0bb',5);
+  q.fillStyle='#fff4cd';q.fillText(i+1,a,c+2);
+  if(marker===i)circle(q,a+24,c-22,10,'#e95535','#fff3cb',4);
+  const el=document.createElement('button');
+  el.innerHTML='<b>'+(i+1)+'</b>'+name;el.onclick=()=>visit(i);loc.appendChild(el)
+ });
+ b.onclick=e=>{
+  const r=b.getBoundingClientRect(),u=(e.clientX-r.x)*840/r.width,v=(e.clientY-r.y)*486/r.height;
+  const i=houseStops.findIndex(([,a,c])=>hypot(u-a,v-c)<67);
+  if(i>=0)visit(i)
+ }
 }
 const chartLoc=(x,z)=>[420+x*14.96,114+z*13.24];
 function chart(){
@@ -171,7 +277,7 @@ function chart(){
   q.fillStyle='#fff9dd';q.fillText(i+1,mx,my+1);
   const el=document.createElement('button');el.innerHTML='<b>'+(i+1)+'</b>'+label;el.onclick=()=>ride(i);loc.appendChild(el)
  });
- let [px,pz]=u(x,z);
+ let [px,pz]=indoors?u(...doorSpot):u(x,z);
  circle(q,px,pz-32,11,'#ef5730','#fff6d0',5);
  b.onclick=e=>{
   let r=b.getBoundingClientRect(),mx=(e.clientX-r.x)*840/r.width,my=(e.clientY-r.y)*486/r.height;
@@ -183,7 +289,7 @@ function chart(){
 }
 let shownSky=-1;
 const skyNames=['Golden hour','Afterglow','Starlight'];
-function light(){setSky((skyMode+1)%3);tell(skyNames[skyMode]);skyButton();canvas.focus({preventScroll:true})}
+function light(){if(crossing||paused)return;setSky((skyMode+1)%3);tell(skyNames[skyMode]);skyButton();canvas.focus({preventScroll:true})}
 function skyButton(){
  if(shownSky===skyMode)return;
  shownSky=skyMode;
@@ -196,7 +302,7 @@ function skyButton(){
  ][skyMode];
 }
 function lens(){
- if(paused)return;
+ if(paused||crossing)return;
  clearInput();viewOnly=!viewOnly;document.body.classList.toggle('lens',viewOnly);
  $('exitLens').hidden=!viewOnly;lensAt=clock;
  if(viewOnly)tell(touch?'Tap to bring Pip back':'Press C or click to bring Pip back',2.2);
@@ -208,10 +314,10 @@ $('pause').onclick=()=>menu('help');$('act').onclick=()=>nearby&&menu(nearby);
 panel.onclick=e=>{if(e.target===panel)resume()};
 const controls=['KeyA','KeyS','KeyD','KeyW','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyQ','KeyE','ShiftLeft','ShiftRight','Space','Escape','KeyC','KeyM','KeyF','KeyT','KeyR'];
 addEventListener('keydown',e=>{
- if(!ready||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(!ready||waitingForRide||crossing||e.altKey||e.metaKey||e.ctrlKey)return;
  let k=e.code;
  if(paused){
-  if(k==='Escape'||(page==='map'&&k==='KeyM')){e.preventDefault();resume()}
+  if(k==='Escape'||((page==='map'||page==='trail')&&k==='KeyM')){e.preventDefault();resume()}
   if(k==='Tab'){
    let buttons=[...panel.querySelectorAll('button')].filter(b=>b.offsetWidth);
    let i=buttons.indexOf(document.activeElement);
@@ -223,10 +329,10 @@ addEventListener('keydown',e=>{
  if(k==='Escape'){if(viewOnly)lens();else menu('help');return}
  if(k==='KeyC'){lens();return}
  if(k==='KeyT'){light();return}
- if(k==='KeyR'){targetYaw=0;offsetPitch=offsetZoom=0;return}
+ if(k==='KeyR'){targetYaw=atSupper?PI:resting===2?-.84:resting>=0?.67:indoors?chambers[chamberAt(x,z)]?.a??(x>8?-PI/2:0):0;offsetPitch=offsetZoom=0;return}
  if(k==='KeyM'){if(viewOnly)lens();menu('map');return}
  if(k==='KeyF'){if(nearby&&!viewOnly)menu(nearby);return}
- if(k==='Space'){if(!viewOnly)bufferHop=.16;return}
+ if(k==='Space'){if(!viewOnly&&!restingHere())bufferHop=.16;return}
  if(viewOnly&&k!=='KeyQ'&&k!=='KeyE')return;
  keys.add(k)
 });
@@ -236,7 +342,7 @@ function pointed(a,b){return hits.find(h=>abs(a-h.x)<h.w&&abs(b-h.y)<h.h)?.id}
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&!touch){touch=true;document.body.classList.add('touch');guide(false)}},{capture:true});
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.onpointerdown=e=>{
- if(paused||orbit)return;
+ if(paused||crossing||orbit)return;
  if(touch&&!($('keyList').hidden))guide(false);
  orbit={id:e.pointerId,x:e.clientX,y:e.clientY,d:0};canvas.setPointerCapture(e.pointerId);canvas.focus({preventScroll:true})
 };
@@ -253,7 +359,7 @@ canvas.onpointerup=e=>{
 };
 canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(e.pointerId===orbit?.id)orbit=null};
 $('stick').onpointerdown=e=>{
- if(paused||stick!==null)return;if(touch)guide(false);stick=e.pointerId;$('stick').setPointerCapture(e.pointerId);moveStick(e);
+ if(paused||crossing||viewOnly||stick!==null)return;if(touch)guide(false);stick=e.pointerId;$('stick').setPointerCapture(e.pointerId);moveStick(e);
 };
 function moveStick(e){
  if(e.pointerId!==stick)return;
@@ -263,17 +369,18 @@ function moveStick(e){
  $('knob').style.transform='translate('+sx*w+'px,'+sz*w+'px)'
 }
 $('stick').onpointermove=moveStick;$('stick').onpointercancel=$('stick').onlostpointercapture=$('stick').onpointerup=e=>{if(e.pointerId===stick)clearStick()};
-$('hop').onpointerdown=e=>{e.preventDefault();if(!paused)bufferHop=.16};
-canvas.addEventListener('wheel',e=>{e.preventDefault();if(!paused)offsetZoom=clamp(offsetZoom+e.deltaY*.006,-4.1,5.7)},{passive:false});
-effects=(vp,f,seeSign,seeDoor,eye)=>{
- ctx.clearRect(0,0,width,heightPx);
- function project(x,y,z){
+$('hop').onpointerdown=e=>{e.preventDefault();if(!paused&&!restingHere()&&!crossing)bufferHop=.16};
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(!paused&&!crossing)offsetZoom=clamp(offsetZoom+e.deltaY*.006,-4.1,5.7)},{passive:false});
+function projectPoint(vp,f,x,y,z){
   let w=x*vp[3]+y*vp[7]+z*vp[11]+vp[15];
   if(w<.72)return null;
   let a=(vp[0]*x+vp[4]*y+vp[8]*z+vp[12])/w,b=(vp[1]*x+vp[5]*y+vp[9]*z+vp[13])/w;
   if(abs(a)>1.43||abs(b)>1.26)return null;
   return [(a+1)*.5*width,(1-b)*.5*heightPx,f/w]
  }
+effects=(vp,f,seeSign,seeDoor,eye)=>{
+ ctx.clearRect(0,0,width,heightPx);
+ const project=(a,b,c)=>projectPoint(vp,f,a,b,c);
  function glow(p,r,str){
   if(!p||p[2]>heightPx*.65)return;
   let [a,b,k]=p;let q=ctx.createRadialGradient(a,b,0,a,b,k*r);
@@ -309,11 +416,72 @@ effects=(vp,f,seeSign,seeDoor,eye)=>{
  for(let p of puffs){
   let a=p.age/.45;mote(p.x,p.y,p.z,p.r*(.47+a),'rgba(255,226,154,'+.36*(1-a)+')')
  }
+ finishHud()
+};
+// Pip leaves a few lines in the guest book. The first page follows the sky.
+let entry=0,entries=[];
+function turnPage(){
+ $('leafTitle').textContent='Pip’s journal   ·   '+(entry+1)+' / '+entries.length;
+ $('writing').textContent=entries[entry];
+ entry=(entry+1)%entries.length
+}
+$('journal').onclick=()=>{turnPage();canvas.focus({preventScroll:true})};
+function openJournal(){
+ const ridge=evening<.86?'The sun fit exactly in the round window. For a minute we had two fires.':
+  evening<1.56?'I tried to mix the color of the ridge with ink and a drop of wine. Close.':
+  'A light came on across the valley. I held my candle to the glass and waited.';
+ entries=[ridge,'Homer set a place for me before he knew I was coming. I wonder how many nights he’s done that.',
+  'The goat ate the last page of my book. I’ve decided it ended happily.'];
+ if(guests.has(5))entries.push('Jimothy fell asleep between courses. Nobody had the heart to clear his plate.');
+ entry=0;turnPage()
+}
+let fadeStart=-1;
+function roomTitle(){
+ $('brand').querySelector('h1').textContent=indoors?houseName:'Shenandoah';
+ document.body.classList.toggle('inside',indoors);
+ document.body.classList.toggle('seated',restingHere());
+ $('journal').hidden=resting!==2;
+ if(resting===2)openJournal();
+ const mapHint=indoors?'House map':'Trail map';
+ $('map').title=mapHint+' (M)';$('map').setAttribute('aria-label',mapHint);
+}
+homeEffects=(event,vp,f)=>{
+ if(event==='crossed'){roomTitle();sceneMusic(indoors);fadeStart=clock;return}
+ if(event==='seat'){roomTitle();return}
+ ctx.clearRect(0,0,width,heightPx);hits=[];
+ function target(id,a,b,c,r){
+  const p=projectPoint(vp,f,a,b,c);
+  if(p)hits.push({id,x:p[0],y:p[1],w:max(18,p[2]*r),h:max(18,p[2]*r)})
+ }
+ if(!restingHere()&&!crossing&&!viewOnly){
+  const room=chamberAt(x,z);
+  if(room>=0)for(let a of [-1,0,1])for(let d of [4.117,5.55,6.87]){
+   let pt=roomPoint(room,a,1.12,room===2?-4.71:-d);
+   target(restAction(room),...pt,1)
+  }
+  if(z>1.9&&abs(x)<5.9)target('outside',0,3.07,9.5+foyer,1.5);
+  if(abs(x)<7.35){
+   for(let a of [-1.03,0,1.03])for(let c=-3;c<=3;c+=1.5)target('dine',a,1.41,c,.8);
+   target('dine',0,1.04,4.15,.61)
+  }
+ }
+ finishHud()
+};
+const actions={home:'Head home',knock:'Open the door',dine:'Join the feast',stand:'Stand up',outside:'Step outside',moon:'Lie down',clover:'Lie down',write:'Write a page',rise:'Get up'};
+function finishHud(){
+ if(crossing)hits.length=0;
+ const fade=crossing?(crossing.enter?smooth(1.14,1.34,crossing.age):smooth(0,.32,crossing.age)):smooth(.37,0,clock-fadeStart);
+ if(fade>0){ctx.fillStyle='rgba(33,14,13,'+fade+')';ctx.fillRect(0,0,width,heightPx)}
  const shouldHide=started&&clock-activeTime>2.6||nearby||clock>17;
  if(shouldHide)$('legend').classList.add('away');
  if(clock>=toastUntil)$('message').classList.add('away');
  $('exitLens').classList.toggle('shy',clock-lensAt>2.55);
- let label=nearby==='home'?'Head home':nearby==='knock'?'Knock on the door':'';
+ const label=actions[nearby]||'';
+ if(indoors){
+  const name=chambers[chamberAt(x,z)]?.name||(x>8?'Lantern Hall':houseName);
+  const title=$('brand').querySelector('h1');
+  if(title.textContent!==name)title.textContent=name
+ }
  $('act').hidden=!label;if($('act').textContent!==label)$('act').textContent=label
 };
 let last=0;

@@ -260,6 +260,25 @@ button:focus-visible{outline:3px solid #ffd151;outline-offset:4px}
 @media(max-width:349px){
  .touch #message{top:max(124px,calc(env(safe-area-inset-top) + 120px))}
 }
+.touch.seated #hop{display:none}
+@media(min-width:365px) and (max-width:560px){
+ .touch.inside #brand h1{max-width:calc(100vw - 259px);font-size:clamp(15px,4.08vw,21px)}
+}
+#journal{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));width:min(32vw,320px);padding:18px 20px 16px;text-align:left;border-radius:4px 12px 5px 15px;border:2px solid #e6b263;box-shadow:inset 0 0 20px #c170354a,0 3px 0 #ab6236,0 8px 25px #220d0a73;color:#502e20;background:linear-gradient(119deg,#ffedc3,#ffdf9c)}
+#leafTitle,#journal small{font:800 11px/1.2 var(--ui);color:#8e4527;display:block;letter-spacing:.12em;text-transform:uppercase}
+#writing{display:block;margin:.5em 0;font:500 clamp(16px,1.32vw,20px)/1.3 var(--face)}
+#journal small{text-align:right;color:#416349;letter-spacing:.06em}
+.lens #journal{display:none}
+@media(max-width:750px) and (orientation:portrait){
+ #journal{right:5vw;bottom:max(20px,env(safe-area-inset-bottom));width:90vw;padding:12px 15px}
+ .seated #stick{display:none}
+ .seated #act,.touch.seated #act{bottom:max(24px,env(safe-area-inset-bottom))}
+ .seated #journal:not([hidden])~#act,.touch.seated #journal:not([hidden])~#act{bottom:calc(max(20px,env(safe-area-inset-bottom)) + 170px)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #journal{padding:10px 12px;width:35vw;bottom:12px;right:max(10px,env(safe-area-inset-right))}
+ #writing{font-size:14px}
+}
 </style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -294,7 +313,7 @@ button:focus-visible{outline:3px solid #ffd151;outline-offset:4px}
    <span><kbd>T</kbd> Cycle sky</span><span><kbd>C</kbd> Scenery</span>
    <span><kbd>F</kbd> Interact</span><span><kbd>Esc</kbd> Pause</span>
   </div><div class="touchGuide">
-   <span><kbd>Stick</kbd> Walk · push farther to run</span><span><kbd>Drag</kbd> Look around</span><span><kbd>Tap</kbd> Use the sign or door</span><span><kbd>Sky</kbd> Skip or reset sunset</span><span><kbd>Map</kbd> Travel to a trail stop</span><span><kbd>Camera</kbd> Hide Pip · tap to exit</span>
+   <span><kbd>Stick</kbd> Walk · push farther to run</span><span><kbd>Drag</kbd> Look around</span><span><kbd>Tap</kbd> Door, table, bed or desk</span><span><kbd>Sky</kbd> Skip or reset sunset</span><span><kbd>Map</kbd> Travel to a stop</span><span><kbd>Camera</kbd> Hide Pip · tap to exit</span>
   </div></div>
  </div>
 </div>
@@ -304,6 +323,7 @@ button:focus-visible{outline:3px solid #ffd151;outline-offset:4px}
 <div id="message" class="away" aria-live="polite"></div>
 <div id="stick" aria-label="Move Pip"><svg viewBox="0 0 100 100"><path d="m44 15 6-6 6 6m29 29 6 6-6 6M44 85l6 6 6-6M15 44l-6 6 6 6"/></svg><div id="knob"></div></div>
 <button id="hop" class="round" aria-label="Hop"><svg viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 6v13m-5 2h10"/></svg>Hop</button>
+<button id="journal" hidden aria-label="Turn the page of Pip’s journal"><span id="leafTitle"></span><span id="writing" aria-live="polite"></span><small>Turn page  ›</small></button>
 <button id="exitLens" hidden>Back to Pip</button><button id="act" hidden>Go home</button>
 <div class="veil" id="panel" hidden>
  <section role="dialog" aria-modal="true" aria-labelledby="dialogTitle" id="summary">

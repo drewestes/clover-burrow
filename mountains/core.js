@@ -81,8 +81,9 @@ function readPip(str){
   for(let j=0;j<d;j++)out.push(mix(q[d*a+j],q[d*b+j],r-a));
   return out;
  }
- function render(root,phase,pace,flying,hop,idle,awake=1){
+ function render(root,phase,pace,flying,hop,idle,awake=1,guest=null){
   function joint(n,base){
+   if(guest&&!guest.writing&&n.name==='Sprout')return;
    function value(key,def){
     let a=sample(n,'Idle',key,idle,def),b=sample(n,'Run',key,phase,def),c=sample(n,'Hop',key,hop,def);
     return def.map((v,i)=>mix(mix(a[i],b[i],pace),c[i],flying))
@@ -90,7 +91,12 @@ function readPip(str){
    let stretch=value('scale',[1,1,1]);
    if(n.name==='Blink')stretch[1]*=.04+.96*awake;
    let m=mul(base,trs(value('translation',[0,0,0]),value('rotation',[0,0,0,1]),stretch));
-   if(n.geo)draw(n.geo,m);for(let i of n.children||[])joint(nodes[i],m)
+   if(guest&&n.name==='Head')m=mul(m,mul(trans(0,0,0,guest.turn),nod(guest.pitch)));
+   if(guest?.lift&&n.name===guest.arm&&guest.lift>.025)return;
+   if(guest?.writing&&n.name==='Arm.R')return;
+   if(n.geo)draw(n.geo,m);
+   if(guest&&n.name==='Head'&&guest.trim)draw(guest.trim,m);
+   for(let i of n.children||[])joint(nodes[i],m)
   }
   joint(nodes[g.scenes[0].nodes[0]],root)
  }

@@ -37,7 +37,7 @@ void main(){
 }`,`
 uniform vec3 eye,sun,pip;uniform mat4 light,actor;uniform float time,jump,evening,showPip;
 uniform highp sampler2DShadow trees,character;
-uniform sampler2D wind;
+uniform sampler2D wind,threshold;
 in vec3 world,norm,color,local;flat in int mat;
 out vec4 pixel;
 float filterMap(highp sampler2DShadow s,vec3 uv,float e){
@@ -139,16 +139,17 @@ void main(){
  col+=sunCol*(1.-night)*gold*(.041+dist*.0042);
  col=mix(col,base*vec3(1.16,1.06,.965),lamp);
  if(mat==21)col=color;
+ if(mat==22)col=texture(threshold,color.xy).rgb*1.12+vec3(.08,.037,.007);
  pixel=vec4(col,1.);
 }`);
-function renderWorld(vp,eye,right,top,back,x,y,z,jump,fnHero,fnScenery,viewOnly=false){
+function renderWorld(vp,eye,right,top,back,x,y,z,jump,fnHero,fnScenery,viewOnly=false,w=canvas.width,h=canvas.height){
  let p=[x,y,z],aVP=mul([1/3.45,0,0,0,0,1/3.45,0,0,0,0,-1/6,0,0,0,0,1],view([x,y+1,z],east,north,sun));
  if(!viewOnly)castShadows(localDepth,aVP,fnHero);
- gl.viewport(0,0,canvas.width,canvas.height);
+ gl.viewport(0,0,w,h);
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  paintSky(eye,right,top,back);
  gl.enable(gl.DEPTH_TEST);gl.useProgram(lit.p);active=lit;
- bindTex(lit.trees,grove.t,0);bindTex(lit.character,localDepth.t,1);bindTex(lit.wind,wisps,2);
+ bindTex(lit.threshold,portalFrame?.tex||wisps,3);bindTex(lit.trees,grove.t,0);bindTex(lit.character,localDepth.t,1);bindTex(lit.wind,wisps,2);
  gl.uniformMatrix4fv(lit.vp,false,vp);gl.uniformMatrix4fv(lit.light,false,sunVP);gl.uniformMatrix4fv(lit.actor,false,aVP);
  gl.uniform3fv(lit.sun,sun);gl.uniform3fv(lit.eye,eye);gl.uniform3fv(lit.pip,p);gl.uniform1f(lit.time,clock);gl.uniform1f(lit.jump,jump);
  gl.uniform1f(lit.evening,evening);gl.uniform1f(lit.showPip,viewOnly?0:1);

@@ -411,8 +411,15 @@ function paintDrive(){
  }
  renderCut.actor=actor;return renderCut
 }
+// The trail gets the same cast as movie night, plus Steve's wing color.
+// No save, inventory, or active task is sent to the mountain frame.
+function supperParty(){
+ const guests=gathering(),steve=stevePet();
+ if(steve){guests.push(10);return {guests,wing:steve.hue}}
+ return {guests}
+}
 // Mount the destination only on confirmation. The normal landmark lock keeps
-// the burrow paused for the entire drive, and no game state crosses the frame.
+// the burrow paused for the entire drive.
 function startDrive(){
  if(mountainRide||!lock||!G.carParked||(selectedHog()&&focusId!==2))return;
  const box=document.createElement('dialog'),frame=document.createElement('iframe');
@@ -460,7 +467,7 @@ function startDrive(){
  }
  let closed=false,ready=false,asked=false,inWorld=false,failed=false,skipped=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let elapsed=0,prev=0,raf=0,timeout,scoreActive=!!G.music&&G.volume>0,draw=null;
- let wanted=scoreActive,pausedByTab=false;
+ let wanted=scoreActive,pausedByTab=false,atHearth=false,trailTime=0;
  mountainRide={exit};
  save();keys.clear();stopScore(.13);hushEffects();
  box.setAttribute('aria-label','Pip’s drive to Shenandoah');
@@ -496,7 +503,12 @@ function startDrive(){
  }
  scene.onpointerdown=e=>{if(e.target===scene&&quietView)tripUI(false)};
  scene.onfocusin=()=>tripUI(false);
- function post(action){if(ready&&!closed)frame.contentWindow.postMessage({type:'clover-shenandoah',action,music:scoreActive,skip:skipped},own)}
+ function post(action){
+   if(!ready||closed)return;
+   const packet={type:'clover-shenandoah',action,music:scoreActive,skip:skipped};
+   if(action==='reveal')Object.assign(packet,supperParty());
+   frame.contentWindow.postMessage(packet,own)
+ }
  function refresh(){
    scoreActive=!soundtrack.paused&&!soundtrack.error&&!closed;
    speaker.textContent=scoreActive?'Mute ♫':'Play ♫';speaker.setAttribute('aria-pressed',String(scoreActive));post('sound')
@@ -507,13 +519,27 @@ function startDrive(){
    const duck=skipped||inWorld||!G.audio||!fx?1:
     1-.4*swell(11.09,11.51)*swell(12.6,11.94)-.16*swell(14.47,15.05)*swell(16.92,16.14);
    const level=clamp((G.volume||.46)*(.39+.67*(skipped||inWorld?1:p))*duck,.02,1);
-   if(musicGain)musicGain.gain.setTargetAtTime(level,ac.currentTime,.025);
+   if(musicGain)musicGain.gain.setTargetAtTime(level,ac.currentTime,inWorld?.24:.025);
    else soundtrack.volume=level
  }
  function play(){
    if(ac&&ac.state!=='running')ac.resume().catch(()=>{});
    adjustMusic();
    soundtrack.play().then(()=>{if(closed)soundtrack.pause();else refresh()}).catch(refresh)
+ }
+ // Keep one gesture-authorized player for the whole trip, including iOS.
+ // The preferred Burrow radio record is independent of these location cues.
+ function changeScore(inside){
+   if(!inWorld||inside===atHearth)return;
+   atHearth=inside;
+   if(inside){
+     if(unlockHearth())post('earned');
+     trailTime=soundtrack.currentTime||0
+   }
+   soundtrack.pause();
+   soundtrack.src=inside?hearthTrack:mountainTrack;
+   if(!inside&&trailTime>0)try{soundtrack.currentTime=trailTime}catch{}
+   if(wanted&&!document.hidden)play();else refresh()
  }
  function toggleMusic(){
    if(closed)return;
@@ -586,6 +612,11 @@ function startDrive(){
      clearTimeout(timeout);inWorld=true;cancelAnimationFrame(raf);
      unlockSanctuary();openEyes();
      break;
+    case 'opening':case 'leaving':
+     if(inWorld&&musicGain)musicGain.gain.setTargetAtTime(0,ac.currentTime,atHearth?.075:.24);
+     break;
+    case 'hearth':changeScore(true);break;
+    case 'trail':changeScore(false);break;
     case 'music':toggleMusic();break;
     case 'home':exit();break;
     case 'error':fail();break

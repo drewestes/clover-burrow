@@ -33,7 +33,7 @@ function portraitFrame(){
 }
 function landAt(i){
  arrivalStart=-100;
- at=i;let [,a,b,t,p,d,h,f]=stops[i];
+ nearby='';at=i;let [,a,b,t,p,d,h,f]=stops[i];
  camX=x=a;camZ=z=b;camY=vertical()+h;
  vx=vz=phase=pace=hop=flying=jump=grounded=bufferHop=0;
  angle=f;yaw=targetYaw=t;offsetPitch=offsetZoom=0;pitch=p;zoom=d;air=-1;started=false;
@@ -43,6 +43,7 @@ function start(){
  if(started)return;started=true;activeTime=clock;
 }
 function dust(n=1){
+ if(indoors)return;
  for(let i=0;i<n;i++)puffs.push({x:x+rand(-.19,.19),y:height(x,z)+.095,z:z+rand(-.17,.17),a:rnd()*TAU,r:rand(.068,.146),age:0})
 }
 // Block the face itself. Resolve along the crossing axis, never send a player
@@ -73,12 +74,22 @@ function passSun(dt){
 function update(dt){
  if(paused)return;
  clock+=dt;
+ if(clock-arrivalStart>=3.7)passSun(dt);
+ if(crossing){stepAcross(dt);return}
+
  let hit=(...codes)=>codes.some(k=>keys.has(k))?1:0;
  let ix=hit('KeyD','ArrowRight')-hit('KeyA','ArrowLeft')+sx,iz=hit('KeyS','ArrowDown')-hit('KeyW','ArrowUp')+sz;
  let strength=hypot(ix,iz),keyOrbit=hit('KeyE')-hit('KeyQ');
  targetYaw+=keyOrbit*dt*2.35;
  let fast=hit('ShiftLeft','ShiftRight')||(stick!==null&&strength>.92);
- let speed=fast?7.95:4.66;
+ let speed=indoors?(fast?5.7:3.26):fast?7.95:4.66;
+ if(restingHere()){
+  if(strength>.105)leaveSeat();
+  else{
+   if(atSupper)tableOrbit(dt);else yaw=mix(yaw,targetYaw,1-exp(-dt*9));
+   return
+  }
+ }
  let response=1-exp(-(strength>.105?14:19)*dt);
  if(strength<.105){ix=iz=0}else{ix/=max(1,strength);iz/=max(1,strength);start()}
  let ca=cos(yaw),sa=sin(yaw);
@@ -94,12 +105,13 @@ function update(dt){
  if(bufferHop>0&&air<0){air=0;bufferHop=0;start();dust(4)}
  bufferHop-=dt;grounded=max(0,grounded-dt);
  if(air>=0){
-  air+=dt;hop=clamp(air/.68);jump=5.32*hop*(1-hop);
+  air+=dt;hop=clamp(air/.68);jump=(indoors?3.2:5.32)*hop*(1-hop);
   flying=smooth(0,.124,hop)*smooth(1,.84,hop);
   if(hop>=1){air=-1;jump=flying=0;dust(8);grounded=.145}
  }else if(v>1&&clock-lastDust>(fast?.057:.102)){dust();lastDust=clock}
  const oldX=x,oldZ=z;
  x+=vx*dt;z+=vz*dt;
+ if(indoors){stepHome(dt,oldX,oldZ,v);return}
  for(let i=0;i<2;i++){
   for(let b of solids){
    if(jump>b.h+.064)continue;
@@ -117,7 +129,6 @@ function update(dt){
    if(abs(d)>.987&&abs(d)<1.53)z=4.66+Math.sign(d)*(abs(d-vz*dt)<1.275?.987:1.53)
   }
  }
- if(clock-arrivalStart>=3.7)passSun(dt);
  for(let p of puffs){p.y+=dt*.49;p.x+=cos(p.a)*dt*.54;p.z+=sin(p.a)*dt*.54;p.age+=dt}
  while(puffs.length&&puffs[0].age>.45)puffs.shift();
  if(v>.2)movingSince=clock;
@@ -132,6 +143,8 @@ function update(dt){
  nearby=hypot(x-sign[0],z-sign[1])<2.5?'home':hypot(x-door[0],z-door[1]+2.48)<2.38?'knock':''
 }
 function render(){
+ if(indoors){renderHome();return}
+ if(crossing&&crossing.enter)prepareThreshold();
  // Keep Pip facing the player through the blink. The camera stays put
  // for a breath, then pulls back along the trail into the normal follow view.
  const arrival=smooth(3.85,.94,clock-arrivalStart),homePose=portraitFrame();
@@ -156,6 +169,10 @@ function render(){
  let lean=grounded>0?.095*sin(grounded/.145*PI):0;
  let root=trans(x,y+jump,z,angle);root[5]=1-lean;
  function pip(){hero(root,phase,pace,flying,hop,(clock*.25)%1,smooth(.15,.70,clock-arrivalStart))}
+ landscape(vp,eye,back,right,top,t,aspect,x,y,z,jump,pip,viewOnly,canvas.width,canvas.height,true)
+}
+// The view through the windows uses this same world, projection and clock.
+function landscape(vp,eye,back,right,top,t,aspect,x,y,z,jump,pip,viewOnly,w,h,overlay){
  let seeSign=false,seeDoor=false;
  renderWorld(vp,eye,scale(right,t*aspect),scale(top,t),back,x,y,z,jump,pip,()=>{
   draw(ground);
@@ -171,10 +188,10 @@ function render(){
     if(along>.025&&hypot(rx-a*dx,rz-a*dz)<r&&base+g.h+.654>mix(y+.36+jump,eye[1],a))continue;
     if(hypot(v[0],v[2])<r+.26&&base+g.h+.69>eye[1])continue
    }
-   if(isSign)seeSign=true;if(isDoor)seeDoor=true;
+   if(isSign)seeSign=true;if(isDoor){seeDoor=true;doorLeaf()}
    draw(g.buf)
   }
   wildMotion(x,z);fireflies()
- },viewOnly);
- if(effects)effects(vp,heightPx*.5/t,seeSign,seeDoor,eye)
+ },viewOnly,w,h);
+ if(overlay&&effects)effects(vp,heightPx*.5/t,seeSign,seeDoor,eye)
 }

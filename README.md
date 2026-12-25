@@ -18,6 +18,14 @@ Help a family of groundhogs make a home beneath the Blue Ridge foothills. Dig a 
 - **Room** adds space and **Furnish** makes it yours. The pencil on a room opens renovation options.
 - Tap the journal or press **J** for milestones. Press **H** for help. There’s no time limit.
 
+## Homer’s Hearth
+
+Open the green door in Shenandoah by tapping it or pressing **F**. Walk downstairs to the feast. Tap the table to sit with the friends you’ve met. Drag the camera to look around or use **Q** and **E**. The windows share the outdoor sky and clock.
+
+The green runner through the right arch leads to the Moonflower and Clover bedrooms. Continue straight to the study. Use either bed or the writing desk with **F** or a tap. Turn the pages of Pip’s journal at the desk. Stand up with **F**, the action button or a movement key. The house map (**M**) includes room shortcuts and a link to the trail map.
+
+Crossing the threshold adds **Homer’s Hearth** to Burrow radio for the current save. The house music follows the trip’s mute control. Going outside restores the trail track. Returning to the burrow preserves the selected radio record.
+
 ## Keeping your burrow
 
 The game autosaves in this browser every five seconds. Return with the same device, browser profile and site to keep playing. Clearing site data removes both the current game and the previous burrow. There are no accounts or cloud saves.
@@ -44,9 +52,12 @@ Edit the game in `src/`. The entry files build the interactive cover at `docs/in
 python3 mountains/build.py
 python3 build.py
 python3 -m unittest -v
+node test_audio.cjs
+node test_hearth_music.cjs
 node test_progress.cjs
 node test_skyline.cjs
 node mountains/tests/waterfall.cjs
+node mountains/tests/hearth.cjs
 ```
 
 The optional 3D outing uses WebGL 2. The game loads the mountain scene only when a player confirms the drive. The scene source is in `mountains/`. The rendered turn and trip audio in `docs/media/` are source assets for both builds. To regenerate the turn from `mountains/Pip.glb`, run `python3 mountains/bake_turn.py` with NumPy, ModernGL, EGL and FFmpeg installed.

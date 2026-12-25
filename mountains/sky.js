@@ -62,14 +62,8 @@ function weather(){
  return pixels(w,w,out,true)
 }
 const profiles=ridges(),wisps=weather();
-const sky=program(`
-out vec2 uv;
-void main(){uv=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(uv,.99999,1.);}
-`,`
-uniform vec3 eye,side,top,back;
-uniform sampler2D ridge,wind;
-uniform float time,evening;
-in vec2 uv;out vec4 pixel;
+// One sky, one set of ridge profiles and one clock for the trail and the glass.
+const skyGLSL=`
 float N(vec2 p){return textureLod(wind,p,0.).r;}
 float grain(vec2 p){return textureLod(wind,p,0.).b;}
 float sat(float a){return clamp(a,0.,1.);}
@@ -79,8 +73,7 @@ float star(vec2 q,float seed){
  vec2 f=fract(q)-.22-.56*fract(r*98.);
  return step(seed,r.x)*(1.-smoothstep(.012,.037+.116*r.y*r.y,length(f)))*(.73+.27*sin(2.*time+654.*r.x));
 }
-void main(){
- vec3 d=normalize(side*uv.x+top*uv.y-back);
+vec3 skyColor(vec3 d,vec3 eye){
  float a=atan(d.x,-d.z),h=asin(clamp(d.y,-1.,1.)),u=a*.15915494+.5;
  float blush=smoothstep(0.,1.,evening),night=smoothstep(1.,2.,evening);
  float slide=min(1.,evening),azimuth=.136+slide*.052;
@@ -179,8 +172,19 @@ void main(){
  }
  col+=vec3(1.,.53,.235)*hal*.09*(1.-night);
  col+=(grain(gl_FragCoord.xy/512.)-.5)*.012;
- pixel=vec4(col,1.);
-}`);
+ return col;
+}`;
+const sky=program(`
+out vec2 uv;
+void main(){uv=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(uv,.99999,1.);}
+`,`
+uniform vec3 eye,side,top,back;
+uniform sampler2D ridge,wind;
+uniform float time,evening;
+in vec2 uv;out vec4 pixel;
+${skyGLSL}
+void main(){pixel=vec4(skyColor(normalize(side*uv.x+top*uv.y-back),eye),1.);}
+`);
 function paintSky(eye,right,top,back){
  gl.disable(gl.DEPTH_TEST);gl.useProgram(sky.p);
  gl.uniform3fv(sky.side,right);gl.uniform3fv(sky.top,top);gl.uniform3fv(sky.back,back);gl.uniform3fv(sky.eye,eye);

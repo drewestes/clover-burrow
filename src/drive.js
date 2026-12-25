@@ -4,6 +4,7 @@ const carBayY=()=>onTrail(carBayX)-3;
 let carStartTime=-9,mountainRide=null;
 const toyNoise=/*TOY_MOTOR*/null||'media/toy-motor.mp3';
 const mountainTrack=/*MOUNTAIN_MUSIC*/null||'media/mountain-breeze.mp3';
+const hearthTrack=/*HEARTH_MUSIC*/null||'media/homers-hearth.mp3';
 const mountainDocument=/*SCENERY_PAGE*/null;
 let motorSound=null;
 function restoreToyCar(){

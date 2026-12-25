@@ -375,8 +375,12 @@ function drinkPop(t,i,id){
    if(t<shoots)kernel(x+2,y-1)
  }else if(grab===1&&snack>.29)kernel(-13+8*snack,-29-5*snack,1.6)
 }
+// Stable character IDs are shared by movie night and the Shenandoah feast.
+function gathering(){
+ return [9,4,6,0,7,2,1,3,5,8].filter(id=>id<6?resident(id):id<8||G.pets.some(p=>p.k===(id===8?'worm':'cicada')))
+}
 function audience(t){
- const lineup=[9,4,6,0,7,2,1,3,5,8].filter(id=>id<6?resident(id):id<8||G.pets.some(p=>p.k===(id===8?'worm':'cicada')));
+ const lineup=gathering();
  const seat=i=>round((i-4.5)*38),first=fl((10-lineup.length)/2);
  const where=id=>seat(first+lineup.indexOf(id));
  const play=[[2,6,3.38],[6,7,4.05],[7,2,4.84]];

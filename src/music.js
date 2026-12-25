@@ -8,18 +8,23 @@
 // being prepared are decoded, never the whole soundtrack at launch.
 // 5–10 are piano cues. Preserve the cue IDs through jam (19) and
 // share the trip's recording instead of adding a second copy to radioTapes.
-const firstPianoCue=5,flightCue=15,jamCue=19,sanctuaryKey=20;
+const firstPianoCue=5,flightCue=15,jamCue=19,sanctuaryKey=20,hearthKey=21;
 const records={
  0:{name:'Peaches on the Porch',style:'Country swing · guitar & piano'},
  1:{name:'Wiggles’ Wee Jig',style:'Scottish folk · fiddle & pipes'},
  2:{name:'Waltz at Monticello',style:'Chamber waltz · piano & strings'},
  3:{name:'Slow My Breathing (Instrumental)',style:"One of Kiki's favorites"},
  4:{name:'Galliard of Gdansk',style:'Briar Hollow · fiddle & pipes'},
- [sanctuaryKey]:{name:'Sanctuary',style:'For all who seek wonder.'}
+ [sanctuaryKey]:{name:'Sanctuary',style:'For all who seek wonder.'},
+ [hearthKey]:{name:'Homer’s Hearth',style:'A seat by the fire · Shenandoah'}
 };
 const isRecord=key=>Number.isInteger(key)&&!!records[key];
 const radioKeys=()=>[0,1,2,...(G.songUnlocked?[3]:[]),...(G.theaterEarned?[4]:[]),
- ...(G.sanctuaryUnlocked===true?[sanctuaryKey]:[])];
+ ...(G.sanctuaryUnlocked===true?[sanctuaryKey]:[]),...(G.hearthUnlocked===true?[hearthKey]:[])];
+function unlockHearth(){
+ if(G.hearthUnlocked===true)return false;
+ G.hearthUnlocked=true;save();return true
+}
 function unlockSanctuary(){
  // Only the first visible frame of the overlook earns this record.
  // Leave the current record, repeat mode and mute preference alone.
@@ -31,7 +36,7 @@ function nextRecord(key){
  const keys=radioKeys();
  return keys[(keys.indexOf(key)+1)%keys.length]
 }
-const recordLevel=k=>G.volume*(k===3?.46:k===sanctuaryKey?.90:.62);
+const recordLevel=k=>G.volume*(k===3?.46:k===sanctuaryKey?.90:k===hearthKey?.78:.62);
 const pianoScores=/*PIANO_KEYS*/[];
 const soloTitles=['Chopsticks','Ode to Joy','Morning Mood','Butterfly Waltz','Sap Moon Nocturne','The Trash Can Rag'];
 const soloIndex=h=>[2,1,0,3,4,5][h.id];
@@ -39,7 +44,7 @@ const radioTapes=/*INLINE_MIXES*/[];
 let jukebox=null,prepared=null,bandUntil=0,recordPosition=0,lastRecord=-1,musicFailure=false;
 function prepareTrack(key){
  if(prepared?.key===key)return prepared;
- const tape=prepared={key,ready:false},recording=key===sanctuaryKey?{url:mountainTrack}:radioTapes[key];
+ const tape=prepared={key,ready:false},recording=key===hearthKey?{url:hearthTrack}:key===sanctuaryKey?{url:mountainTrack}:radioTapes[key];
  // An earlier request may finish after a track change. Only the current
  // selection is allowed to start playback or display a connection error.
  const failed=()=>{
@@ -192,6 +197,21 @@ function playTogether(seconds){bandUntil=G.t+seconds;wakeMusic()}
 function recordCover(el,k){
  el.width=el.height=44;
  paint(el,()=>{
+   if(k===hearthKey){
+     b(0,0,44,44,grad(0,40,['#311b2a','#bb5227','#ffbe54']));
+     e(22,39,30,31,'#552633');e(22,39,27,28,'#ad5631');
+     e(22,30,13,13,'#41202b');e(22,30,11,11,'#2f6050');
+     for(let i=16;i<32;i+=4)b(i,23,1,14,'#1f4742');
+     for(const x of [4,22,40]){
+       e(x,25,5,5,'#783c2d');e(x,25,4,4,'#ffd773');
+       b(x-4,25,9,1,'#a4512c');b(x,21,1,9,'#a4512c')
+     }
+     e(27,32,2,2,'#fbc452');
+     for(const x of [7,34]){
+       b(x-1,34,3,8,'#ffe9a2');e(x,32,1,2,'#ffcd60');e(x,33,1,1,'#fff9d1')
+     }
+     b(0,41,44,3,'#652c24');return
+   }
    if(k===sanctuaryKey){
      // A tiny view of the same overlook, just before the turn.
      b(0,0,44,44,grad(0,24,['#724877','#ed7b6a','#ffcd79','#ffe4a4']));

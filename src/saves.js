@@ -95,6 +95,7 @@ function portableWorld(g,exporting=false){
  if('flagRaised' in g)data.flagRaised=flag(g.flagRaised);
  if('carRead' in g)data.carRead=flag(g.carRead);
  if('sanctuaryUnlocked' in g)data.sanctuaryUnlocked=flag(g.sanctuaryUnlocked);
+ if('hearthUnlocked' in g)data.hearthUnlocked=flag(g.hearthUnlocked);
  if('carParked' in g)data.carParked=flag(g.carParked);
  const shownCars=[...rooms,...caverns.filter(q=>q.open)].reduce((n,r)=>n+r.furn.filter(f=>f?.k==='findCar').length,0);
  const cars=shownCars+Number(!!data.carParked)+(data.attic.findCar||0);
