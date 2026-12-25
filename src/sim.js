@@ -80,10 +80,11 @@ function loadGame(reset=false,incoming=null){
  let a=incoming;
  if(!reset&&!incoming)try{a=JSON.parse(localStorage.getItem(SAVE));if(!a||!a.rooms||!a.crew) a=null}catch{}
  G=a||starting();if(!a)G.welcomePending=true;
- follow=-1;setFlightHud(false);bubbleTargets.length=0;if(!a)G.audio=true;
+ follow=-1;setFlightHud(false);bubbleTargets.length=0;G.audio??=true;
  G.filled??=[];G.trail??=[];resetSkyline();G.pets??=[];G.yard??={};G.harvested??=[];G.wardrobe??=[];G.recipes??=[];G.attic??={};
  if(!G.radioModeSaved){G.repeatOne=true;G.radioModeSaved=true}
- G.song??=0;G.music??=G.audio;G.volume??=.46;
+ // Music and effects have independent preferences. Keep a saved mute or zero level.
+ G.song??=0;G.music??=true;G.volume??=.46;
  focusId=G.crew.some(h=>h.id===G.focusId)?G.focusId:-1;
  resetValley();
  G.crew.forEach(h=>{if(h.job?.brisk){h.brisk=true;delete h.job.brisk}h.outfit??='scarf';unpackOutfit(h);if(h.sit)h.duration??=h.sit;h.out??=h.y===0});
@@ -466,7 +467,19 @@ function hushEffects(){
  effectBus.gain.linearRampToValueAtTime(0,ac.currentTime+.012);
  effectBus=null
 }
-function audioOn(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();wakeMusic()}catch{}}
+function audioOn(){
+ try{
+   if(!ac||ac.state==='closed'){
+     const shared=window.frameElement?.burrowAudio;
+     ac=shared&&shared.state!=='closed'?shared:new (window.AudioContext||window.webkitAudioContext)();
+     effectBus=jukebox=null;
+     ac.onstatechange=wakeMusic
+   }
+   // iOS can interrupt the context during a call, tab change or screen lock.
+   if(ac.state==='suspended'||ac.state==='interrupted')ac.resume().then(wakeMusic,()=>{})
+ }catch{return}
+ wakeMusic()
+}
 function sfx(type,strength=1){
  const out=effectOutput();if(!out)return;
  let notes={scale:[523,587,659,698,784,880,988,1047],pick:[523,659],dig:[153],reward:[740,988],found:[523,659,784,1047],sell:[392,330],tap:[440],chirp:[1050,880,1050,880]}[type]||[550];

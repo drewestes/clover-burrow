@@ -207,7 +207,25 @@ window.addEventListener('storage',e=>{
  if(e.key!==SAVE||!e.newValue||staleBurrow)return;
  try{changedElsewhere(localStorage.getItem(SAVE))}catch{}
 });
-window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();concertPlayer?.pause()}if(screening)screening.stamp=performance.now();wakeMusic();then=performance.now()});
+// A touch pointerdown can happen before the browser grants activation.
+// Retry on release as well, including taps on the map or the welcome card.
+function recoverAudio(){
+ if(!document.hidden&&(!ac||ac.state!=='running'))audioOn()
+}
+for(const event of ['pointerup','touchend','keydown']){
+ document.addEventListener(event,recoverAudio,{capture:true,passive:true})
+}
+window.addEventListener('pageshow',()=>{if(ac)recoverAudio()});
+window.addEventListener('online',()=>{
+ if(G.music&&musicFailure){musicFailure=false;wakeMusic()}
+});
+window.addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){save();concertPlayer?.pause()}
+ else if(ac)recoverAudio();
+ if(screening)screening.stamp=performance.now();
+ wakeMusic();then=performance.now()
+});
 window.addEventListener('resize',()=>{
  if(lock)refreshMenuScroll();
  let start=!screenW||!kikiFlight()&&abs(view.y-originTop)<3,ox=cam.x;
@@ -220,5 +238,6 @@ home();tool();pauseUI();resumeFlight();
 if(G.greeting&&G.greeting.id===focusId)locate(resident(focusId));
 if(screenW)miniMap();
 if(G.welcomePending)showWelcome();
+if(window.frameElement?.burrowAudio)audioOn();
 save();
 requestAnimationFrame(frame);

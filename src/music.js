@@ -46,25 +46,50 @@ function prepareTrack(key){
    if(prepared!==tape)return;
    prepared=null;musicFailure=true;stopScore();toast('Radio unavailable. Tap Play to retry.')
  };
- function decode(data){
+ async function bytes(){
+   if(!recording.url){
+     const data=atob(recording),raw=new Uint8Array(data.length);
+     for(let i=0;i<data.length;i++)raw[i]=data.charCodeAt(i);
+     return raw.buffer
+   }
+   for(let attempt=0;attempt<2;attempt++){
+     try{
+       const response=await fetch(recording.url);
+       if(!response.ok)throw Error('Track unavailable');
+       return await response.arrayBuffer()
+     }catch(error){
+       if(attempt||prepared!==tape||!isRecord(key))throw error;
+       await new Promise(resolve=>setTimeout(resolve,650));
+       if(prepared!==tape)return
+     }
+   }
+ }
+ // Accept callback-only WebKit decoders as well as the promise API.
+ function readSound(decoder,data){
+   return new Promise((ok,fail)=>{
+     decoder.decodeAudioData(data,ok,fail)?.then(ok,fail)
+   })
+ }
+ async function decode(data){
    if(prepared!==tape)return;
    const Decoder=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-   const decoder=Decoder?new Decoder(2,1,32000):ac;
-   decoder.decodeAudioData(data,buffer=>{
-     if(prepared!==tape)return;
-     tape.ready=true;tape.sound=buffer;wakeMusic()
-   },failed)
+   // Prefer the smaller 32 kHz buffer. If that decoder is unavailable or
+   // stalls, use the unlocked effects output. Decoding detaches its input.
+   let buffer,timer;
+   if(Decoder){
+     try{
+       buffer=await Promise.race([
+         readSound(new Decoder(2,1,32000),data.slice(0)),
+         new Promise((_,reject)=>{timer=setTimeout(reject,8000)})
+       ])
+     }catch{}finally{clearTimeout(timer)}
+   }
+   if(prepared!==tape)return;
+   buffer??=await readSound(ac,data);
+   if(prepared!==tape)return;
+   tape.ready=true;tape.sound=buffer;wakeMusic()
  }
- if(recording.url){
-   fetch(recording.url).then(response=>{
-     if(!response.ok)throw Error('Track unavailable');
-     return response.arrayBuffer()
-   }).then(decode).catch(failed)
- }else{
-   const data=atob(recording),bytes=new Uint8Array(data.length);
-   for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i);
-   decode(bytes.buffer)
- }
+ bytes().then(decode).catch(failed);
  return tape
 }
 function stopScore(fade=.09){
@@ -106,7 +131,7 @@ function startScore(tape){
  prepared=null
 }
 function wakeMusic(){
- if(!ac||concertPlayer||mountainRide||G.welcomePending)return;
+ if(!ac||concertPlayer||mountainRide)return;
  if(screening){
    if(ac.state!=='running'||document.hidden||screening.paused||!G.music||musicFailure){stopScore();return}
    if(jukebox?.key!==14){
@@ -252,17 +277,18 @@ function musicMenu(){
  const rows=keys.map(i=>'<div class="row record"><canvas class="cover" aria-hidden="true"></canvas><div><h2>'+records[i].name+'</h2><small>'+records[i].style+'</small></div>'+reelButton(i)+act('Play','p'+i)+'</div>').join('');
  panel('Burrow radio',(kikiFlight()&&!kikiFlight().radio?'<small>Now floating to “The Lantern Makers”</small>':'')+rows+
  '<label class="volume">Volume <input id="volume" type="range" min="0" max="100" value="'+round(G.volume*100)+'"><output id="level">'+round(G.volume*100)+'%</output></label>'+
- buttons(act(G.music?'Pause music':'Play music','flip',true),act('Next tune','next'))+
+ buttons(act(G.music&&!musicFailure?'Pause music':'Play music','flip',true),act('Next tune','next'))+
  buttons(act('Play all','all',!G.repeatOne),act('Repeat one','single',!!G.repeatOne),act('Effects '+(fx?'on':'off'),'fx'))+
  (G.songUnlocked&&G.song===3?buttons(act('Play from the beginning','p3')):'')+buttons(act('Back to the burrow','exit')),k=>{
    if(k==='exit'){closePanel();return}
    if(k==='concert'){showEncore();return}
+   const retry=musicFailure;
    musicFailure=false;
    if(k==='fx'){G.audio=fx=!fx;sfx('tap')}
    else if(k==='all'||k==='single'){G.repeatOne=k==='single';G.radioModeSaved=true}
    else{
      if(soloist())soloist().quiet=true;
-     if(k==='flip')G.music=!G.music;
+     if(k==='flip')G.music=retry||!G.music;
      else cueRecord(k==='next'?nextRecord(G.song):+k.slice(1));
      if(paused&&G.music)pauseGame();
      bandUntil=0

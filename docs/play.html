@@ -1763,10 +1763,11 @@ function loadGame(reset=false,incoming=null){
  let a=incoming;
  if(!reset&&!incoming)try{a=JSON.parse(localStorage.getItem(SAVE));if(!a||!a.rooms||!a.crew) a=null}catch{}
  G=a||starting();if(!a)G.welcomePending=true;
- follow=-1;setFlightHud(false);bubbleTargets.length=0;if(!a)G.audio=true;
+ follow=-1;setFlightHud(false);bubbleTargets.length=0;G.audio??=true;
  G.filled??=[];G.trail??=[];resetSkyline();G.pets??=[];G.yard??={};G.harvested??=[];G.wardrobe??=[];G.recipes??=[];G.attic??={};
  if(!G.radioModeSaved){G.repeatOne=true;G.radioModeSaved=true}
- G.song??=0;G.music??=G.audio;G.volume??=.46;
+ // Music and effects have independent preferences. Keep a saved mute or zero level.
+ G.song??=0;G.music??=true;G.volume??=.46;
  focusId=G.crew.some(h=>h.id===G.focusId)?G.focusId:-1;
  resetValley();
  G.crew.forEach(h=>{if(h.job?.brisk){h.brisk=true;delete h.job.brisk}h.outfit??='scarf';unpackOutfit(h);if(h.sit)h.duration??=h.sit;h.out??=h.y===0});
@@ -2149,7 +2150,19 @@ function hushEffects(){
  effectBus.gain.linearRampToValueAtTime(0,ac.currentTime+.012);
  effectBus=null
 }
-function audioOn(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();wakeMusic()}catch{}}
+function audioOn(){
+ try{
+   if(!ac||ac.state==='closed'){
+     const shared=window.frameElement?.burrowAudio;
+     ac=shared&&shared.state!=='closed'?shared:new (window.AudioContext||window.webkitAudioContext)();
+     effectBus=jukebox=null;
+     ac.onstatechange=wakeMusic
+   }
+   // iOS can interrupt the context during a call, tab change or screen lock.
+   if(ac.state==='suspended'||ac.state==='interrupted')ac.resume().then(wakeMusic,()=>{})
+ }catch{return}
+ wakeMusic()
+}
 function sfx(type,strength=1){
  const out=effectOutput();if(!out)return;
  let notes={scale:[523,587,659,698,784,880,988,1047],pick:[523,659],dig:[153],reward:[740,988],found:[523,659,784,1047],sell:[392,330],tap:[440],chirp:[1050,880,1050,880]}[type]||[550];
@@ -4249,25 +4262,50 @@ function prepareTrack(key){
    if(prepared!==tape)return;
    prepared=null;musicFailure=true;stopScore();toast('Radio unavailable. Tap Play to retry.')
  };
- function decode(data){
+ async function bytes(){
+   if(!recording.url){
+     const data=atob(recording),raw=new Uint8Array(data.length);
+     for(let i=0;i<data.length;i++)raw[i]=data.charCodeAt(i);
+     return raw.buffer
+   }
+   for(let attempt=0;attempt<2;attempt++){
+     try{
+       const response=await fetch(recording.url);
+       if(!response.ok)throw Error('Track unavailable');
+       return await response.arrayBuffer()
+     }catch(error){
+       if(attempt||prepared!==tape||!isRecord(key))throw error;
+       await new Promise(resolve=>setTimeout(resolve,650));
+       if(prepared!==tape)return
+     }
+   }
+ }
+ // Accept callback-only WebKit decoders as well as the promise API.
+ function readSound(decoder,data){
+   return new Promise((ok,fail)=>{
+     decoder.decodeAudioData(data,ok,fail)?.then(ok,fail)
+   })
+ }
+ async function decode(data){
    if(prepared!==tape)return;
    const Decoder=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-   const decoder=Decoder?new Decoder(2,1,32000):ac;
-   decoder.decodeAudioData(data,buffer=>{
-     if(prepared!==tape)return;
-     tape.ready=true;tape.sound=buffer;wakeMusic()
-   },failed)
+   // Prefer the smaller 32 kHz buffer. If that decoder is unavailable or
+   // stalls, use the unlocked effects output. Decoding detaches its input.
+   let buffer,timer;
+   if(Decoder){
+     try{
+       buffer=await Promise.race([
+         readSound(new Decoder(2,1,32000),data.slice(0)),
+         new Promise((_,reject)=>{timer=setTimeout(reject,8000)})
+       ])
+     }catch{}finally{clearTimeout(timer)}
+   }
+   if(prepared!==tape)return;
+   buffer??=await readSound(ac,data);
+   if(prepared!==tape)return;
+   tape.ready=true;tape.sound=buffer;wakeMusic()
  }
- if(recording.url){
-   fetch(recording.url).then(response=>{
-     if(!response.ok)throw Error('Track unavailable');
-     return response.arrayBuffer()
-   }).then(decode).catch(failed)
- }else{
-   const data=atob(recording),bytes=new Uint8Array(data.length);
-   for(let i=0;i<data.length;i++)bytes[i]=data.charCodeAt(i);
-   decode(bytes.buffer)
- }
+ bytes().then(decode).catch(failed);
  return tape
 }
 function stopScore(fade=.09){
@@ -4309,7 +4347,7 @@ function startScore(tape){
  prepared=null
 }
 function wakeMusic(){
- if(!ac||concertPlayer||mountainRide||G.welcomePending)return;
+ if(!ac||concertPlayer||mountainRide)return;
  if(screening){
    if(ac.state!=='running'||document.hidden||screening.paused||!G.music||musicFailure){stopScore();return}
    if(jukebox?.key!==14){
@@ -4455,17 +4493,18 @@ function musicMenu(){
  const rows=keys.map(i=>'<div class="row record"><canvas class="cover" aria-hidden="true"></canvas><div><h2>'+records[i].name+'</h2><small>'+records[i].style+'</small></div>'+reelButton(i)+act('Play','p'+i)+'</div>').join('');
  panel('Burrow radio',(kikiFlight()&&!kikiFlight().radio?'<small>Now floating to “The Lantern Makers”</small>':'')+rows+
  '<label class="volume">Volume <input id="volume" type="range" min="0" max="100" value="'+round(G.volume*100)+'"><output id="level">'+round(G.volume*100)+'%</output></label>'+
- buttons(act(G.music?'Pause music':'Play music','flip',true),act('Next tune','next'))+
+ buttons(act(G.music&&!musicFailure?'Pause music':'Play music','flip',true),act('Next tune','next'))+
  buttons(act('Play all','all',!G.repeatOne),act('Repeat one','single',!!G.repeatOne),act('Effects '+(fx?'on':'off'),'fx'))+
  (G.songUnlocked&&G.song===3?buttons(act('Play from the beginning','p3')):'')+buttons(act('Back to the burrow','exit')),k=>{
    if(k==='exit'){closePanel();return}
    if(k==='concert'){showEncore();return}
+   const retry=musicFailure;
    musicFailure=false;
    if(k==='fx'){G.audio=fx=!fx;sfx('tap')}
    else if(k==='all'||k==='single'){G.repeatOne=k==='single';G.radioModeSaved=true}
    else{
      if(soloist())soloist().quiet=true;
-     if(k==='flip')G.music=!G.music;
+     if(k==='flip')G.music=retry||!G.music;
      else cueRecord(k==='next'?nextRecord(G.song):+k.slice(1));
      if(paused&&G.music)pauseGame();
      bandUntil=0
@@ -11845,7 +11884,25 @@ window.addEventListener('storage',e=>{
  if(e.key!==SAVE||!e.newValue||staleBurrow)return;
  try{changedElsewhere(localStorage.getItem(SAVE))}catch{}
 });
-window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden){save();concertPlayer?.pause()}if(screening)screening.stamp=performance.now();wakeMusic();then=performance.now()});
+// A touch pointerdown can happen before the browser grants activation.
+// Retry on release as well, including taps on the map or the welcome card.
+function recoverAudio(){
+ if(!document.hidden&&(!ac||ac.state!=='running'))audioOn()
+}
+for(const event of ['pointerup','touchend','keydown']){
+ document.addEventListener(event,recoverAudio,{capture:true,passive:true})
+}
+window.addEventListener('pageshow',()=>{if(ac)recoverAudio()});
+window.addEventListener('online',()=>{
+ if(G.music&&musicFailure){musicFailure=false;wakeMusic()}
+});
+window.addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){save();concertPlayer?.pause()}
+ else if(ac)recoverAudio();
+ if(screening)screening.stamp=performance.now();
+ wakeMusic();then=performance.now()
+});
 window.addEventListener('resize',()=>{
  if(lock)refreshMenuScroll();
  let start=!screenW||!kikiFlight()&&abs(view.y-originTop)<3,ox=cam.x;
@@ -11858,6 +11915,7 @@ home();tool();pauseUI();resumeFlight();
 if(G.greeting&&G.greeting.id===focusId)locate(resident(focusId));
 if(screenW)miniMap();
 if(G.welcomePending)showWelcome();
+if(window.frameElement?.burrowAudio)audioOn();
 save();
 requestAnimationFrame(frame);
 

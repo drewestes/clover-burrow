@@ -51,6 +51,11 @@ expand.onclick=()=>{
  label(expand,big,big?'Restore game size':'Enlarge game');focusGame()
 };
 function cover(){
+ const audio=player?.burrowAudio;
+ if(audio&&audio.state!=='closed'){
+   audio.onstatechange=null;
+   audio.close().catch(()=>{})
+ }
  player?.remove();player=null;
  desk.classList.remove('launching','playing','expanded','touch-play');
  play.disabled=zoom.disabled=false;play.querySelector('span').textContent='Play now';
@@ -77,6 +82,16 @@ play.onclick=()=>{
  fit();
  const frame=player=document.createElement('iframe');
  frame.title='Clover Burrow';frame.inert=true;
+ // Play now is the returning player's only guaranteed gesture. Open the
+ // audio output here, before the same-origin game document starts loading.
+ frame.allow='autoplay';
+ try{
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   if(Audio){
+     const output=frame.burrowAudio=new Audio();
+     if(output.state!=='running')output.resume().catch(()=>{})
+   }
+ }catch{} // The game can still open its own output on an in-game tap.
  desk.classList.add('launching');layout();
  play.disabled=zoom.disabled=true;
  play.querySelector('span').textContent='Loading…';
